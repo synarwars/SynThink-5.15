@@ -32,7 +32,7 @@ Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext R
 - Changed board-critical components from modules to built-in: EROFS, Novatek NT36xxx touchscreen, Novatek NT36672A panel, QCOM WLED backlight, and QCOM LAB/IBB regulator.
 - Added CI assertions for those built-in configuration values.
 - Added the device-tree directory to the workflow path filters so DT changes trigger a build.
-- These changes are on main after run #22 and require a new CI run. The current workflow should start from the latest push automatically; verify the new run before calling these changes compile-verified.
+- These changes are on main after run #22 and require a new CI run. Run #25 (ID 50241703283, commit `2f27b2b74cd969cf41d866b2e4f5799525b32b2d`) is currently pending/queued. Verify its job and logs before calling these changes compile-verified.
 
 ## Touchscreen reference findings
 
