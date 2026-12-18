@@ -21,7 +21,7 @@ make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 <beryllium_defconfig>
 make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc --all)"
 ```
 
-The exact Beryllium defconfig target and toolchain pin are finalized against the imported source before release builds are enabled.
+Build target: `gki_defconfig`, merged with `arch/arm64/configs/beryllium_gki.fragment`, then `olddefconfig`. This is the device-oriented config path present in the imported source; it is not a standalone `beryllium_defconfig`.
 
 ## Device compatibility
 
@@ -42,4 +42,4 @@ The kernel is intended for the existing Android ROM/vendor environment that repo
 - BakaSU source: https://github.com/Baka-SU/BakaSU
 - BakaSU Manager debug workflow: https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-debug.zip
 
-The Manager APK is a userspace application; it is not a substitute for the kernel-side BakaSU integration and manual-hook call sites.
+The Manager APK is a userspace application; it is not a substitute for the kernel-side BakaSU integration and manual-hook call sites.\n\n## Pinned compiler\n\n- ZyC Clang release: `15.0.7-20260801-release`\n- Archive: `Clang-15.0.7-20260801.tar.gz`\n- SHA-256: `f47fea846f9acbea579f27407355fc769d34fa197fff9bab5da75982e9dbe7fa`\n- LLVM project commit: `8dfdcc7b7bf66834a761bd8de445840ef68e4d1a`\n\nThe GitHub Actions build downloads this exact release and verifies its SHA-256 before compiling. Build output is retained as a workflow artifact; successful compilation does not establish device boot compatibility.\n
