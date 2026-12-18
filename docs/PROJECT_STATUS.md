@@ -22,6 +22,7 @@ Kernel branch: `main`
 - A second binding audit found the NVT reset line used singular `reset-gpio`, while `nt36xxx.c` requests the standard descriptor name `reset` (DT property `reset-gpios`). Corrected it to `reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>` and added CI checks that reject the singular spelling. Hardware polarity and runtime behavior still require device validation.
 - Corrected the device-tree schemas to match the actual NVT/Tianma implementation: the panel driver matches the single compatible `tianma,fhd-video`, the required supply is `vddio-supply` (not the old typo `vddi0-supply`), and its reset GPIO polarity is documented as active-low to match the DTS. The NT36xxx touchscreen schema now accepts both `novatek,nt36525` and `novatek,nt36672a`, with its example aligned to the Beryllium NVT node.
 - CI now asserts the panel/touch binding contract and rejects the stale supply typo. This is schema/source consistency validation; full `dtbs_check` and device runtime validation remain outstanding.
+- Added `scripts/verify_beryllium_nvt_dtb.py` to parse the compiled FDT and verify MP v2.1 board/MSM identity, NVT I2C address/IRQ/reset GPIO, Tianma panel supplies, and panel reset GPIO. This checks the compiled DTB rather than relying only on source grep; it intentionally validates the current single MP v2.1 target, not all five Beryllium revisions.
 - This is a source-level correction, not proof of panel illumination or successful Android boot. Build and hardware validation are still required.
 
 ## Implemented / present in source
