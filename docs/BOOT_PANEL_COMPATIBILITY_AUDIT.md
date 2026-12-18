@@ -84,3 +84,8 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 ## Recovery installer template audit — 2026-12-19
 
 The nested AnyKernel3 ZIP from Build #40 was extracted and inspected. Its inherited upstream template contained unrelated ramdisk operations for other devices (`init.rc` cgroup replacement plus `init.tuna.rc` and `fstab.tuna` edits). Those operations are not part of the Beryllium kernel requirements and must not be shipped. Build #40's ZIP is therefore retained as a compile/package diagnostic artifact only and must not be flashed. The workflow sanitizer is included in the current revision: it removes the unrelated block, retains only `dump_boot` / `write_boot`, and checks the final archive for forbidden edits. The sanitizer was tested against the exact AnyKernel3 script extracted from Build #40 and passed locally; it still needs a full GitHub Actions build and archive inspection.
+
+
+## Module packaging audit — 2026-12-19
+
+The Build #40 artifact contained one generated module, `drivers/input/misc/qcom-spmi-haptics.ko`, while AnyKernel3 was configured with `do.modules=0` and the artifact did not install modules. This would leave that driver unavailable as a module. The current revision changes `CONFIG_INPUT_QCOM_SPMI_HAPTICS` from module to built-in and adds CI checks for the built-in config and an empty `modules.order`. This keeps the kernel release self-contained and avoids introducing a 5.15 module into the user's 4.9 vendor module environment. The next build must confirm the module list is empty.

@@ -96,6 +96,7 @@ jobs:
           grep -Fq '{ .compatible = "focaltech,ft5452"' drivers/input/touchscreen/edt-ft5x06.c
           grep -Fq '{ .compatible = "focaltech,ft8719"' drivers/input/touchscreen/edt-ft5x06.c
           grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
+          grep -q '^CONFIG_INPUT_QCOM_SPMI_HAPTICS=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
           grep -q '^CONFIG_REGULATOR_QCOM_LABIBB=y' out/.config
@@ -120,6 +121,7 @@ jobs:
           test -s out/arch/arm64/boot/Image.gz
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
           test -s out/Module.symvers
+          test ! -s out/modules.order
           file out/arch/arm64/boot/Image.gz
           find out/arch/arm64/boot/dts -name '*.dtb' -type f | sort | head -50
 

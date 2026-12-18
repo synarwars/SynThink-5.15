@@ -55,6 +55,7 @@ Kernel branch: `main`
 - FT5452 must not be bound to Beryllium EBBG without verified hardware identity.
 
 ### Root and kernel subsystems
+- The previous artifact audit found `qcom-spmi-haptics.ko` was the sole generated module, while the recovery installer does not install modules. The Beryllium fragment now builds `INPUT_QCOM_SPMI_HAPTICS` into the kernel and CI requires an empty `modules.order`, avoiding an orphan module and avoiding reliance on incompatible 4.9 vendor-module ABI.
 - BakaSU Manual Hook: CI integration and build checks passed; runtime root grant/manager operation is NOT device-tested.
 - Magisk compatibility: NOT device-tested.
 - CPU/GPU, memory, thermal, camera, USB/data transfer/charging, and stutter behavior: require subsystem-specific audit, compile/runtime checks, and device tests before completion.
