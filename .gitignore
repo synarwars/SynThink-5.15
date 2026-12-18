@@ -1,0 +1,14 @@
+# Kernel build outputs
+/out/
+/.tmp/
+*.o
+*.a
+*.so
+*.ko
+*.mod
+*.mod.c
+*.order
+*.symvers
+modules.builtin
+modules.builtin.modinfo
+Module.symvers
