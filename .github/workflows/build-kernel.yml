@@ -151,7 +151,7 @@ jobs:
               s = re.sub(rf"^device.name{n}=.*$", f"device.name{n}=", s, flags=re.M)
           s = re.sub(r"^BLOCK=.*$", "BLOCK=boot", s, flags=re.M)
           s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0", s, flags=re.M)
-          s = re.sub(r"^do.systemless=.*$", "do.systemless=0", s, flags=re.M)
+          s = re.sub(r"^do.systemless=.*$", "do.systemless=1", s, flags=re.M)
           s = re.sub(r"^PATCH_VBMETA_FLAG=.*$", "", s, flags=re.M)
           # Follow the user-provided Hydra-Kernel-OC844 installer flow:
           # dump_boot; then write_boot;. Keep the ROM ramdisk contents unchanged
@@ -201,7 +201,7 @@ jobs:
           unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'dump_boot;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=0'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=1'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'KERNEL=Image.gz-dtb;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
