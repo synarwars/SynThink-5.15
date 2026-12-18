@@ -16,6 +16,7 @@ Current DTS:
 - Panel compatible: `tianma,fhd-video`.
 - Touch compatible: `novatek,nt36672a`.
 - I2C address: `0x62`.
+- Reset line: GPIO 32, active-high; DTS uses `reset-gpios` (plural) to match the driver's `devm_gpiod_get_optional(..., "reset", ...)` lookup. Hardware behavior remains unverified until device testing.
 - Touch driver: `drivers/input/touchscreen/nt36xxx.c`.
 - Config fragment enables `CONFIG_TOUCHSCREEN_NT36XXX=y` and `CONFIG_DRM_PANEL_NOVATEK_NT36672A=y`.
 

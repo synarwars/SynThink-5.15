@@ -21,6 +21,7 @@ Kernel branch: `main`
 
 - Found a regulator supply-name mismatch: the Tianma panel driver requests `vddio`, while the Beryllium DTS previously declared `vddi0` (zero instead of letter `o`). This could make panel probe fail when requesting its required regulator.
 - Corrected the DTS property to `vddio-supply` and added CI assertions for the Tianma compatible plus `vddio`, `vddpos`, and `vddneg` supplies; the misspelled property is explicitly rejected.
+- A second binding audit found the NVT reset line used singular `reset-gpio`, while `nt36xxx.c` requests the standard descriptor name `reset` (DT property `reset-gpios`). Corrected it to `reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>` and added CI checks that reject the singular spelling. Hardware polarity and runtime behavior still require device validation.
 - This is a source-level correction, not proof of panel illumination or successful Android boot. Build and hardware validation are still required.
 
 ## Implemented / present in source

@@ -315,7 +315,7 @@
 		vdd-supply = <&vreg_l14a_1p8>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <31 IRQ_TYPE_EDGE_RISING>;
-		reset-gpio = <&tlmm 32 0x00 /* GPIO_ACTIVE_HIGH */ >;
+		reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
 	};
 };
 
