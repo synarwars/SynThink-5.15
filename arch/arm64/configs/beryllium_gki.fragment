@@ -40,6 +40,8 @@ CONFIG_INPUT_QCOM_SPMI_HAPTICS=m
 # CONFIG_CRYPTO_MICHAEL_MIC is not set
 
 # SynThink: Clang ThinLTO
+# Explicitly override GKI defconfig's FullLTO selection.
+# CONFIG_LTO_CLANG_FULL is not set
 CONFIG_LTO=y
 CONFIG_LTO_CLANG=y
 CONFIG_LTO_CLANG_THIN=y
