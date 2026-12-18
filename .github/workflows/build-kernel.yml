@@ -168,6 +168,8 @@ jobs:
           # Follow the user-provided Hydra-Kernel-OC844 installer flow:
           # dump_boot; then write_boot;. Keep the ROM ramdisk contents unchanged
           # (no ramdisk file edits); AnyKernel3 repacks it as Hydra does.
+          # Remove AnyKernel3 original active dump_boot before inserting the Hydra pair.
+          s = re.sub(r"(?m)^[ \t]*dump_boot;[^\n]*\n", "", s)
           start = s.find("# init.rc")
           end_marker = "\n## end boot install"
           if start < 0 or end_marker not in s[start:]:
