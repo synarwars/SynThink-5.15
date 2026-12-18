@@ -162,7 +162,7 @@ jobs:
           if start < 0 or end_marker not in s[start:]:
               raise SystemExit("Unexpected AnyKernel3 install template; refusing unsafe ramdisk edits")
           end = s.index(end_marker, start)
-          s = s[:start] + "# Keep the original ROM ramdisk untouched; replace only the kernel.\\nflash_boot;\\n" + s[end:]
+          s = s[:start] + "# Keep the original ROM ramdisk untouched; replace only the kernel.\nflash_boot;\n" + s[end:]
           marker = ". tools/ak3-core.sh;"
           if marker not in s:
               raise SystemExit("AnyKernel3 core marker not found")
