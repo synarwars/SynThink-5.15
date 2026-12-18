@@ -11,7 +11,8 @@ Kernel branch: `main`
 - Build #40 (run `50351274337`, commit `4b76a950174d39ae5d35bb080cc1efed21fbb8b0`): **SUCCESS**. Kernel compile, DTB/modules build, output checks, BakaSU Manager collection, single AnyKernel3 recovery ZIP packaging, ZIP integrity validation, and artifact upload all completed successfully.
 - Build #40 artifact: `SynThink-5.15-Beryllium-release`, artifact ID `17252502924`, size 101,010,435 bytes, SHA-256 `c8d4bc4bccf6ef4c1a9e4b891923092e361a65d0d27a87e9b35cf245983c22ee`, expires 2027-01-17.
 - Build #41 (run `50356729821`, commit `d045e05f96917373c23c0b8a53252b47bee81896`): **IN PROGRESS** at the last check; toolchain verification and configuration completed, kernel build was running. This build includes the NVT touchscreen reset-GPIO property correction.
-- The schema consistency follow-up is staged on branch `audit/nvt-dt-schema` (latest commit `6179376fc2ebf70e0e64b8e9278b0bf0285b04b9`); it is not yet in `main` and has not been built.
+- NVT schema, I2C/IRQ/reset assertions, and AnyKernel ramdisk-sanitization fixes are staged on branch `audit/nvt-dt-schema` (latest commit will be recorded after validation); they are not yet in `main` and have not been built.
+- **Do not flash Build #40's artifact.** Inspection of the nested recovery ZIP found that upstream AnyKernel3 template still contained unrelated example edits to `init.rc`, `init.tuna.rc`, and `fstab.tuna`. The staged workflow removes those edits and verifies the final ZIP installer script; a fresh build is required before any recovery package can be considered for further review. Build #41 uses the same pre-sanitization workflow and must also be treated as non-flashable if it uploads an artifact.
 - Build success validates compilation and packaging only. It does **not** prove that the kernel boots on hardware or that proprietary modules from the user's Linux 4.9 ROM are compatible.
 
 ## NVT-first corrective change

@@ -79,3 +79,8 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 - Build #40 (commit `4b76a950174d39ae5d35bb080cc1efed21fbb8b0`) completed successfully, including kernel/DTB/modules build, AnyKernel3 ZIP creation and archive integrity validation. Artifact ID `17252502924`, SHA-256 `c8d4bc4bccf6ef4c1a9e4b891923092e361a65d0d27a87e9b35cf245983c22ee`.
 - Build #41 (commit `d045e05f96917373c23c0b8a53252b47bee81896`) was still compiling at the last check after the NVT reset-GPIO correction.
 - Follow-up schema alignment and explicit NVT I2C/IRQ/reset wiring assertions are staged on `audit/nvt-dt-schema`; they require a subsequent CI run after integration.
+
+
+## Recovery installer template audit — 2026-12-19
+
+The nested AnyKernel3 ZIP from Build #40 was extracted and inspected. Its inherited upstream template contained unrelated ramdisk operations for other devices (`init.rc` cgroup replacement plus `init.tuna.rc` and `fstab.tuna` edits). Those operations are not part of the Beryllium kernel requirements and must not be shipped. Build #40's ZIP is therefore retained as a compile/package diagnostic artifact only and must not be flashed. The workflow sanitizer is staged on `audit/nvt-dt-schema`: it removes the unrelated block, retains only `dump_boot` / `write_boot`, and checks the final archive for forbidden edits. The sanitizer was tested against the exact AnyKernel3 script extracted from Build #40 and passed locally; it still needs a full GitHub Actions build and archive inspection.
