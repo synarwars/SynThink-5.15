@@ -149,14 +149,14 @@ jobs:
           s = re.sub(r"^BLOCK=.*$", "BLOCK=/dev/block/bootdevice/by-name/boot;", s, flags=re.M)
           s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0;", s, flags=re.M)
           # The upstream template contains unrelated example patches for other devices.
-          # Keep the existing ROM ramdisk byte-for-byte at the file level: replace only
-          # the kernel image and do not edit init.rc, init.tuna.rc or fstab.tuna.
+          # Preserve the existing ROM ramdisk contents: only replace the kernel image.
+          # Remove all device-unrelated template edits to init.rc and tuna fstab files.
           start = s.find("# init.rc")
-          end_marker = "write_boot; # use flash_boot to skip ramdisk repack, e.g. for devices with hdr v4 and vendor_boot"
+          end_marker = "\\n## end boot install"
           if start < 0 or end_marker not in s[start:]:
               raise SystemExit("Unexpected AnyKernel3 install template; refusing unsafe ramdisk edits")
-          end = s.index(end_marker, start) + len(end_marker)
-          s = s[:start] + "# Preserve the original ROM ramdisk; no init/fstab modifications.\nwrite_boot;\n" + s[end:]
+          end = s.index(end_marker, start)
+          s = s[:start] + "# Preserve the original ROM ramdisk; no init/fstab modifications.\\nwrite_boot;\\n" + s[end:]
           for forbidden in ("init.tuna.rc", "fstab.tuna", "replace_string init.rc", "append_file"):
               if forbidden in s:
                   raise SystemExit("Unrelated ramdisk patch remains in AnyKernel3 script: " + forbidden)
