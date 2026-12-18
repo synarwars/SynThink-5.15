@@ -227,8 +227,8 @@ jobs:
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
           python3 "$GITHUB_WORKSPACE/scripts/verify_recovery_package.py" \
             --zip "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" \
-            --kernel out/arch/arm64/boot/Image.gz \
-            --dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
+            --kernel "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image.gz" \
+            --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb"
 
       - name: Upload complete build and recovery package
         uses: actions/upload-artifact@v4
