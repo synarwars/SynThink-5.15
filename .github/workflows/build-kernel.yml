@@ -76,6 +76,11 @@ jobs:
           grep -q '^CONFIG_ARM64=y' out/.config
           grep -q '^CONFIG_EROFS_FS=y' out/.config
           grep -q '^CONFIG_TOUCHSCREEN_NT36XXX=y' out/.config
+          grep -q '^CONFIG_TOUCHSCREEN_EDT_FT5X06=y' out/.config
+          grep -Fq 'compatible = "novatek,nt36672a"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq '{ .compatible = "novatek,nt36672a" }' drivers/input/touchscreen/nt36xxx.c
+          grep -Fq '{ .compatible = "focaltech,ft5452"' drivers/input/touchscreen/edt-ft5x06.c
+          grep -Fq '{ .compatible = "focaltech,ft8719"' drivers/input/touchscreen/edt-ft5x06.c
           grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
