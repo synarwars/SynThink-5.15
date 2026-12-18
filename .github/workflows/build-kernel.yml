@@ -146,8 +146,11 @@ jobs:
             sleep $((attempt * 10))
           done
           test -f "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
-          cp out/arch/arm64/boot/Image.gz "$RUNNER_TEMP/AnyKernel3/Image.gz"
-          cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
+          # AnyKernel3 current core auto-detects Image.gz before Image.gz-dtb.
+          # Store the kernel+DTB concatenation under its first detected name so
+          # the flashed payload necessarily includes the selected Beryllium DTB.
+          cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz"
+          rm -f "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 - <<'PY'
           import os, re
           from pathlib import Path
@@ -155,7 +158,8 @@ jobs:
           s = p.read_text()
           s = re.sub(r"^kernel.string=.*$", "kernel.string=SynThink", s, flags=re.M)
           s = re.sub(r"^device.name1=.*$", "device.name1=beryllium", s, flags=re.M)
-          for n in range(2, 6):
+          s = re.sub(r"^device.name2=.*$", "device.name2=Pocophone F1", s, flags=re.M)
+          for n in range(3, 6):
               s = re.sub(rf"^device.name{n}=.*$", f"device.name{n}=", s, flags=re.M)
           s = re.sub(r"^BLOCK=.*$", "BLOCK=boot", s, flags=re.M)
           s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0", s, flags=re.M)
@@ -173,14 +177,15 @@ jobs:
           marker = ". tools/ak3-core.sh;"
           if marker not in s:
               raise SystemExit("AnyKernel3 core marker not found")
-          s = s.replace(marker, "NO_MAGISK_CHECK=1;\nKERNEL=Image.gz-dtb;\n" + marker, 1)
+          s = s.replace(marker, "NO_MAGISK_CHECK=1;\n" + marker, 1)
           for forbidden in ("init.tuna.rc", "fstab.tuna", "replace_string init.rc", "append_file"):
               if forbidden in s:
                   raise SystemExit("Unrelated ramdisk operation remains in AnyKernel3 script: " + forbidden)
-          if "dump_boot;" not in s or "write_boot;" not in s or "KERNEL=Image.gz-dtb;" not in s:
-              raise SystemExit("Hydra-style dump/write kernel replacement flow is incomplete")
-          if "split_boot;" in s or "flash_boot;" in s:
-              raise SystemExit("Old split/flash flow remains in AnyKernel3 install script")
+          active = "\\n".join(line for line in s.splitlines() if not line.lstrip().startswith("#"))
+          if active.count("dump_boot;") != 1 or active.count("write_boot;") != 1:
+              raise SystemExit("Hydra-style installer must contain exactly one active dump_boot and write_boot")
+          if any(re.match(r"^\\s*(split_boot|flash_boot)\\s*;", line) for line in active.splitlines()):
+              raise SystemExit("Old split/flash commands remain active in AnyKernel3 install script")
           banner = '''
           # SYNTHINK_BANNER_ONCE
           ui_print "       .---."
@@ -211,7 +216,45 @@ jobs:
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=1'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'KERNEL=Image.gz-dtb;'
+          unzip -l "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" | grep -Eq '[[:space:]]Image.gz          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq '^[[:space:]]*(split_boot|flash_boot)[[:space:]]*;'
+          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
+
+      - name: Upload complete build and recovery package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SynThink-5.15-Beryllium-release
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/dts/**/*.dtb
+            out/Module.symvers
+            out/modules.order
+            out/.config
+            SynThink-5.15-Beryllium.zip
+            dist/bakasu-manager/**/*.apk
+
+          ! unzip -l "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" | grep -Eq '[[:space:]]Image.gz-dtb          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file|^[[:space:]]*(split_boot|flash_boot);'
+          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
+
+      - name: Upload complete build and recovery package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SynThink-5.15-Beryllium-release
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            out/arch/arm64/boot/Image.gz
+            out/arch/arm64/boot/dts/**/*.dtb
+            out/Module.symvers
+            out/modules.order
+            out/.config
+            SynThink-5.15-Beryllium.zip
+            dist/bakasu-manager/**/*.apk
+
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
           ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file|^[[:space:]]*(split_boot|flash_boot);'
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
