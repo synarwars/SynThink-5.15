@@ -1396,15 +1396,6 @@ static const struct edt_i2c_chip_data edt_ft6236_data = {
 	.max_support_points = 2,
 };
 
-/* FocalTech controllers used by newer mobile panels. */
-static const struct edt_i2c_chip_data edt_ft5452_data = {
-	.max_support_points = 5,
-};
-
-static const struct edt_i2c_chip_data edt_ft8719_data = {
-	.max_support_points = 10,
-};
-
 static const struct i2c_device_id edt_ft5x06_ts_id[] = {
 	{ .name = "edt-ft5x06", .driver_data = (long)&edt_ft5x06_data },
 	{ .name = "edt-ft5506", .driver_data = (long)&edt_ft5506_data },
@@ -1423,8 +1414,6 @@ static const struct of_device_id edt_ft5x06_of_match[] = {
 	{ .compatible = "evervision,ev-ft5726", .data = &edt_ft5506_data },
 	/* Note focaltech vendor prefix for compatibility with ft6236.c */
 	{ .compatible = "focaltech,ft6236", .data = &edt_ft6236_data },
-	{ .compatible = "focaltech,ft5452", .data = &edt_ft5452_data },
-	{ .compatible = "focaltech,ft8719", .data = &edt_ft8719_data },
 	{ /* sentinel */ }
 };
 MODULE_DEVICE_TABLE(of, edt_ft5x06_of_match);
