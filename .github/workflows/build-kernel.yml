@@ -3,7 +3,7 @@ name: SynThink 5.15 Beryllium build
 on:
   workflow_dispatch:
   push:
-    branches: [main, audit/nvt-dt-schema]
+    branches: [main, audit/nvt-dt-schema, recovery/hydra-dump-write]
     paths:
       - ".github/workflows/build-kernel.yml"
       - "arch/arm64/configs/beryllium_gki.fragment"
@@ -137,7 +137,15 @@ jobs:
       - name: Package single recovery flashable ZIP
         run: |
           set -euo pipefail
-          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git "$RUNNER_TEMP/AnyKernel3"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "$RUNNER_TEMP/AnyKernel3"
+            if git -c http.version=HTTP/1.1 clone --depth=1 https://github.com/osm0sis/AnyKernel3.git "$RUNNER_TEMP/AnyKernel3"; then
+              break
+            fi
+            echo "AnyKernel3 clone attempt $attempt failed; retrying..."
+            sleep $((attempt * 10))
+          done
+          test -f "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
           cp out/arch/arm64/boot/Image.gz "$RUNNER_TEMP/AnyKernel3/Image.gz"
           cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 - <<'PY'
