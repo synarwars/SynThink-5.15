@@ -153,28 +153,26 @@ jobs:
           s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0", s, flags=re.M)
           s = re.sub(r"^do.systemless=.*$", "do.systemless=0", s, flags=re.M)
           s = re.sub(r"^PATCH_VBMETA_FLAG=.*$", "", s, flags=re.M)
-          # The upstream template contains unrelated example patches for other devices.
-          # Preserve the existing ROM ramdisk contents: only replace the kernel image.
-          # Remove all device-unrelated template edits to init.rc and tuna fstab files.
-          s = re.sub(r"^dump_boot;.*$", "split_boot;", s, flags=re.M)
+          # Follow the user-provided Hydra-Kernel-OC844 installer flow:
+          # dump_boot; then write_boot;. Keep the ROM ramdisk contents unchanged
+          # (no ramdisk file edits); AnyKernel3 repacks it as Hydra does.
           start = s.find("# init.rc")
-          end_marker = "\n## end boot install"
+          end_marker = "\\n## end boot install"
           if start < 0 or end_marker not in s[start:]:
-              raise SystemExit("Unexpected AnyKernel3 install template; refusing unsafe ramdisk edits")
+              raise SystemExit("Unexpected AnyKernel3 install template; refusing unrelated ramdisk edits")
           end = s.index(end_marker, start)
-          s = s[:start] + "# Keep the original ROM ramdisk untouched; replace only the kernel.\nflash_boot;\n" + s[end:]
+          s = s[:start] + "dump_boot;\\n\\nwrite_boot;\\n" + s[end:]
           marker = ". tools/ak3-core.sh;"
           if marker not in s:
               raise SystemExit("AnyKernel3 core marker not found")
-          s = s.replace(marker, "NO_MAGISK_CHECK=1;\nKERNEL=Image.gz-dtb;\n" + marker, 1)
+          s = s.replace(marker, "NO_MAGISK_CHECK=1;\\nKERNEL=Image.gz-dtb;\\n" + marker, 1)
           for forbidden in ("init.tuna.rc", "fstab.tuna", "replace_string init.rc", "append_file"):
               if forbidden in s:
                   raise SystemExit("Unrelated ramdisk operation remains in AnyKernel3 script: " + forbidden)
-          for line in s.splitlines():
-              if line.lstrip().startswith(("dump_boot;", "write_boot;")):
-                  raise SystemExit("Unsafe ramdisk unpack/repack command remains in AnyKernel3 install script")
-          if "split_boot;" not in s or "flash_boot;" not in s or "KERNEL=Image.gz-dtb;" not in s:
-              raise SystemExit("AnyKernel3 split/flash kernel replacement flow is incomplete")
+          if "dump_boot;" not in s or "write_boot;" not in s or "KERNEL=Image.gz-dtb;" not in s:
+              raise SystemExit("Hydra-style dump/write kernel replacement flow is incomplete")
+          if "split_boot;" in s or "flash_boot;" in s:
+              raise SystemExit("Old split/flash flow remains in AnyKernel3 install script")
           banner = '''
           # SYNTHINK_BANNER_ONCE
           ui_print "       .---."
@@ -201,14 +199,13 @@ jobs:
           cd "$RUNNER_TEMP/AnyKernel3"
           zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" . -x '.git/*' 'README.md' 'LICENSE'
           unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'original ROM ramdisk untouched'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'dump_boot;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=0'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'KERNEL=Image.gz-dtb;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'split_boot;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'flash_boot;'
-          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file|^[[:space:]]*(dump_boot|write_boot);'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file|^[[:space:]]*(split_boot|flash_boot);'
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
 
       - name: Upload complete build and recovery package
