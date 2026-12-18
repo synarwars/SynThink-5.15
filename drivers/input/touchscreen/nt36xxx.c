@@ -868,6 +868,7 @@ static SIMPLE_DEV_PM_OPS(nt36xxx_i2c_pm,
 
 static const struct of_device_id nt36xxx_of_match[] = {
 	{ .compatible = "novatek,nt36525" },
+	{ .compatible = "novatek,nt36672a" },
 	{ }
 };
 MODULE_DEVICE_TABLE(of, nt36xxx_of_match);
