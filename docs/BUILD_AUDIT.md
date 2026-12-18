@@ -17,6 +17,31 @@ Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext R
 - Recovery workflow currently targets only `/dev/block/bootdevice/by-name/boot`; it does not flash System, Vendor, Product, Data, or Super.
 - BakaSU Manager is downloaded from the user-approved nightly.link URL on branch `main`; it is not pinned to the kernel source commit.
 
+## Verified build milestone — run #22 (2026-12-18)
+
+- GitHub Actions run #22: **SUCCESS** for commit `c8c4602fb1209be6e60f94f40b8a9de2ddd2875d`.
+- All workflow steps passed: ZyC Clang download/SHA verification, pinned BakaSU integration, kernel configuration, LZ4/EROFS guard checks, kernel + DTB + modules build, output checks, BakaSU Manager debug APK download, AnyKernel3 ZIP packaging, and artifact upload.
+- Verified generated configuration in the run log: `CONFIG_LTO=y`, `CONFIG_LTO_CLANG=y`, `CONFIG_LTO_CLANG_THIN=y`, `CONFIG_KSU=y`, `CONFIG_KSU_MANUAL_HOOK=y`, and all three requested Manual Hook auto options.
+- Uploaded artifact: `SynThink-5.15-Beryllium-release`, artifact ID `17201628553`, size 100,917,795 bytes, retention 30 days.
+- Artifact includes Image.gz, DTBs, Module.symvers, modules.order, .config, one recovery ZIP, and the BakaSU Manager APK.
+- This proves the CI build/package succeeds at that exact commit. It does NOT prove the ZIP boots on the physical POCO F1 or that all ROM/vendor interfaces work.
+
+## Follow-up changes after run #22
+
+- Removed the earlier experimental FT5452/FT8719 aliases from the generic EDT FT5x06 driver. Those aliases did not constitute a valid FocalTech vendor-driver port and must not be presented as FTS support.
+- Changed board-critical components from modules to built-in: EROFS, Novatek NT36xxx touchscreen, Novatek NT36672A panel, QCOM WLED backlight, and QCOM LAB/IBB regulator.
+- Added CI assertions for those built-in configuration values.
+- Added the device-tree directory to the workflow path filters so DT changes trigger a build.
+- These changes are on main after run #22 and require a new CI run. The current workflow should start from the latest push automatically; verify the new run before calling these changes compile-verified.
+
+## Touchscreen reference findings
+
+- The current Linux 5.15 tree's `nt36xxx.c` matches `novatek,nt36525`; the current Beryllium DTS uses that compatible at I2C address 0x62. Keep this pairing until the actual panel/firmware variant is verified.
+- The Chimera Beryllium reference contains both the Novatek node and a separate FocalTech node at I2C address 0x38, using `compatible = "focaltech,focal"`, reset GPIO 32, IRQ GPIO 31, and FTS-specific regulator/pinctrl properties. This is a vendor FTS driver interface, not the generic EDT FT5x06 driver.
+- Chimera's FTS implementation contains FT8719 and FT5452 firmware upgrade objects and a gesture subsystem. These sources need a deliberate Linux 5.15 API port and matching DT/panel wiring; they have NOT been imported into this tree yet.
+- The existing 5.15 NVT driver and DTS are not yet proven to implement the requested DT2W/DT2S behavior. The Chimera NVT code has gesture/event support; it is a reference, not evidence that the current 5.15 driver has it.
+- Separate NVT and FTS DTBs/build artifacts are still outstanding. Do not enable both touchscreen controllers simultaneously on one production DTB.
+
 ## Latest work (2026-12-18, after run #16)
 
 ### Changes committed to main
