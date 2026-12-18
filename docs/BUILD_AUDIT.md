@@ -33,6 +33,11 @@ Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext R
 - Run #20 (run ID 50237651942) was queued for the latest commit `33c43c6236e1b32c8d1e151ce4005634047b10d6`, which includes all hook and ThinLTO changes above.
 - Do not treat either run as successful until run #20 completes and its logs/artifacts are checked.
 
+- `drivers/input/touchscreen/edt-ft5x06.c`: added the upstream-compatible `focaltech,ft5452` and `focaltech,ft8719` match entries with 5-point and 10-point capability data. This is source-level driver matching only; it does not yet enable a panel DT node or prove touch operation.
+- FTS support is not yet a complete standalone variant: `CONFIG_TOUCHSCREEN_EDT_FT5X06`, FTS-specific DT wiring, panel power sequencing, and DT2W/DT2S behavior still need review and integration.
+- NVT `nt36xxx` remains present in the tree/config fragment, but the requested separate NVT/FTS build outputs and per-variant DT2W/DT2S controls are not yet produced.
+- Latest build run #22 (run ID 50237751071) was pending for commit `c8c4602fb1209be6e60f94f40b8a9de2ddd2875d`; it includes the latest FTS ID match change. Wait for this run to complete before claiming compile success.
+
 ### Still not complete / not verified
 
 - BakaSU Manual Hook integration is patched for the currently reported missing hooks, but is NOT yet CI-verified end-to-end.
@@ -46,7 +51,7 @@ Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext R
 - No final Image.gz, DTB, modules, recovery ZIP or BakaSU Manager artifact is confirmed from the latest commits.
 - Device boot and runtime behavior are NOT TESTED.
 
-## Current blocking failure
+## Previous blocking failure (run #16; fixes committed, awaiting CI verification)
 
 GitHub Actions run #16 (run ID 50233393582) failed during kernel compilation. BakaSU's own `kernel/tools/manual_hook_check.mk` reports:
 
