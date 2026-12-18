@@ -1,6 +1,7 @@
 # Beryllium boot and touchscreen compatibility audit
 
 Updated: 2026-12-19
+Priority: boot the NVT/Tianma configuration first; do not include FTS/EBBG in this initial boot target.
 Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack reporting Linux 4.9.
 
 ## CI evidence
@@ -23,6 +24,12 @@ Assessment:
 - Correct panel and touch pairing on the actual handset: NOT DEVICE VERIFIED.
 - DT2W/DT2S and wake IRQ behavior: NOT IMPLEMENTED AS AN INDEPENDENT, VERIFIED USER-CONTROLLABLE FEATURE.
 - Suspend/resume and long-duration touch stability: NOT TESTED.
+
+## NVT boot priority and validation
+
+- Initial boot target: the existing Tianma panel plus Novatek NT36672A touchscreen only.
+- FTS/EBBG is deliberately out of scope for the first boot image until its own driver, panel DTB, and power sequence are complete.
+- Do not call NVT boot-safe until the corrected tree builds, the generated DTB is inspected, and the exact handset boots with display/touch, suspend/resume, storage, radio, USB and charging verified.
 
 ## FTS / EBBG path
 

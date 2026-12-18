@@ -1,19 +1,27 @@
 # SynThink-5.15 project status
 
 Updated: 2026-12-19
+Priority: NVT/Tianma boot path first; FTS/EBBG excluded from the initial boot target.
 Target device: Xiaomi POCO F1 (Beryllium / Snapdragon 845)
 Target environment: user's existing Android ROM/vendor stack reporting Linux 4.9
 Kernel branch: `main`
 
 ## Latest CI verification
 
-- Audited source commit: `8ee5b895e71d11fe540d869a8a74380e14edf8e3`.
+- Audited source commit before NVT regulator correction: `a2e9e691852f739946c49f5132d4f312a281c7bc`.
+- Build #39 (run `50350583320`) was in progress during this audit; it is not a boot test.
 - GitHub Actions build #38 (run `50346165038`): **SUCCESS**.
 - Build #37 (run `50343326576`): cancelled as expected after concurrency policy changed.
 - Build #38 job `155311400781`: every step completed successfully, including toolchain SHA-256 verification, BakaSU setup, Kconfig checks, kernel build, DTB/modules checks, manager APK collection, AnyKernel3 packaging, ZIP integrity test, and artifact upload.
 - Artifact: `SynThink-5.15-Beryllium-release`, ID `17250576175`, SHA-256 `0ffe0095ce45fcaf1794eae9797ef722acd9b48ab4e4ac18f118881b756a8e2c`, expires 2027-01-17.
 - Build log confirms `Image.gz` (gzip; uncompressed size 41,079,296 bytes), Beryllium DTB existence check, `Module.symvers`, BakaSU v4.2.0-rc3 Manual Hook detection, and AnyKernel3 ZIP integrity test (no ZIP data errors).
 - Build #38 validates compilation and packaging only. It does **not** prove the kernel boots on hardware or is compatible with the user's Linux 4.9 vendor stack.
+
+## NVT-first corrective change
+
+- Found a regulator supply-name mismatch: the Tianma panel driver requests `vddio`, while the Beryllium DTS previously declared `vddi0` (zero instead of letter `o`). This could make panel probe fail when requesting its required regulator.
+- Corrected the DTS property to `vddio-supply` and added CI assertions for the Tianma compatible plus `vddio`, `vddpos`, and `vddneg` supplies; the misspelled property is explicitly rejected.
+- This is a source-level correction, not proof of panel illumination or successful Android boot. Build and hardware validation are still required.
 
 ## Implemented / present in source
 
