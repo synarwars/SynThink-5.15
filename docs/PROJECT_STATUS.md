@@ -1,6 +1,6 @@
 # SynThink-5.15 project status
 
-Updated: 2026-12-18
+Updated: 2026-12-19
 Target device: Xiaomi POCO F1 (Beryllium / Snapdragon 845)
 Target environment: user's existing Android ROM/vendor stack reporting Linux 4.9
 Kernel branch: `main`
@@ -47,7 +47,7 @@ Kernel branch: `main`
 - Recovery ZIP currently packages the configured default Beryllium Image.gz-dtb; it is not yet a verified dual-panel selector package.
 
 ### Compression
-- Upstream LZ4 v1.11.1 kernel port: NOT DONE. See `LZ4_1.11.1_PORTING_AUDIT.md`.
+- Upstream LZ4 v1.11.1 kernel port: NOT DONE. The v4 18-patch kernel integration series has been reviewed; the branch only has the EROFS margin guard, not the vendor source import/API migration. See `LZ4_1.11.1_PORTING_AUDIT.md`.
 - Existing kernel LZ4 Kconfig options are enabled, but they do not mean upstream v1.11.1 is installed.
 
 ## Next integrated work phases
