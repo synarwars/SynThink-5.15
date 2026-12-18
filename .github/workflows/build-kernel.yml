@@ -9,6 +9,9 @@ on:
       - "arch/arm64/configs/beryllium_gki.fragment"
       - "arch/arm64/configs/gki_defconfig"
       - "drivers/**"
+      - "fs/**"
+      - "include/linux/lz4.h"
+      - "lib/**"
       - "scripts/**"
       - "recovery/**"
       - "README.md"
@@ -70,6 +73,14 @@ jobs:
           grep -q '^CONFIG_KSU=y' out/.config
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
+
+      - name: Verify LZ4 and EROFS in-place safety guards
+        run: |
+          set -euo pipefail
+          grep -Fq '#define LZ4_DECOMPRESS_INPLACE_MARGIN(srcsize)  (((srcsize) >> 8) + 65)' fs/erofs/decompressor.c
+          grep -Fq 'rq->out[nrpages_out - nrpages_in + i] != rq->in[i]' fs/erofs/decompressor.c
+          grep -Fq '*maptype = 3;' fs/erofs/decompressor.c
+          grep -Fq 'else if (maptype != 3)' fs/erofs/decompressor.c
 
       - name: Build kernel
         run: |
