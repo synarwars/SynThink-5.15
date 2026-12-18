@@ -1,0 +1,48 @@
+name: Import Linux 5.15 Beryllium source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-kernel-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: synthink-source-import
+  cancel-in-progress: false
+
+jobs:
+  import-source:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout empty SynThink repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Import pinned Beryllium Linux 5.15 source tree
+        env:
+          SOURCE_REPOSITORY: https://github.com/pundiramit/linux.git
+          SOURCE_BRANCH: beryllium-android-5.15
+          SOURCE_COMMIT: 4eaf18d718c10712d1b70dc6f7b0faac5005a3ac
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/synthink-meta"
+          cp .github/workflows/import-kernel-source.yml "$RUNNER_TEMP/synthink-meta/import-kernel-source.yml"
+          cp README.md "$RUNNER_TEMP/synthink-meta/README.md"
+          git clone --depth 1 --single-branch --branch "$SOURCE_BRANCH" "$SOURCE_REPOSITORY" "$RUNNER_TEMP/linux"
+          test "$(git -C "$RUNNER_TEMP/linux" rev-parse HEAD)" = "$SOURCE_COMMIT"
+          rsync -a --delete --exclude='.git' "$RUNNER_TEMP/linux/" "$GITHUB_WORKSPACE/"
+          mkdir -p .github/workflows
+          cp "$RUNNER_TEMP/synthink-meta/import-kernel-source.yml" .github/workflows/import-kernel-source.yml
+          cp "$RUNNER_TEMP/synthink-meta/README.md" README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import Beryllium Linux 5.15 source baseline"
+          git push origin HEAD:main
+          echo "Imported source commit: $SOURCE_COMMIT" >> "$GITHUB_STEP_SUMMARY"
+          echo "Source branch: $SOURCE_BRANCH" >> "$GITHUB_STEP_SUMMARY"
