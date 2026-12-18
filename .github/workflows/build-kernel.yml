@@ -202,6 +202,9 @@ jobs:
           zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" . -x '.git/*' 'README.md' 'LICENSE'
           unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'original ROM ramdisk untouched'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=0'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'KERNEL=Image.gz-dtb;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'split_boot;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'flash_boot;'
