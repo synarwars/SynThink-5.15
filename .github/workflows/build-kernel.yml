@@ -51,7 +51,11 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/beryllium_gki.fragment
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=)' out/.config || true
+          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=)' out/.config
+          grep -q '^CONFIG_LTO=y' out/.config
+          grep -q '^CONFIG_LTO_CLANG=y' out/.config
+          grep -q '^CONFIG_LTO_CLANG_THIN=y' out/.config
+          ! grep -q '^CONFIG_LTO_CLANG_FULL=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
 
       - name: Build kernel
