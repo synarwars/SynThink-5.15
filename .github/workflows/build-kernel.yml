@@ -8,7 +8,10 @@ on:
       - ".github/workflows/build-kernel.yml"
       - "arch/arm64/configs/beryllium_gki.fragment"
       - "arch/arm64/configs/gki_defconfig"
+      - "drivers/**"
+      - "scripts/**"
       - "recovery/**"
+      - "README.md"
 
 permissions:
   contents: read
@@ -32,10 +35,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache flex git libelf-dev libssl-dev lz4 pahole python3 rsync unzip wget xz-utils zstd
 
-      - name: Download and verify ZyC Clang 16
+      - name: Download and verify ZyC Clang 15.0.7
         env:
-          CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
-          CLANG_SHA256: c11341a58e15cebc4e25472291791ae6a5dceb3675c9dfde2cb035ad893b6ae0
+          CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/15.0.7-20260801-release/Clang-15.0.7-20260801.tar.gz
+          CLANG_SHA256: f47fea846f9acbea579f27407355fc769d34fa197fff9bab5da75982e9dbe7fa
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/zyc-clang"
@@ -46,73 +49,102 @@ jobs:
           echo "$RUNNER_TEMP/zyc-clang/bin" >> "$GITHUB_PATH"
           clang --version
 
+      - name: Integrate pinned BakaSU Manual Hook
+        env:
+          BAKASU_COMMIT: 8b98ae9133db451b18069e162fd888742f7d2dd3
+        run: |
+          set -euo pipefail
+          bash scripts/setup-bakasu.sh "$BAKASU_COMMIT"
+
       - name: Configure SynThink Beryllium kernel
         run: |
           set -euo pipefail
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/beryllium_gki.fragment
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=|CONFIG_LOCALVERSION=)' out/.config
+          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=|CONFIG_KSU=|CONFIG_KSU_MANUAL_HOOK=|CONFIG_KSU_MANUAL_HOOK_AUTO_|CONFIG_LZ4_|CONFIG_LOCALVERSION=)' out/.config
           grep -q '^CONFIG_LTO=y' out/.config
           grep -q '^CONFIG_LTO_CLANG=y' out/.config
           grep -q '^CONFIG_LTO_CLANG_THIN=y' out/.config
           ! grep -q '^CONFIG_LTO_CLANG_FULL=y' out/.config
+          grep -q '^CONFIG_KSU=y' out/.config
+          grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
 
       - name: Build kernel
         run: |
           set -euo pipefail
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc --all)" Image.gz dtbs modules
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc --all)"
 
       - name: Verify build outputs
         run: |
           set -euo pipefail
           test -s out/arch/arm64/boot/Image.gz
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
+          test -s out/Module.symvers
           file out/arch/arm64/boot/Image.gz
           find out/arch/arm64/boot/dts -name '*.dtb' -type f | sort | head -50
 
-      - name: Package recovery flashable ZIP
+      - name: Download BakaSU Manager debug APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist/bakasu-manager
+          curl -fL --retry 3 --retry-all-errors "https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-debug.zip" -o "$RUNNER_TEMP/Manager-debug.zip"
+          unzip -o "$RUNNER_TEMP/Manager-debug.zip" -d dist/bakasu-manager
+          find dist/bakasu-manager -type f -name '*.apk' -print -quit | grep -q .
+
+      - name: Package single recovery flashable ZIP
         run: |
           set -euo pipefail
           git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git "$RUNNER_TEMP/AnyKernel3"
           cp out/arch/arm64/boot/Image.gz "$RUNNER_TEMP/AnyKernel3/Image.gz"
           cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 - <<'PY'
-          import os, re
+          import re
           from pathlib import Path
-          p = Path(os.environ["RUNNER_TEMP"]) / "AnyKernel3" / "anykernel.sh"
+          p = Path("'"$RUNNER_TEMP"'/AnyKernel3/anykernel.sh")
           s = p.read_text()
-          s = re.sub(r"^kernel\.string=.*$", "kernel.string=SynThink by @synarwars", s, flags=re.M)
-          s = re.sub(r"^device\.name1=.*$", "device.name1=beryllium", s, flags=re.M)
-          banner = """
+          s = re.sub(r"^kernel.string=.*$", "kernel.string=SynThink", s, flags=re.M)
+          s = re.sub(r"^device.name1=.*$", "device.name1=beryllium", s, flags=re.M)
+          s = re.sub(r"^BLOCK=.*$", "BLOCK=/dev/block/bootdevice/by-name/boot;", s, flags=re.M)
+          s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0;", s, flags=re.M)
+          banner = '''
           # SYNTHINK_BANNER_ONCE
-          ui_print "     .-."
-          ui_print "    (   )"
-          ui_print "     \`-'"
-          ui_print "      |"
-          ui_print "  SynThink"
+          ui_print "       .---."
+          ui_print "      (     )"
+          ui_print "       '---'"
+          ui_print "         |"
+          ui_print "  ____              _______ _     _"
+          ui_print " / ___| _   _ _ __ |__   __| |__ (_)_ __ | | __"
+          ui_print " \\___ \\| | | | '_ \\   | |  | '_ \\| | '_ \\| |/ /"
+          ui_print "  ___) | |_| | | | |  | |  | | | | | | | |   <"
+          ui_print " |____/ \\__, |_| |_|  |_|  |_| |_|_|_| |_|_|\\_\\"
+          ui_print "         |___/"
           ui_print "  by @synarwars"
-          """
-          marker = "## AnyKernel3 Ramdisk Mod Script"
+          '''
           if "SYNTHINK_BANNER_ONCE" not in s:
-              s = s.replace(marker, marker + "\n" + banner, 1)
+              marker = ". tools/ak3-core.sh;"
+              if marker not in s:
+                  raise SystemExit("AnyKernel3 core marker not found")
+              s = s.replace(marker, marker + "\n\n" + banner, 1)
           p.write_text(s)
-          PYPY
+          PY
           cd "$RUNNER_TEMP/AnyKernel3"
-          zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip" . -x '.git/*' 'README.md' 'LICENSE'
-          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip"
+          zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" . -x '.git/*' 'README.md' 'LICENSE'
+          unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
+          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
 
-      - name: Upload kernel and recovery artifacts
+      - name: Upload complete build and recovery package
         uses: actions/upload-artifact@v4
         with:
-          name: SynThink-5.15-Beryllium-release-candidate
+          name: SynThink-5.15-Beryllium-release
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
           path: |
             out/arch/arm64/boot/Image.gz
             out/arch/arm64/boot/dts/**/*.dtb
             out/Module.symvers
             out/modules.order
             out/.config
-            SynThink-5.15-Beryllium-AnyKernel3.zip
+            SynThink-5.15-Beryllium.zip
+            dist/bakasu-manager/**/*.apk
