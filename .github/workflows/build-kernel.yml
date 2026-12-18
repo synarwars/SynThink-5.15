@@ -8,6 +8,7 @@ on:
       - ".github/workflows/build-kernel.yml"
       - "arch/arm64/configs/beryllium_gki.fragment"
       - "arch/arm64/configs/gki_defconfig"
+      - "recovery/**"
 
 permissions:
   contents: read
@@ -31,10 +32,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y bc bison build-essential ccache flex git libelf-dev libssl-dev lz4 pahole python3 rsync unzip wget xz-utils zstd
 
-      - name: Download and verify pinned ZyC Clang
+      - name: Download and verify ZyC Clang 16
         env:
-          CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/15.0.7-20260801-release/Clang-15.0.7-20260801.tar.gz
-          CLANG_SHA256: f47fea846f9acbea579f27407355fc769d34fa197fff9bab5da75982e9dbe7fa
+          CLANG_URL: https://github.com/ZyCromerZ/Clang/releases/download/16.0.6-20260807-release/Clang-16.0.6-20260807.tar.gz
+          CLANG_SHA256: c11341a58e15cebc4e25472291791ae6a5dceb3675c9dfde2cb035ad893b6ae0
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/zyc-clang"
@@ -43,15 +44,15 @@ jobs:
           tar -xzf "$RUNNER_TEMP/zyc-clang.tar.gz" -C "$RUNNER_TEMP/zyc-clang"
           test -x "$RUNNER_TEMP/zyc-clang/bin/clang"
           echo "$RUNNER_TEMP/zyc-clang/bin" >> "$GITHUB_PATH"
-          "$RUNNER_TEMP/zyc-clang/bin/clang" --version
+          clang --version
 
-      - name: Configure Beryllium GKI kernel
+      - name: Configure SynThink Beryllium kernel
         run: |
           set -euo pipefail
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
           scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/beryllium_gki.fragment
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
-          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=)' out/.config
+          grep -E '^(CONFIG_LTO=|CONFIG_LTO_CLANG=|CONFIG_LTO_CLANG_THIN=|CONFIG_LOCALVERSION=)' out/.config
           grep -q '^CONFIG_LTO=y' out/.config
           grep -q '^CONFIG_LTO_CLANG=y' out/.config
           grep -q '^CONFIG_LTO_CLANG_THIN=y' out/.config
@@ -71,10 +72,32 @@ jobs:
           file out/arch/arm64/boot/Image.gz
           find out/arch/arm64/boot/dts -name '*.dtb' -type f | sort | head -50
 
-      - name: Upload kernel build artifacts
+      - name: Package recovery flashable ZIP
+        run: |
+          set -euo pipefail
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git "$RUNNER_TEMP/AnyKernel3"
+          cp out/arch/arm64/boot/Image.gz "$RUNNER_TEMP/AnyKernel3/Image.gz"
+          cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("$RUNNER_TEMP/AnyKernel3/anykernel.sh")
+          s = p.read_text()
+          s = s.replace('kernel.string=', 'kernel.string=SynThink by @synarwars #')
+          s = s.replace('device.name1=', 'device.name1=beryllium\n')
+          banner = '''\nui_print "     .-."\nui_print "    (   )"\nui_print "     `-'"\nui_print "      |"\nui_print "  SynThink"\nui_print "  by @synarwars"\n'''
+          marker = "## AnyKernel3 Ramdisk Mod Script"
+          if "SynThink" not in s:
+              s = s.replace(marker, marker + banner, 1)
+          p.write_text(s)
+          PY
+          cd "$RUNNER_TEMP/AnyKernel3"
+          zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip" . -x '.git/*' 'README.md' 'LICENSE'
+          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip"
+
+      - name: Upload kernel and recovery artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: SynThink-5.15-Beryllium-unsigned-build
+          name: SynThink-5.15-Beryllium-release-candidate
           if-no-files-found: error
           retention-days: 14
           path: |
@@ -83,3 +106,4 @@ jobs:
             out/Module.symvers
             out/modules.order
             out/.config
+            SynThink-5.15-Beryllium-AnyKernel3.zip
