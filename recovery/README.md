@@ -1,32 +1,32 @@
 # SynThink Recovery Installer
 
-The release workflow assembles one AnyKernel3 package for POCO F1 (Beryllium).
+The release workflow produces one AnyKernel3 recovery ZIP for POCO F1 (Beryllium).
 
-## Selected installer reference
+## Installer layout
 
-The user selected the supplied `Hydra-Kernel-OC844.zip` as the first installer reference. The SynThink branch `recovery/hydra-dump-write` therefore configures:
+- Recovery target: TWRP / OrangeFox on Beryllium.
+- Partition target: A-only `boot`; no writes to `vendor_boot`, `dtbo`, `vendor_dlkm`, `system`, or `system_ext`.
+- Installer flow follows the selected Hydra reference: exactly one active `dump_boot;` followed by one active `write_boot;`.
+- `do.devicecheck=1`, device names `beryllium` and `Pocophone F1`.
+- `do.systemless=1`; `do.modules=0`.
+- The package's `Image.gz` payload is the byte-for-byte concatenation of the built gzip kernel and the selected `sdm845-xiaomi-beryllium.dtb`. The DTB is appended to the kernel payload so AnyKernel3 can place both in the boot image.
+- The current ROM boot ramdisk is dumped and repacked by AnyKernel3. It is not claimed to remain byte-identical.
 
-- Recovery target: Beryllium, intended for TWRP and OrangeFox.
-- Boot target: A-only `/dev/block/bootdevice/by-name/boot`.
-- AnyKernel3 flow: `dump_boot;` followed by `write_boot;`.
-- `do.systemless=1`, matching the supplied Hydra installer.
-- `do.modules=0`; no separate kernel modules are installed.
-- Kernel payload: `Image.gz-dtb`, assembled from the built `Image.gz` and the selected MP v2.1 Beryllium DTB.
-- Device check enabled for `beryllium` / `Pocophone F1`.
-- No device-specific ramdisk edits such as `init.tuna.rc`, `fstab.tuna`, `replace_string init.rc`, or `append_file`.
+## Build #53 result
 
-The explicit `KERNEL=Image.gz-dtb` selection is retained so the installer does not depend on AnyKernel3's default kernel filename detection. The existing ROM ramdisk is extracted and repacked by the Hydra-style flow; it is not claimed to remain byte-identical.
+- Commit: `5c3031a40b1e4a6a3d3355d08030b3af2b20b9a3`.
+- GitHub Actions build, kernel compilation, DTB validation, recovery ZIP packaging, ZIP integrity check, and artifact upload all succeeded.
+- Artifact: `SynThink-5.15-Beryllium-release` (contains the recovery ZIP, kernel output, DTBs, config, Module.symvers, and BakaSU Manager debug APK).
+- The recovery ZIP was downloaded and inspected: it contains the AnyKernel3 installer, `Image.gz`, and required tools. Its embedded payload matches the built kernel plus Beryllium DTB exactly.
 
-## Validation status
+## Before flashing
 
-- Build #47 compiled the kernel, DTBs, and modules successfully and passed the DTB/output checks.
-- Build #47 failed in the recovery packaging step because the runner's Git connection reset while cloning AnyKernel3. No release artifact was uploaded by that run.
-- The Hydra-style installer change is on branch `recovery/hydra-dump-write`; it has not yet completed a successful CI package build.
-- A retry loop was added around the AnyKernel3 clone to address transient network failures.
-- ZIP integrity, embedded script assertions, recovery installation, and Android boot must be verified on the branch build before calling the package ready for boot testing.
+CI success is not proof of physical boot or recovery compatibility. The following still require a real Beryllium device and the exact target ROM:
 
-## Scope and safety
+1. Confirm the installed ROM's boot partition and boot-image format are compatible with the AnyKernel3 repack path.
+2. Confirm the exact ROM/vendor ABI, firmware, and device-tree requirements.
+3. Flash from a supported TWRP or OrangeFox build only after making a boot-image backup and having a tested restore path.
+4. Capture recovery logs and the first-boot kernel log (or ramoops/pstore) to verify boot, display, touch, storage, charging, and suspend/resume.
+5. Verify BakaSU/Magisk behavior at runtime; inclusion of the BakaSU hook and Manager APK is not proof of root grants.
 
-The package is intended to write only the Beryllium `boot` partition. It does not package `vendor_boot`, `vendor_dlkm`, `dtbo`, `system`, or `system_ext` images. Static script checks do not prove correct boot partition detection or safe flashing on every recovery build.
-
-TWRP/OrangeFox installation, boot-image repacking on the actual ROM, rollback behavior, and successful Android boot remain untested on the physical device.
+Do not treat this package as boot-tested. The build has not been flashed or booted on the user's physical device.
