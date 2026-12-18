@@ -65,3 +65,10 @@ Before any production flash recommendation:
 ## Release gate
 
 A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation are necessary but insufficient. Do not label either panel variant boot-safe until the exact variant has passed the above checks on the actual Beryllium hardware and target ROM.
+
+
+## Device-tree binding consistency follow-up — 2026-12-19
+
+- Panel binding now matches the actual driver OF match table and current Beryllium DTS: `tianma,fhd-video` is the sole compatible, `vddio-supply` is required, and reset is described active-low to match GPIO 6 in the DTS.
+- NT36xxx touchscreen binding now permits `novatek,nt36672a` as well as `novatek,nt36525`; the example uses the Beryllium NVT I2C address, IRQ and reset GPIO contract.
+- CI checks these schema contracts and rejects the obsolete `vddi0-supply` spelling. This does not replace running `dtbs_check`/schema validation or physical display/touch testing.
