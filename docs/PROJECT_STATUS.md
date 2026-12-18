@@ -4,7 +4,7 @@ Updated: 2026-12-19
 Priority: NVT/Tianma boot path first; FTS/EBBG excluded from the initial boot target.  
 Target device: Xiaomi POCO F1 (Beryllium / Snapdragon 845)  
 Target environment: user's existing Android ROM/vendor stack reporting Linux 4.9  
-Integration branch: `audit/nvt-dt-schema` (11 commits ahead of `main`; Build #43 passed)
+Integrated baseline: `main` (current donor audit recorded in this documentation update)
 
 ## Latest CI verification
 
@@ -15,6 +15,22 @@ Integration branch: `audit/nvt-dt-schema` (11 commits ahead of `main`; Build #43
 - Build #42 on `main` (run `50357955287`, commit `79eadd4979737d3c5ebc4a679fe1f88cf4c1e240`): **SUCCESS**, but predates the audit-branch FDT validator and installer sanitation.
 - Build #40's old artifact remains diagnostic only and must not be flashed; its nested installer contained unrelated template ramdisk modifications.
 - Build success and archive inspection prove compilation/packaging properties only. They do **not** prove successful boot, panel illumination, touch operation, or vendor ABI compatibility on the phone.
+
+## Boot-tested SynThinkV1-5.4 donor findings
+
+- Primary donor is the user's synarwars/SynThinkV1-5.4 repository, main at c4dbc6cb205c12497d8c9810641ff560d6785fe2 (Linux 5.4.302). The user identifies this exact project as physically boot-tested on their Beryllium device; this is user-reported device evidence, distinct from GitHub CI evidence.
+- The 5.4 build script defaults to VARIANT=se; patches/fstab/fstab-default.patch maps Android system_ext to the cust block partition, alongside system and vendor. This is the known-good System-Ext layout reference. Verify the target ROM's actual fstab/by-name map before porting; do not assume every System-Ext ROM maps identically.
+- Its Beryllium DTS selects dsi_tianma_fhd_nt36672a_video as the default DSI panel and also carries a separate dsi_ebbg_fhd_ft8719_video panel node.
+- Its Beryllium P0 DTS contains vendor Novatek novatek@62 and FocalTech focaltech@38 nodes. The source comment explicitly documents NVT-before-FTS probe order because a failed NVT ID probe releases shared GPIOs for FTS. Preserve this ownership logic when porting.
+- The 5.4 board config enables both CONFIG_TOUCHSCREEN_NT36XXX_MI845=y and CONFIG_TOUCHSCREEN_FTS_MI=y.
+- CI evidence: SynThinkV1-5.4 Build #25 succeeded (run 50357417945, commit 865143d11299a74728bc1ce540824ad506f8ec5a) and uploaded flashable ZIP artifact 17255401793. This proves compilation and ZIP checks; the physical boot status is based on the user's report.
+- The 5.4 workflow builds host-side LZ4 v1.11.1 for tooling; that does not establish that the kernel's in-kernel LZ4 implementation is upstream v1.11.1. The 5.4 defconfig explicitly uses CONFIG_LTO_NONE=y, so it is a hardware/source donor, not a configuration to copy wholesale into 5.15.
+
+## System-Ext target layout
+
+- Target ROM is confirmed by the user to use a System-Ext partition layout.
+- The SynThinkV1-5.4 donor's default System-Ext fstab maps system_ext to cust. SynThink-5.15 must preserve the ROM's actual partition mapping rather than assume a generic system_ext block name.
+- The kernel installer writes only the Beryllium A-only boot partition. It must not write to system_ext or cust.
 
 ## NVT-first corrective changes
 

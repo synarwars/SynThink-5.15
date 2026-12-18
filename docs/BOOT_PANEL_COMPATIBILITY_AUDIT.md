@@ -13,6 +13,21 @@ Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack repo
 - Build #42 on `main` also succeeded but predates these branch-only changes.
 - This is build/package/static archive evidence only. No physical boot, display, touchscreen, suspend/wake, camera, modem, USB, charging, thermal, or stress-test evidence exists.
 
+## Known-good donor: SynThinkV1-5.4
+
+The user identifies https://github.com/synarwars/SynThinkV1-5.4 as the physically boot-tested donor. Audited main revision: c4dbc6cb205c12497d8c9810641ff560d6785fe2 (Linux 5.4.302).
+
+- compile.sh defaults to VARIANT=se; patches/fstab/fstab-default.patch defines system, system_ext, and vendor, mapping system_ext to /dev/block/platform/soc/1d84000.ufshc/by-name/cust. Treat this as the user's known-good System-Ext mapping reference, then verify against the target ROM's fstab and partition map.
+- The P0 DTS selects dsi_tianma_fhd_nt36672a_video as qcom,dsi-default-panel and carries a separate EBBG FT8719 panel node.
+- The same DTS contains Novatek novatek@62 and FocalTech focaltech@38 nodes. It documents NVT-before-FTS probe order because a failed NVT ID probe releases shared GPIOs for FTS. Preserve this arbitration behavior when porting.
+- Board config enables vendor NVT and FTS drivers (CONFIG_TOUCHSCREEN_NT36XXX_MI845=y, CONFIG_TOUCHSCREEN_FTS_MI=y).
+- Build #25 on main succeeded and produced flash ZIP artifact 17255401793; this is CI build/package evidence. The physical boot claim is user-reported, not CI-reported.
+- Do not copy the entire 5.4 defconfig/toolchain policy into 5.15: the 5.4 defconfig sets CONFIG_LTO_NONE=y, and host-side LZ4 1.11.1 in its workflow is not proof of an upstream in-kernel LZ4 port.
+
+## System-Ext layout
+
+The user's ROM is confirmed to use System-Ext. The 5.4 donor maps system_ext to the cust partition in its default fstab patch. The target 5.15 build must compare this mapping to the actual ROM fstab/by-name table. The recovery kernel installer targets only the A-only boot partition; it must never flash system_ext or cust.
+
 ## NVT / Tianma path
 
 Current DTS:
