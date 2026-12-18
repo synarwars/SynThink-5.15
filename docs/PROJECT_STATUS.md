@@ -5,60 +5,65 @@ Target device: Xiaomi POCO F1 (Beryllium / Snapdragon 845)
 Target environment: user's existing Android ROM/vendor stack reporting Linux 4.9
 Kernel branch: `main`
 
-## Build baseline
+## Latest CI verification
 
-- Latest source commit audited: `de999dde6bd8748a2e4757a2add4f2f095832734`.
-- GitHub Actions build #36: SUCCESS.
-- Build job steps: Clang download/hash verification, BakaSU setup, Kconfig validation, LZ4/EROFS guard checks, kernel build, DTB/modules output checks, manager APK collection, AnyKernel3 ZIP packaging, ZIP integrity test, artifact upload: all SUCCESS.
-- A successful CI build is not a physical boot test and does not establish compatibility with a Linux 4.9 vendor stack.
+- Audited source commit: `8ee5b895e71d11fe540d869a8a74380e14edf8e3`.
+- GitHub Actions build #38 (run `50346165038`): **SUCCESS**.
+- Build #37 (run `50343326576`): cancelled as expected after concurrency policy changed.
+- Build #38 job `155311400781`: every step completed successfully, including toolchain SHA-256 verification, BakaSU setup, Kconfig checks, kernel build, DTB/modules checks, manager APK collection, AnyKernel3 packaging, ZIP integrity test, and artifact upload.
+- Artifact: `SynThink-5.15-Beryllium-release`, ID `17250576175`, SHA-256 `0ffe0095ce45fcaf1794eae9797ef722acd9b48ab4e4ac18f118881b756a8e2c`, expires 2027-01-17.
+- Build log confirms `Image.gz` (gzip; uncompressed size 41,079,296 bytes), Beryllium DTB existence check, `Module.symvers`, BakaSU v4.2.0-rc3 Manual Hook detection, and AnyKernel3 ZIP integrity test (no ZIP data errors).
+- Build #38 validates compilation and packaging only. It does **not** prove the kernel boots on hardware or is compatible with the user's Linux 4.9 vendor stack.
 
 ## Implemented / present in source
 
 - Linux 5.15 arm64 kernel tree and Beryllium target config.
 - ZyC Clang 15.0.7-20260801 download with SHA-256 verification.
 - ThinLTO enabled; FullLTO explicitly disabled.
-- BakaSU Manual Hook integration pinned to commit `8b98ae9133db451b18069e162fd888742f7d2dd3`; CI setup succeeds.
+- BakaSU Manual Hook integration pinned to commit `8b98ae9133db451b18069e162fd888742f7d2dd3`; CI detects BakaSU v4.2.0-rc3 and Manual Hook. Runtime root grant/manager operation remains untested on device.
 - Native kernel LZ4 compression, HC compression, and decompression Kconfig enabled.
-- EROFS support and its in-place decompression margin guard.
+- EROFS in-place decompression margin guard.
 - Novatek NT36xxx touchscreen driver and Tianma/NVT DT compatible.
-- EDT FocalTech driver has FT5452 and FT8719 compatible entries and contact-count data; this is generic EDT protocol support, not the donor FTS vendor driver or its firmware updater.
-- CI packages one AnyKernel3 recovery ZIP and validates its ZIP structure.
+- EDT FocalTech driver has generic FT5452 and FT8719 compatible entries/contact-count data; this is not the vendor FTS driver or firmware upgrade implementation.
+- CI packages one AnyKernel3 ZIP and validates its archive integrity.
+- BakaSU manager debug APK is included in the CI artifact.
 
 ## Not complete / must not be advertised as complete
 
 ### Boot and ROM compatibility
-- No physical-device boot validation has been recorded.
-- Linux 5.15 to Linux 4.9 vendor compatibility remains unproven; validate DT, vendor modules, symbols/ABI, initramfs/ramdisk expectations, boot image layout, and required vendor interfaces.
-- CI build success is not proof that the kernel boots.
+- No physical-device boot validation or sustained boot/stress test has been recorded.
+- Linux 5.15 to Linux 4.9 vendor compatibility remains unproven. Required checks include DT/DTB matching, vendor module ABI/symbol dependencies, initramfs/ramdisk expectations, boot image header/layout, firmware loading, SELinux/init interfaces, and critical peripheral bring-up.
+- The current workflow builds kernel modules and checks `Module.symvers`, but it does not prove compatibility with proprietary modules from the user's ROM.
+- The recovery ZIP is not a safe-to-flash guarantee. Do not flash to the only boot slot or without a known-good boot image/recovery restore path.
 
 ### Touchscreen and display variants
-- Full FocalTech vendor driver port from SynThinkV1-5.4: NOT DONE.
-- Safe FT5452 and FT8719 chip/project detection and firmware upgrade dispatch: NOT DONE.
-- FT8719 firmware/pramboot provenance and hardware/project allowlist validation: NOT DONE.
-- EBBG panel driver, independent EBBG DTB and correct panel power/DSI sequence: NOT DONE.
-- Separate Tianma/NVT and EBBG/FTS boot targets/package selection: NOT DONE.
+- NVT/Tianma: the current DTS selects Tianma video panel and Novatek NT36672A at I2C address 0x62; driver/config compile checks pass. Runtime touch, suspend/resume, wake IRQ, DT2W/DT2S, and panel behavior have not been device-tested.
+- FTS/EBBG: no complete vendor FocalTech driver integration for Beryllium EBBG has been verified. Generic EDT FT5452/FT8719 protocol entries are not equivalent to the SynThinkV1-5.4 vendor driver.
+- Safe FT5452/FT8719 chip/project detection and firmware upgrade dispatch: NOT DONE.
+- Firmware/pramboot provenance and hardware/project allowlist validation: NOT DONE. Automatic firmware flashing must remain disabled until verified.
+- Independent EBBG panel driver/DTB, power/DSI sequence, and package selector: NOT DONE.
 - Independent DT2W and DT2S for NVT and FTS, including IRQ wake and suspend/resume validation: NOT DONE.
-- FT5452 is generic support only; do not bind it to Beryllium EBBG by default without verified hardware identity.
+- FT5452 must not be bound to Beryllium EBBG without verified hardware identity.
 
 ### Root and kernel subsystems
-- BakaSU source setup and Manual Hook Kconfig: CI verified; runtime root grant/manager operation: NOT device-tested.
+- BakaSU Manual Hook: CI integration and build checks passed; runtime root grant/manager operation is NOT device-tested.
 - Magisk compatibility: NOT device-tested.
-- CPU/GPU, memory, thermal, camera, USB/data transfer/charging, and stutter behavior: require per-subsystem audit, build validation, and device tests before being marked complete.
-- Recovery ZIP currently packages the configured default Beryllium Image.gz-dtb; it is not yet a verified dual-panel selector package.
+- CPU/GPU, memory, thermal, camera, USB/data transfer/charging, and stutter behavior: require subsystem-specific audit, compile/runtime checks, and device tests before completion.
+- Current recovery ZIP packages only the configured Tianma/NVT Beryllium DTB as `Image.gz-dtb`; it is not a dual-panel selector.
 
 ### Compression
-- Upstream LZ4 v1.11.1 kernel port: NOT DONE. The v4 18-patch kernel integration series has been reviewed; the branch only has the EROFS margin guard, not the vendor source import/API migration. See `LZ4_1.11.1_PORTING_AUDIT.md`.
-- Existing kernel LZ4 Kconfig options are enabled, but they do not mean upstream v1.11.1 is installed.
+- Upstream LZ4 v1.11.1 kernel port: NOT DONE. Existing kernel LZ4 Kconfig and EROFS margin guard do not mean upstream v1.11.1 is installed. See `LZ4_1.11.1_PORTING_AUDIT.md`.
 
 ## Next integrated work phases
 
-1. Port and validate LZ4 v1.11.1 with all required kernel API, pre-boot, zram, F2FS, EROFS and test updates.
-2. Port FTS vendor code with safe chip/project detection and firmware allowlisting; keep auto-flash disabled until verified.
-3. Add EBBG display/panel and split DTB from Tianma/NVT; implement per-variant DT2W/DT2S.
-4. Audit BakaSU/Magisk runtime hooks and kernel subsystem coverage.
-5. Add a dual-variant recovery package only after both DTBs, panel paths, and boot targets are verified.
-6. Run CI for the integrated commit, inspect logs/artifacts, then request hardware boot evidence only when necessary.
+1. Complete the upstream LZ4 v1.11.1 kernel port and all caller/preboot/workspace migrations; add regression tests.
+2. Port the FTS vendor driver with verified chip/project detection and firmware allowlisting; keep firmware auto-flash disabled until proven.
+3. Add and validate EBBG panel/DTB separately from Tianma/NVT; implement independent DT2W/DT2S and wake handling per variant.
+4. Audit vendor module ABI and boot image/ramdisk compatibility against the actual target ROM.
+5. Audit BakaSU and Magisk runtime behavior, then CPU/GPU, memory, thermal, camera, USB/charging, and stutter subsystems.
+6. Add a dual-variant recovery selector only after both complete hardware paths are independently built and validated.
+7. Perform controlled device boot and sustained runtime testing with a known-good restore path; only then mark boot compatibility as validated.
 
 ## Reporting rule
 
-Every feature must be tracked as one of: source present, config enabled, CI compiled, package included, device tested. These states are not interchangeable.
+Track each feature separately as: source present, config enabled, CI compiled, packaged, device tested. These states are not interchangeable.

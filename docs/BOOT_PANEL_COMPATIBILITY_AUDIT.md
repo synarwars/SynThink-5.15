@@ -1,0 +1,59 @@
+# Beryllium boot and touchscreen compatibility audit
+
+Updated: 2026-12-19
+Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack reporting Linux 4.9.
+
+## CI evidence
+
+Build #38 for commit `8ee5b895e71d11fe540d869a8a74380e14edf8e3` completed successfully. The build produced `Image.gz`, checked the Beryllium DTB and `Module.symvers`, collected the BakaSU manager APK, created the AnyKernel3 ZIP, passed `unzip -t`, and uploaded artifact ID `17250576175`.
+
+This is build/package evidence only. There has been no physical boot, touchscreen runtime, suspend/wake, camera, modem, USB, charging, thermal, or stress-test evidence.
+
+## NVT / Tianma path
+
+Current DTS:
+- Panel compatible: `tianma,fhd-video`.
+- Touch compatible: `novatek,nt36672a`.
+- I2C address: `0x62`.
+- Touch driver: `drivers/input/touchscreen/nt36xxx.c`.
+- Config fragment enables `CONFIG_TOUCHSCREEN_NT36XXX=y` and `CONFIG_DRM_PANEL_NOVATEK_NT36672A=y`.
+
+Assessment:
+- Source/config/build integration: PRESENT / CI BUILD PASSED.
+- Correct panel and touch pairing on the actual handset: NOT DEVICE VERIFIED.
+- DT2W/DT2S and wake IRQ behavior: NOT IMPLEMENTED AS AN INDEPENDENT, VERIFIED USER-CONTROLLABLE FEATURE.
+- Suspend/resume and long-duration touch stability: NOT TESTED.
+
+## FTS / EBBG path
+
+Current source `drivers/input/touchscreen/edt-ft5x06.c` has generic EDT compatible entries for `focaltech,ft5452` and `focaltech,ft8719`. This is generic EDT protocol support; it is not the full FocalTech vendor driver and does not implement the requested firmware upgrade flow.
+
+Assessment:
+- Generic FT5452/FT8719 EDT IDs: PRESENT / CI BUILD PASSED.
+- Beryllium EBBG panel and FTS hardware path: NOT VERIFIED.
+- Vendor FocalTech driver port: NOT DONE.
+- Safe chip/project-ID detection and FT5452/FT8719 firmware dispatch: NOT DONE.
+- Firmware/pramboot allowlist and rollback/recovery behavior: NOT DONE.
+- Independent FTS DT2W/DT2S and IRQ wake: NOT DONE.
+- FTS suspend/resume and firmware upgrade tests: NOT DONE.
+
+Do not flash firmware based solely on a compatible string or panel name. Firmware must be selected only after reading and validating the controller identity and project ID against a documented hardware allowlist.
+
+## Can both variants be called safe?
+
+No. NVT/Tianma has a compiled source path, but no physical verification. FTS/EBBG is incomplete and lacks the vendor upgrade path. Neither path is currently certified safe for a boot/flash recommendation, and the FTS path must not be selected by a recovery installer yet.
+
+## Boot compatibility gates
+
+Before any production flash recommendation:
+1. Confirm exact device panel/touch controller identity from the running ROM/device tree and controller ID.
+2. Compare the target ROM's boot image header, page size, cmdline, ramdisk/init layout, DTB placement and bootloader expectations.
+3. Resolve required vendor modules and symbols against the target vendor image; a Linux 4.9 vendor module is not automatically ABI-compatible with Linux 5.15.
+4. Check critical Qualcomm interfaces: regulators, clocks, interconnect, reserved memory, firmware loading, display/DSI, touch IRQ/GPIO, storage, modem, audio, camera, USB and charging.
+5. Boot with a known-good restore route; capture early console/last_kmsg/pstore and Android boot logs.
+6. Verify touchscreen input, display, storage, radio, camera, USB data, charging, thermal throttling, memory pressure, suspend/resume and root manager.
+7. Run repeated cold boots and sustained workload/suspend cycles; check for panics, watchdog resets, thermal instability and input/display regressions.
+
+## Release gate
+
+A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation are necessary but insufficient. Do not label either panel variant boot-safe until the exact variant has passed the above checks on the actual Beryllium hardware and target ROM.
