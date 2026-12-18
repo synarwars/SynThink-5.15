@@ -21,7 +21,7 @@ def fail(message):
 
 
 def c_string(data, offset):
-    end = data.find(b"\\0", offset)
+    end = data.find(b"\0", offset)
     if end < 0:
         fail("unterminated string-table entry")
     return data[offset:end].decode("ascii")
@@ -48,7 +48,7 @@ def parse_dtb(blob):
         token = struct.unpack_from(">I", structure, pos)[0]
         pos += 4
         if token == FDT_BEGIN_NODE:
-            end = structure.find(b"\\0", pos)
+            end = structure.find(b"\0", pos)
             if end < 0:
                 fail("unterminated node name")
             name = structure[pos:end].decode("ascii")
@@ -92,7 +92,7 @@ def cells(value, label):
 
 
 def strings(value):
-    return [part.decode("ascii") for part in value.rstrip(b"\\0").split(b"\\0")]
+    return [part.decode("ascii") for part in value.rstrip(b"\0").split(b"\0")]
 
 
 def require(condition, message):
