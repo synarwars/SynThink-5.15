@@ -75,6 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc --all)"
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 dtbs modules
 
       - name: Verify build outputs
         run: |
