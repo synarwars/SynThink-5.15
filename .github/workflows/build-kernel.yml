@@ -225,7 +225,7 @@ jobs:
           ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq '^[[:space:]]*(split_boot|flash_boot)[[:space:]]*;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" Image.gz | cmp - "$RUNNER_TEMP/AnyKernel3/Image.gz"
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
-          python3 scripts/verify_recovery_package.py \
+          python3 "$GITHUB_WORKSPACE/scripts/verify_recovery_package.py" \
             --zip "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" \
             --kernel out/arch/arm64/boot/Image.gz \
             --dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
