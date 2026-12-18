@@ -101,9 +101,9 @@ jobs:
           cp out/arch/arm64/boot/Image.gz "$RUNNER_TEMP/AnyKernel3/Image.gz"
           cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 - <<'PY'
-          import re
+          import os, re
           from pathlib import Path
-          p = Path("'"$RUNNER_TEMP"'/AnyKernel3/anykernel.sh")
+          p = Path(os.environ["RUNNER_TEMP"]) / "AnyKernel3" / "anykernel.sh"
           s = p.read_text()
           s = re.sub(r"^kernel.string=.*$", "kernel.string=SynThink", s, flags=re.M)
           s = re.sub(r"^device.name1=.*$", "device.name1=beryllium", s, flags=re.M)
