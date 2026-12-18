@@ -310,7 +310,7 @@
 	dma-names = "tx", "rx";
 
 	touchscreen: novatek@62 {
-		compatible = "novatek,nt36525"; /* Should be novatek,nt36672A instead #TODO */
+		compatible = "novatek,nt36672a";
 		reg = <0x62>;
 		vdd-supply = <&vreg_l14a_1p8>;
 		interrupt-parent = <&tlmm>;
