@@ -83,14 +83,22 @@ jobs:
           from pathlib import Path
           p = Path(os.environ["RUNNER_TEMP"]) / "AnyKernel3" / "anykernel.sh"
           s = p.read_text()
-          s = re.sub(r"^kernel\\.string=.*$", "kernel.string=SynThink by @synarwars", s, flags=re.M)
-          s = re.sub(r"^device\\.name1=.*$", "device.name1=beryllium", s, flags=re.M)
-          banner = """\\n# SYNTHINK_BANNER_ONCE\\nui_print "     .-."\\nui_print "    (   )"\\nui_print "     `-'"\\nui_print "      |"\\nui_print "  SynThink"\\nui_print "  by @synarwars"\\n"""
+          s = re.sub(r"^kernel\.string=.*$", "kernel.string=SynThink by @synarwars", s, flags=re.M)
+          s = re.sub(r"^device\.name1=.*$", "device.name1=beryllium", s, flags=re.M)
+          banner = """
+          # SYNTHINK_BANNER_ONCE
+          ui_print "     .-."
+          ui_print "    (   )"
+          ui_print "     \`-'"
+          ui_print "      |"
+          ui_print "  SynThink"
+          ui_print "  by @synarwars"
+          """
           marker = "## AnyKernel3 Ramdisk Mod Script"
           if "SYNTHINK_BANNER_ONCE" not in s:
-              s = s.replace(marker, marker + banner, 1)
+              s = s.replace(marker, marker + "\n" + banner, 1)
           p.write_text(s)
-          PY
+          PYPY
           cd "$RUNNER_TEMP/AnyKernel3"
           zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip" . -x '.git/*' 'README.md' 'LICENSE'
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-AnyKernel3.zip"
