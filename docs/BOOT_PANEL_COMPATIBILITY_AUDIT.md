@@ -77,7 +77,7 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 ## CI evidence update — 2026-12-19
 
 - Build #40 (commit `4b76a950174d39ae5d35bb080cc1efed21fbb8b0`) completed successfully, including kernel/DTB/modules build, AnyKernel3 ZIP creation and archive integrity validation. Artifact ID `17252502924`, SHA-256 `c8d4bc4bccf6ef4c1a9e4b891923092e361a65d0d27a87e9b35cf245983c22ee`.
-- Build #41 (commit `d045e05f96917373c23c0b8a53252b47bee81896`) was still compiling at the last check after the NVT reset-GPIO correction.
+- Build #42 on `main` completed successfully (run `50357955287`). Its logs confirm kernel image creation, recovery ZIP integrity checks, and artifact upload. The branch-only FDT validator and AnyKernel changes still require their own CI run.
 - Follow-up schema alignment and explicit NVT I2C/IRQ/reset wiring assertions are staged on `audit/nvt-dt-schema`; they require a subsequent CI run after integration.
 
 

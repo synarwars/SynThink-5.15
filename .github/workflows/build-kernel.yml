@@ -3,7 +3,7 @@ name: SynThink 5.15 Beryllium build
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, audit/nvt-dt-schema]
     paths:
       - ".github/workflows/build-kernel.yml"
       - "arch/arm64/configs/beryllium_gki.fragment"
