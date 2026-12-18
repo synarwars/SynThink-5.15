@@ -149,22 +149,29 @@ jobs:
           s = re.sub(r"^device.name1=.*$", "device.name1=beryllium", s, flags=re.M)
           for n in range(2, 6):
               s = re.sub(rf"^device.name{n}=.*$", f"device.name{n}=", s, flags=re.M)
-          s = re.sub(r"^BLOCK=.*$", "BLOCK=/dev/block/bootdevice/by-name/boot;", s, flags=re.M)
-          s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0;", s, flags=re.M)
+          s = re.sub(r"^BLOCK=.*$", "BLOCK=boot", s, flags=re.M)
+          s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0", s, flags=re.M)
+          s = re.sub(r"^do.systemless=.*$", "do.systemless=0", s, flags=re.M)
+          s = re.sub(r"^PATCH_VBMETA_FLAG=.*$", "", s, flags=re.M)
           # The upstream template contains unrelated example patches for other devices.
           # Preserve the existing ROM ramdisk contents: only replace the kernel image.
           # Remove all device-unrelated template edits to init.rc and tuna fstab files.
+          s = re.sub(r"^dump_boot;.*$", "split_boot;", s, flags=re.M)
           start = s.find("# init.rc")
           end_marker = "\n## end boot install"
           if start < 0 or end_marker not in s[start:]:
               raise SystemExit("Unexpected AnyKernel3 install template; refusing unsafe ramdisk edits")
           end = s.index(end_marker, start)
-          s = s[:start] + "# Preserve the original ROM ramdisk; no init/fstab modifications.\nwrite_boot;\n" + s[end:]
-          for forbidden in ("init.tuna.rc", "fstab.tuna", "replace_string init.rc", "append_file"):
+          s = s[:start] + "# Keep the original ROM ramdisk untouched; replace only the kernel.\\nflash_boot;\\n" + s[end:]
+          marker = ". tools/ak3-core.sh;"
+          if marker not in s:
+              raise SystemExit("AnyKernel3 core marker not found")
+          s = s.replace(marker, "NO_MAGISK_CHECK=1;\\nKERNEL=Image.gz-dtb;\\n" + marker, 1)
+          for forbidden in ("init.tuna.rc", "fstab.tuna", "replace_string init.rc", "append_file", "dump_boot;", "write_boot;"):
               if forbidden in s:
-                  raise SystemExit("Unrelated ramdisk patch remains in AnyKernel3 script: " + forbidden)
-          if "dump_boot;" not in s or "write_boot;" not in s:
-              raise SystemExit("AnyKernel3 kernel replacement flow is incomplete")
+                  raise SystemExit("Unrelated ramdisk operation remains in AnyKernel3 script: " + forbidden)
+          if "split_boot;" not in s or "flash_boot;" not in s or "KERNEL=Image.gz-dtb;" not in s:
+              raise SystemExit("AnyKernel3 split/flash kernel replacement flow is incomplete")
           banner = '''
           # SYNTHINK_BANNER_ONCE
           ui_print "       .---."
@@ -191,8 +198,11 @@ jobs:
           cd "$RUNNER_TEMP/AnyKernel3"
           zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" . -x '.git/*' 'README.md' 'LICENSE'
           unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'Preserve the original ROM ramdisk'
-          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'original ROM ramdisk untouched'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'KERNEL=Image.gz-dtb;'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'split_boot;'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'flash_boot;'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file|dump_boot;|write_boot;'
           test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
 
       - name: Upload complete build and recovery package
