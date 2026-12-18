@@ -14,7 +14,9 @@ allOf:
 
 properties:
   compatible:
-    const: novatek,nt36525
+    enum:
+      - novatek,nt36525
+      - novatek,nt36672a
 
   reg:
     maxItems: 1
@@ -48,11 +50,12 @@ examples:
       #size-cells = <0>;
 
       touchscreen@62 {
-        compatible = "novatek,nt36525";
+        compatible = "novatek,nt36672a";
         reg = <0x62>;
         interrupt-parent = <&tlmm>;
-        interrupts = <45 IRQ_TYPE_EDGE_RISING>;
-        reset-gpios = <&tlmm 102 GPIO_ACTIVE_HIGH>;
+        interrupts = <31 IRQ_TYPE_EDGE_RISING>;
+        reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
+        vdd-supply = <&vreg_l14a_1p8>;
       };
     };
 
