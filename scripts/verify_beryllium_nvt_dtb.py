@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0
+"""Validate the compiled MP v2.1 Beryllium DTB's NVT/Tianma wiring."""
+
+import argparse
+import struct
+import sys
+from pathlib import Path
+
+
+FDT_MAGIC = 0xD00DFEED
+FDT_BEGIN_NODE = 1
+FDT_END_NODE = 2
+FDT_PROP = 3
+FDT_NOP = 4
+FDT_END = 9
+
+
+def fail(message):
+    raise SystemExit(f"DTB validation failed: {message}")
+
+
+def c_string(data, offset):
+    end = data.find(b"\\0", offset)
+    if end < 0:
+        fail("unterminated string-table entry")
+    return data[offset:end].decode("ascii")
+
+
+def parse_dtb(blob):
+    if len(blob) < 40:
+        fail("file is shorter than an FDT header")
+    header = struct.unpack(">10I", blob[:40])
+    magic, total, off_struct, off_strings, off_rsv, version, last_comp, boot_cpu, size_strings, size_struct = header
+    if magic != FDT_MAGIC:
+        fail(f"bad FDT magic 0x{magic:08x}")
+    if total > len(blob) or total < 40:
+        fail(f"invalid FDT total size {total}")
+    if off_struct + size_struct > total or off_strings + size_strings > total:
+        fail("FDT structure/string blocks exceed totalsize")
+    strings = blob[off_strings:off_strings + size_strings]
+    structure = blob[off_struct:off_struct + size_struct]
+
+    nodes = {}
+    stack = []
+    pos = 0
+    while pos + 4 <= len(structure):
+        token = struct.unpack_from(">I", structure, pos)[0]
+        pos += 4
+        if token == FDT_BEGIN_NODE:
+            end = structure.find(b"\\0", pos)
+            if end < 0:
+                fail("unterminated node name")
+            name = structure[pos:end].decode("ascii")
+            pos = (end + 4) & ~3
+            stack.append(name)
+            path = "/" + "/".join(part for part in stack if part)
+            if path in nodes:
+                fail(f"duplicate node path {path}")
+            nodes[path] = {}
+        elif token == FDT_END_NODE:
+            if not stack:
+                fail("unbalanced END_NODE token")
+            stack.pop()
+        elif token == FDT_PROP:
+            if pos + 8 > len(structure) or not stack:
+                fail("truncated property header or property outside a node")
+            length, name_offset = struct.unpack_from(">II", structure, pos)
+            pos += 8
+            if pos + length > len(structure):
+                fail("property extends beyond structure block")
+            value = structure[pos:pos + length]
+            pos = (pos + length + 3) & ~3
+            name = c_string(strings, name_offset)
+            path = "/" + "/".join(part for part in stack if part)
+            nodes[path][name] = value
+        elif token == FDT_NOP:
+            continue
+        elif token == FDT_END:
+            if stack:
+                fail("FDT_END reached with unclosed nodes")
+            return nodes
+        else:
+            fail(f"unknown FDT structure token {token}")
+    fail("missing FDT_END token")
+
+
+def cells(value, label):
+    if len(value) % 4:
+        fail(f"{label} is not a whole number of 32-bit cells")
+    return list(struct.unpack(">" + "I" * (len(value) // 4), value))
+
+
+def strings(value):
+    return [part.decode("ascii") for part in value.rstrip(b"\\0").split(b"\\0")]
+
+
+def require(condition, message):
+    if not condition:
+        fail(message)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("dtb", type=Path)
+    args = parser.parse_args()
+    nodes = parse_dtb(args.dtb.read_bytes())
+
+    root = nodes.get("/")
+    require(root is not None, "root node missing")
+    require(strings(root.get("compatible", b""))[:2] == ["xiaomi,beryllium", "qcom,sdm845"],
+            "root compatible does not identify Xiaomi Beryllium / SDM845")
+    require(cells(root.get("qcom,board-id", b""), "qcom,board-id") == [69, 0],
+            "expected MP v2.1 board-id <69 0>")
+    require(cells(root.get("qcom,msm-id", b""), "qcom,msm-id") == [321, 0x20001],
+            "expected MP v2.1 msm-id <321 0x20001>")
+
+    touch_matches = [(path, node) for path, node in nodes.items() if path.endswith("/novatek@62")]
+    require(len(touch_matches) == 1, f"expected exactly one Novatek @0x62 node, found {len(touch_matches)}")
+    touch_path, touch = touch_matches[0]
+    require(strings(touch.get("compatible", b"")) == ["novatek,nt36672a"],
+            f"{touch_path}: wrong touchscreen compatible")
+    require(cells(touch.get("reg", b""), f"{touch_path}:reg") == [0x62],
+            f"{touch_path}: wrong I2C address")
+    require(cells(touch.get("interrupts", b""), f"{touch_path}:interrupts") == [31, 1],
+            f"{touch_path}: expected IRQ GPIO 31 edge-rising")
+    touch_reset = cells(touch.get("reset-gpios", b""), f"{touch_path}:reset-gpios")
+    require(len(touch_reset) == 3 and touch_reset[0] != 0 and touch_reset[1:] == [32, 0],
+            f"{touch_path}: expected reset GPIO 32 active-high")
+
+    panel_matches = [(path, node) for path, node in nodes.items() if path.endswith("/panel@0")]
+    panel_matches = [(path, node) for path, node in panel_matches
+                     if "tianma,fhd-video" in strings(node.get("compatible", b""))]
+    require(len(panel_matches) == 1, f"expected exactly one Tianma NT36672A panel, found {len(panel_matches)}")
+    panel_path, panel = panel_matches[0]
+    for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
+        values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
+        require(len(values) == 1 and values[0] != 0, f"{panel_path}: missing/invalid {supply}")
+    panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
+    require(len(panel_reset) == 3 and panel_reset[0] != 0 and panel_reset[1:] == [6, 1],
+            f"{panel_path}: expected panel reset GPIO 6 active-low")
+
+    print("DTB validation: PASS")
+    print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
+    print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")
+    print(f"Panel: {panel_path} — Tianma FHD video, vddio/vddpos/vddneg, reset 6 active-low")
+
+
+if __name__ == "__main__":
+    main()
