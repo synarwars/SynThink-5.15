@@ -1,110 +1,80 @@
 # SynThink-5.15 — Build & Compatibility Audit
 
 Last audited: 2026-12-18  
-Target: POCO F1 (Beryllium), Snapdragon 845  
-Primary ROM target: existing Android ROM/vendor environment reported as Linux 4.9  
+Device: POCO F1 (Beryllium), Qualcomm Snapdragon 845  
 Kernel target: Linux 5.15  
-Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext ROM compatibility; flash boot partition only.
+ROM target: user's existing Android ROM/vendor environment reporting Linux 4.9  
+Release target: one Beryllium-only TWRP/OrangeFox recovery ZIP; installer writes the boot partition only.
 
-## Verified in repository / CI
+## Verified milestones
 
-- ZyC Clang 15.0.7-20260801 download and SHA-256 verification passed in Actions run #16.
+### CI run #22
+- Run ID: `50237751071`; commit: `c8c4602fb1209be6e60f94f40b8a9de2ddd2875d`.
+- Result: SUCCESS.
+- The workflow built Image.gz, DTBs and modules; downloaded the BakaSU Manager APK; packaged and validated one AnyKernel3 recovery ZIP; uploaded the release artifact.
+- Artifact: `SynThink-5.15-Beryllium-release`, ID `17201628553`, approximately 100.9 MB, 30-day retention.
+- Build log verified ThinLTO and BakaSU Manual Hook config, including the three AUTO hook options.
+- This is a CI build/package success for that commit only. It does not establish boot or runtime compatibility on a physical phone.
+
+### BakaSU / toolchain
+- Toolchain: ZyC Clang 15.0.7-20260801, downloaded with SHA-256 verification.
 - BakaSU source pin: `8b98ae9133db451b18069e162fd888742f7d2dd3`.
-- BakaSU reports version code 35304 and version name `v4.2.0-rc3-8b98ae91` in build #16 logs.
-- BakaSU Manual Hook configuration was accepted by Kconfig.
-- ThinLTO configuration checks passed: `CONFIG_LTO=y`, `CONFIG_LTO_CLANG=y`, `CONFIG_LTO_CLANG_THIN=y`.
-- EROFS/LZ4 in-place safety guard checks passed in build #16.
-- Recovery workflow currently targets only `/dev/block/bootdevice/by-name/boot`; it does not flash System, Vendor, Product, Data, or Super.
-- BakaSU Manager is downloaded from the user-approved nightly.link URL on branch `main`; it is not pinned to the kernel source commit.
+- Manual Hook config and required hook checker passed in run #22.
+- Manager APK is downloaded from the user's supplied nightly.link workflow on branch `main`; it is not pinned to the kernel source revision.
+- Magisk compatibility is expected to be generic kernel compatibility, but has not been runtime-tested on the target ROM.
+- BakaSU Manager/root operation has not been tested on the phone.
 
-## Verified build milestone — run #22 (2026-12-18)
+### Build and packaging
+- ThinLTO explicitly selected; FullLTO explicitly disabled.
+- EROFS/LZ4 in-place guard checks passed in run #22. Linux 5.15 native LZ4 remains in use; upstream LZ4 v1.11.1 is not treated as a drop-in replacement.
+- AnyKernel3 installer is configured for Beryllium and the boot partition only. It does not flash System, Vendor, Product, Data or Super.
+- System-Ext is a ROM partition/layout target, not a filesystem feature. EROFS support alone does not prove System-Ext ROM compatibility.
 
-- GitHub Actions run #22: **SUCCESS** for commit `c8c4602fb1209be6e60f94f40b8a9de2ddd2875d`.
-- All workflow steps passed: ZyC Clang download/SHA verification, pinned BakaSU integration, kernel configuration, LZ4/EROFS guard checks, kernel + DTB + modules build, output checks, BakaSU Manager debug APK download, AnyKernel3 ZIP packaging, and artifact upload.
-- Verified generated configuration in the run log: `CONFIG_LTO=y`, `CONFIG_LTO_CLANG=y`, `CONFIG_LTO_CLANG_THIN=y`, `CONFIG_KSU=y`, `CONFIG_KSU_MANUAL_HOOK=y`, and all three requested Manual Hook auto options.
-- Uploaded artifact: `SynThink-5.15-Beryllium-release`, artifact ID `17201628553`, size 100,917,795 bytes, retention 30 days.
-- Artifact includes Image.gz, DTBs, Module.symvers, modules.order, .config, one recovery ZIP, and the BakaSU Manager APK.
-- This proves the CI build/package succeeds at that exact commit. It does NOT prove the ZIP boots on the physical POCO F1 or that all ROM/vendor interfaces work.
+## Latest source changes (CI verification pending)
+- Corrected the Beryllium Tianma touchscreen DT compatible from the erroneous `novatek,nt36525` to `novatek,nt36672a`.
+- Added `novatek,nt36672a` to the current NT36xxx driver's OF match table. Its chip-ID table already contains NT36672A support.
+- Added upstream EDT FT5452 (5-point) and FT8719 (10-point) match data/compatibles and enabled `CONFIG_TOUCHSCREEN_EDT_FT5X06=y`.
+- Added CI assertions for these driver/config/DT matches.
+- These are source/configuration changes, not proof of touchscreen operation. The latest build must pass before calling them compile-verified.
 
-## Follow-up changes after run #22
+## Touchscreen hardware map and limits
 
-- Removed the earlier experimental FT5452/FT8719 aliases from the generic EDT FT5x06 driver. Those aliases did not constitute a valid FocalTech vendor-driver port and must not be presented as FTS support.
-- Changed board-critical components from modules to built-in: EROFS, Novatek NT36xxx touchscreen, Novatek NT36672A panel, QCOM WLED backlight, and QCOM LAB/IBB regulator.
-- Added CI assertions for those built-in configuration values.
-- Added the device-tree directory to the workflow path filters so DT changes trigger a build.
-- These changes are on main after run #22 and require a new CI run. Run #25 (ID 50241703283, commit `2f27b2b74cd969cf41d866b2e4f5799525b32b2d`) is currently pending/queued. Verify its job and logs before calling these changes compile-verified.
+- Upstream Beryllium device-tree references distinguish the panel variants: Tianma uses Novatek NT36672A; EBBG uses FocalTech FT8719.
+- The current in-tree Beryllium DTS describes the Tianma panel and NT36672A at I2C address 0x62. It is the default NVT build target.
+- EBBG/FT8719 uses a separate panel and touchscreen wiring at I2C address 0x38, with panel power sequencing, reset/IRQ GPIOs and regulator/pinctrl requirements. It must have its own consistent DTB and panel driver support.
+- FT5452 and FT8719 are now recognized by the generic upstream EDT driver. This does NOT import the Chimera vendor firmware-upgrade routines, controller-specific firmware blobs, ESD handling, or the complete vendor gesture stack.
+- No standalone EBBG/FTS DTB is included in the current release.
+- DT2W/DT2S is NOT yet implemented and verified for either the current NVT driver or FTS driver.
+- Do not combine both touch controllers as active nodes in one production DTB.
 
-## Touchscreen reference findings
+## Outstanding engineering work
 
-- The current Linux 5.15 tree's `nt36xxx.c` matches `novatek,nt36525`; the current Beryllium DTS uses that compatible at I2C address 0x62. Keep this pairing until the actual panel/firmware variant is verified.
-- The Chimera Beryllium reference contains both the Novatek node and a separate FocalTech node at I2C address 0x38, using `compatible = "focaltech,focal"`, reset GPIO 32, IRQ GPIO 31, and FTS-specific regulator/pinctrl properties. This is a vendor FTS driver interface, not the generic EDT FT5x06 driver.
-- Chimera's FTS implementation contains FT8719 and FT5452 firmware upgrade objects and a gesture subsystem. These sources need a deliberate Linux 5.15 API port and matching DT/panel wiring; they have NOT been imported into this tree yet.
-- The existing 5.15 NVT driver and DTS are not yet proven to implement the requested DT2W/DT2S behavior. The Chimera NVT code has gesture/event support; it is a reference, not evidence that the current 5.15 driver has it.
-- Separate NVT and FTS DTBs/build artifacts are still outstanding. Do not enable both touchscreen controllers simultaneously on one production DTB.
+1. Port the proper FocalTech vendor driver from the Beryllium reference to Linux 5.15, including FT5452 and FT8719 firmware upgrade paths, with firmware provenance/licensing and compatibility checks.
+2. Add and validate the EBBG FT8719 panel driver/DT wiring and produce a separate FTS DTB/variant. Keep Tianma/NT36672A as the separate NVT variant.
+3. Implement and test DT2W/DT2S independently for NVT and FTS, including suspend/resume, wake IRQ and power sequencing.
+4. Review System-Ext ROM compatibility against the actual vendor boot image, DTB expectations, module ABI, ramdisk and AVB/dm-verity behavior. Do not infer compatibility from the ROM's reported Linux version alone.
+5. Audit and validate CPUFreq/idle, GPU/adreno, devfreq, memory management, zRAM/swap, LMK, thermal sensors/cooling, camera/media, display/MDSS/DSI, USB/OTG/file transfer, charging/PMIC, storage, audio and power management against the actual ROM/vendor interface.
+6. Verify recovery ZIP compatibility with TWRP and OrangeFox, correct boot image format and safe backup/rollback behavior.
+7. Run complete build and packaging CI after the latest changes, then physical device boot and runtime tests.
 
-## Latest work (2026-12-18, after run #16)
+## Current validation matrix
 
-### Changes committed to main
-
-- `fs/exec.c`: added BakaSU Manual Hook `ksu_handle_execveat` and `ksu_handle_post_execveat` around the Linux 5.15 `do_execveat_common()` path. This addresses the exact missing-hook error from run #16.
-- `fs/open.c`: added the required `ksu_handle_faccessat` call.
-- `fs/stat.c`: added `ksu_handle_stat`, `ksu_handle_newfstat_ret`, and the fstat64 hook declaration required by BakaSU's hook checker.
-- `kernel/reboot.c`: added `ksu_handle_sys_reboot`.
-- `arch/arm64/configs/beryllium_gki.fragment`: explicitly disables `CONFIG_LTO_CLANG_FULL` so the GKI defconfig's FullLTO setting cannot silently override the requested ThinLTO configuration.
-
-### New CI status
-
-- Run #17 (run ID 50237591166) started on an intermediate commit containing only the first execve hook change; it is not the complete latest tree.
-- Run #20 (run ID 50237651942) was queued for the latest commit `33c43c6236e1b32c8d1e151ce4005634047b10d6`, which includes all hook and ThinLTO changes above.
-- Do not treat either run as successful until run #20 completes and its logs/artifacts are checked.
-
-- `drivers/input/touchscreen/edt-ft5x06.c`: added the upstream-compatible `focaltech,ft5452` and `focaltech,ft8719` match entries with 5-point and 10-point capability data. This is source-level driver matching only; it does not yet enable a panel DT node or prove touch operation.
-- FTS support is not yet a complete standalone variant: `CONFIG_TOUCHSCREEN_EDT_FT5X06`, FTS-specific DT wiring, panel power sequencing, and DT2W/DT2S behavior still need review and integration.
-- NVT `nt36xxx` remains present in the tree/config fragment, but the requested separate NVT/FTS build outputs and per-variant DT2W/DT2S controls are not yet produced.
-- Latest build run #22 (run ID 50237751071) was pending for commit `c8c4602fb1209be6e60f94f40b8a9de2ddd2875d`; it includes the latest FTS ID match change. Wait for this run to complete before claiming compile success.
-
-### Still not complete / not verified
-
-- BakaSU Manual Hook integration is patched for the currently reported missing hooks, but is NOT yet CI-verified end-to-end.
-- The required BakaSU checker must pass in the new build; do not bypass it.
-- The stat hook declarations/call placement and all hook ABI details still require compiler/checker validation.
-- ThinLTO is now explicitly selected in the fragment, but final generated `out/.config` still needs CI verification.
-- LZ4 v1.11.1 has NOT been imported as a kernel drop-in. Keep Linux 5.15's kernel-native LZ4 implementation and the EROFS in-place safety adaptation until a complete API-compatible upstream port is reviewed and tested.
-- System-Ext is the primary ROM layout target; it is not a filesystem option and cannot be certified from EROFS support alone.
-- FTS FT5452 / FT8719 source integration and separate NVT/FTS DT2W/DT2S variants are NOT implemented yet.
-- Camera, display/panel, GPU, CPU, thermal, memory, USB/charging, storage and power-driver compatibility remain subject to source audit and device testing.
-- No final Image.gz, DTB, modules, recovery ZIP or BakaSU Manager artifact is confirmed from the latest commits.
-- Device boot and runtime behavior are NOT TESTED.
-
-## Previous blocking failure (run #16; fixes committed, awaiting CI verification)
-
-GitHub Actions run #16 (run ID 50233393582) failed during kernel compilation. BakaSU's own `kernel/tools/manual_hook_check.mk` reports:
-
-`You lost ksu_handle_execveat hook in your kernel`
-
-This means the BakaSU source/configuration is present, but the Linux 5.15 `fs/exec.c` manual hook integration is incomplete. Do not describe BakaSU root as integrated/working until the required hooks are implemented and the kernel builds. Add the hook according to the pinned BakaSU manual integration guide and preserve the required call ordering/error handling; do not bypass or weaken the checker.
-
-## Current state — not yet verified
-
-- Kernel compilation: FAILED (run #16).
-- Image.gz / DTB / modules: not produced by run #16.
-- Recovery ZIP: not produced by run #16.
-- BakaSU Manager APK artifact: not produced by run #16 (download step skipped).
-- Device boot on the user's ROM: NOT TESTED.
-- System-Ext compatibility: NOT YET VERIFIED. System-Ext is a ROM partition/layout target, not equivalent to enabling EROFS. Installer only flashes boot.
-- Magisk compatibility: NOT YET VERIFIED.
-- BakaSU runtime/root: NOT YET VERIFIED.
-
-## Work queue (ordered)
-
-1. Complete BakaSU Manual Hook integration for Linux 5.15, beginning with `ksu_handle_execveat` in `fs/exec.c`; rerun the BakaSU hook checker and resolve every reported missing/incompatible hook. Keep pinned BakaSU revision unchanged unless explicitly approved.
-2. Confirm final config for Android ROM requirements, including EROFS, EXT4, F2FS, dm-verity/AVB expectations, modules, and device-specific boot requirements. Do not infer System-Ext support from EROFS.
-3. Audit Beryllium device tree, panel/touch, display, GPU, CPU, thermal, memory, camera, USB/charging, audio, storage and power drivers against the intended ROM/vendor interface.
-4. Add FTS FT5452 and FT8719 support only after confirming the actual device IDs, source compatibility and reset/IRQ/pinctrl requirements.
-5. Provide separate NVT and FTS DT2W/DT2S variants. Keep each variant's touch driver and device-tree wiring internally consistent; do not combine both touch stacks into one ambiguous build.
-6. Complete build, DTB/module checks, AnyKernel3 ZIP validation and artifact upload.
-7. Validate on-device boot, touch, display, charging, USB file transfer, camera, thermal, memory pressure, stutter and root. CI success is not device validation.
+| Area | Status |
+|---|---|
+| Linux 5.15 build and ZIP at run #22 commit | CI SUCCESS |
+| BakaSU Manual Hook at run #22 commit | CI/checker SUCCESS |
+| ThinLTO at run #22 commit | Config verified |
+| Latest NT36672A/FTS ID changes | CI pending |
+| FT5452/FT8719 vendor firmware upgrade | Not integrated |
+| NVT DT2W/DT2S | Not implemented/verified |
+| FTS DT2W/DT2S | Not implemented/verified |
+| Separate NVT and FTS DTBs | Not yet produced |
+| System-Ext ROM compatibility | Not verified |
+| Magisk runtime | Not tested |
+| BakaSU runtime | Not tested |
+| Camera/GPU/thermal/USB/charging/memory runtime | Not tested |
+| Physical POCO F1 boot | Not tested |
 
 ## Validation policy
 
-Every status update must distinguish source-reviewed, config-verified, CI-built, package-verified and device-tested. Never claim a feature works based only on a config symbol or successful compilation.
+Every report distinguishes source-reviewed, config-verified, CI-built, package-verified and device-tested. A successful CI run is never described as proof of device boot or feature operation.
