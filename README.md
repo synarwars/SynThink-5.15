@@ -43,9 +43,11 @@ The [BakaSU Manager debug build](https://nightly.link/Baka-SU/BakaSU/workflows/b
 
 ## LZ4
 
-Reference release: [LZ4 v1.10.0](https://github.com/lz4/lz4/releases/tag/v1.10.0), pinned upstream commit `ebb370ca83af193212df4dcbadcc5d87bc0de2f0`.
+**Current state: upstream LZ4 v1.11.1 is NOT yet integrated into the kernel implementation.**
 
-The kernel uses its kernel-adapted LZ4 implementation in `lib/lz4` and enables the in-kernel LZ4 compression, HC compression, and decompression interfaces. The upstream userspace release is not copied over kernel code because it has different integration/API requirements. This keeps the kernel's compression interfaces and on-disk format compatibility intact; a source-level backport will only be taken where it is kernel-API compatible.
+The active `lib/lz4` code is still the legacy Linux kernel-adapted fork. The existing `CONFIG_LZ4_COMPRESS`, `CONFIG_LZ4HC_COMPRESS`, and `CONFIG_LZ4_DECOMPRESS` settings enable those kernel APIs; they do not identify the implementation as upstream v1.11.1. The EROFS in-place margin guard is a compatibility safeguard, not proof that the v1.11.1 codec has been imported.
+
+The port is tracked in [LZ4 1.11.1 porting audit](docs/LZ4_1.11.1_PORTING_AUDIT.md). It must bring the upstream sources into the kernel through the kernel-specific build glue and update every affected caller/API (including the pre-boot decompressor, zram, F2FS, and EROFS) before it can be called complete. Do not replace kernel files with the userspace library or claim v1.11.1 support until the full port builds and its compression/decompression tests pass.
 
 ## Recovery package
 
