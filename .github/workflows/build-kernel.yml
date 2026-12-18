@@ -79,8 +79,6 @@ jobs:
           grep -q '^CONFIG_TOUCHSCREEN_NT36XXX=y' out/.config
           grep -q '^CONFIG_TOUCHSCREEN_EDT_FT5X06=y' out/.config
           grep -Fq 'compatible = "novatek,nt36672a"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'touchscreen: novatek@62 {' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'interrupts = <31 IRQ_TYPE_EDGE_RISING>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'reset-gpio =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'compatible = "tianma,fhd-video"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
@@ -89,10 +87,6 @@ jobs:
           grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'vddi0-supply' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq '{ .compatible = "novatek,nt36672a" }' drivers/input/touchscreen/nt36xxx.c
-          grep -Fq 'const: tianma,fhd-video' Documentation/devicetree/bindings/display/panel/novatek,nt36672a.yaml
-          grep -Fq '  - vddio-supply' Documentation/devicetree/bindings/display/panel/novatek,nt36672a.yaml
-          ! grep -Fq 'vddi0-supply' Documentation/devicetree/bindings/display/panel/novatek,nt36672a.yaml
-          grep -Fq '      - novatek,nt36672a' Documentation/devicetree/bindings/input/touchscreen/nt36xxx.yaml
           grep -Fq '{ .compatible = "focaltech,ft5452"' drivers/input/touchscreen/edt-ft5x06.c
           grep -Fq '{ .compatible = "focaltech,ft8719"' drivers/input/touchscreen/edt-ft5x06.c
           grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config

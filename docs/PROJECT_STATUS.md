@@ -8,14 +8,11 @@ Kernel branch: `main`
 
 ## Latest CI verification
 
-- Audited source commit before NVT regulator correction: `a2e9e691852f739946c49f5132d4f312a281c7bc`.
-- Build #39 (run `50350583320`) was in progress during this audit; it is not a boot test.
-- GitHub Actions build #38 (run `50346165038`): **SUCCESS**.
-- Build #37 (run `50343326576`): cancelled as expected after concurrency policy changed.
-- Build #38 job `155311400781`: every step completed successfully, including toolchain SHA-256 verification, BakaSU setup, Kconfig checks, kernel build, DTB/modules checks, manager APK collection, AnyKernel3 packaging, ZIP integrity test, and artifact upload.
-- Artifact: `SynThink-5.15-Beryllium-release`, ID `17250576175`, SHA-256 `0ffe0095ce45fcaf1794eae9797ef722acd9b48ab4e4ac18f118881b756a8e2c`, expires 2027-01-17.
-- Build log confirms `Image.gz` (gzip; uncompressed size 41,079,296 bytes), Beryllium DTB existence check, `Module.symvers`, BakaSU v4.2.0-rc3 Manual Hook detection, and AnyKernel3 ZIP integrity test (no ZIP data errors).
-- Build #38 validates compilation and packaging only. It does **not** prove the kernel boots on hardware or is compatible with the user's Linux 4.9 vendor stack.
+- Build #40 (run `50351274337`, commit `4b76a950174d39ae5d35bb080cc1efed21fbb8b0`): **SUCCESS**. Kernel compile, DTB/modules build, output checks, BakaSU Manager collection, single AnyKernel3 recovery ZIP packaging, ZIP integrity validation, and artifact upload all completed successfully.
+- Build #40 artifact: `SynThink-5.15-Beryllium-release`, artifact ID `17252502924`, size 101,010,435 bytes, SHA-256 `c8d4bc4bccf6ef4c1a9e4b891923092e361a65d0d27a87e9b35cf245983c22ee`, expires 2027-01-17.
+- Build #41 (run `50356729821`, commit `d045e05f96917373c23c0b8a53252b47bee81896`): **IN PROGRESS** at the last check; toolchain verification and configuration completed, kernel build was running. This build includes the NVT touchscreen reset-GPIO property correction.
+- The schema consistency follow-up is staged on branch `audit/nvt-dt-schema` (latest commit `6179376fc2ebf70e0e64b8e9278b0bf0285b04b9`); it is not yet in `main` and has not been built.
+- Build success validates compilation and packaging only. It does **not** prove that the kernel boots on hardware or that proprietary modules from the user's Linux 4.9 ROM are compatible.
 
 ## NVT-first corrective change
 

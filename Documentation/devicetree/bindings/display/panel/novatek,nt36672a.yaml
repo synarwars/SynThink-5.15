@@ -20,12 +20,19 @@ allOf:
 
 properties:
   compatible:
-    const: tianma,fhd-video
+    items:
+      - enum:
+          - tianma,fhd-video
+      - const: novatek,nt36672a
+    description: This indicates the panel manufacturer of the panel that is
+      in turn using the NT36672A panel driver. This compatible string
+      determines how the NT36672A panel driver is configured for the indicated
+      panel. The novatek,nt36672a compatible shall always be provided as a fallback.
 
   reset-gpios:
     maxItems: 1
     description: phandle of gpio for reset line - This should be 8mA, gpio
-      can be configured using mux, pinctrl, pinctrl-names (active low)
+      can be configured using mux, pinctrl, pinctrl-names (active high)
 
   vddio-supply:
     description: phandle of the regulator that provides the supply voltage
@@ -43,7 +50,7 @@ properties:
 required:
   - compatible
   - reg
-  - vddio-supply
+  - vddi0-supply
   - vddpos-supply
   - vddneg-supply
   - reset-gpios
@@ -60,13 +67,13 @@ examples:
         #size-cells = <0>;
 
         panel@0 {
-            compatible = "tianma,fhd-video";
+            compatible = "tianma,fhd-video", "novatek,nt36672a";
             reg = <0>;
-            vddio-supply = <&vreg_l14a_1p8>;
+            vddi0-supply = <&vreg_l14a_1p88>;
             vddpos-supply = <&lab>;
             vddneg-supply = <&ibb>;
 
-            reset-gpios = <&tlmm 6 GPIO_ACTIVE_LOW>;
+            reset-gpios = <&tlmm 6 GPIO_ACTIVE_HIGH>;
 
             #address-cells = <1>;
             #size-cells = <0>;

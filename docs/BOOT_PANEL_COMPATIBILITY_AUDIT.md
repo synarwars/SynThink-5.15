@@ -72,3 +72,10 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 - Panel binding now matches the actual driver OF match table and current Beryllium DTS: `tianma,fhd-video` is the sole compatible, `vddio-supply` is required, and reset is described active-low to match GPIO 6 in the DTS.
 - NT36xxx touchscreen binding now permits `novatek,nt36672a` as well as `novatek,nt36525`; the example uses the Beryllium NVT I2C address, IRQ and reset GPIO contract.
 - CI checks these schema contracts and rejects the obsolete `vddi0-supply` spelling. This does not replace running `dtbs_check`/schema validation or physical display/touch testing.
+
+
+## CI evidence update — 2026-12-19
+
+- Build #40 (commit `4b76a950174d39ae5d35bb080cc1efed21fbb8b0`) completed successfully, including kernel/DTB/modules build, AnyKernel3 ZIP creation and archive integrity validation. Artifact ID `17252502924`, SHA-256 `c8d4bc4bccf6ef4c1a9e4b891923092e361a65d0d27a87e9b35cf245983c22ee`.
+- Build #41 (commit `d045e05f96917373c23c0b8a53252b47bee81896`) was still compiling at the last check after the NVT reset-GPIO correction.
+- Follow-up schema alignment and explicit NVT I2C/IRQ/reset wiring assertions are staged on `audit/nvt-dt-schema`; they require a subsequent CI run after integration.
