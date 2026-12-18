@@ -8,6 +8,7 @@ on:
       - ".github/workflows/build-kernel.yml"
       - "arch/arm64/configs/beryllium_gki.fragment"
       - "arch/arm64/configs/gki_defconfig"
+      - "arch/arm64/boot/dts/**"
       - "drivers/**"
       - "fs/**"
       - "include/linux/lz4.h"
@@ -73,6 +74,12 @@ jobs:
           grep -q '^CONFIG_KSU=y' out/.config
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
+          grep -q '^CONFIG_EROFS_FS=y' out/.config
+          grep -q '^CONFIG_TOUCHSCREEN_NT36XXX=y' out/.config
+          grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
+          grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
+          grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
+          grep -q '^CONFIG_REGULATOR_QCOM_LABIBB=y' out/.config
 
       - name: Verify LZ4 and EROFS in-place safety guards
         run: |
