@@ -17,6 +17,35 @@ Installer target: one Beryllium-only recovery ZIP (TWRP/OrangeFox), System-Ext R
 - Recovery workflow currently targets only `/dev/block/bootdevice/by-name/boot`; it does not flash System, Vendor, Product, Data, or Super.
 - BakaSU Manager is downloaded from the user-approved nightly.link URL on branch `main`; it is not pinned to the kernel source commit.
 
+## Latest work (2026-12-18, after run #16)
+
+### Changes committed to main
+
+- `fs/exec.c`: added BakaSU Manual Hook `ksu_handle_execveat` and `ksu_handle_post_execveat` around the Linux 5.15 `do_execveat_common()` path. This addresses the exact missing-hook error from run #16.
+- `fs/open.c`: added the required `ksu_handle_faccessat` call.
+- `fs/stat.c`: added `ksu_handle_stat`, `ksu_handle_newfstat_ret`, and the fstat64 hook declaration required by BakaSU's hook checker.
+- `kernel/reboot.c`: added `ksu_handle_sys_reboot`.
+- `arch/arm64/configs/beryllium_gki.fragment`: explicitly disables `CONFIG_LTO_CLANG_FULL` so the GKI defconfig's FullLTO setting cannot silently override the requested ThinLTO configuration.
+
+### New CI status
+
+- Run #17 (run ID 50237591166) started on an intermediate commit containing only the first execve hook change; it is not the complete latest tree.
+- Run #20 (run ID 50237651942) was queued for the latest commit `33c43c6236e1b32c8d1e151ce4005634047b10d6`, which includes all hook and ThinLTO changes above.
+- Do not treat either run as successful until run #20 completes and its logs/artifacts are checked.
+
+### Still not complete / not verified
+
+- BakaSU Manual Hook integration is patched for the currently reported missing hooks, but is NOT yet CI-verified end-to-end.
+- The required BakaSU checker must pass in the new build; do not bypass it.
+- The stat hook declarations/call placement and all hook ABI details still require compiler/checker validation.
+- ThinLTO is now explicitly selected in the fragment, but final generated `out/.config` still needs CI verification.
+- LZ4 v1.11.1 has NOT been imported as a kernel drop-in. Keep Linux 5.15's kernel-native LZ4 implementation and the EROFS in-place safety adaptation until a complete API-compatible upstream port is reviewed and tested.
+- System-Ext is the primary ROM layout target; it is not a filesystem option and cannot be certified from EROFS support alone.
+- FTS FT5452 / FT8719 source integration and separate NVT/FTS DT2W/DT2S variants are NOT implemented yet.
+- Camera, display/panel, GPU, CPU, thermal, memory, USB/charging, storage and power-driver compatibility remain subject to source audit and device testing.
+- No final Image.gz, DTB, modules, recovery ZIP or BakaSU Manager artifact is confirmed from the latest commits.
+- Device boot and runtime behavior are NOT TESTED.
+
 ## Current blocking failure
 
 GitHub Actions run #16 (run ID 50233393582) failed during kernel compilation. BakaSU's own `kernel/tools/manual_hook_check.mk` reports:
