@@ -1,0 +1,95 @@
+# SynThink 5.15 — legacy ION port audit
+
+Date: 2026-12-19
+Target: Beryllium / Linux 5.15 / Android vendor compatibility
+Primary donor: [SynThinkV1-5.4](https://github.com/synarwars/SynThinkV1-5.4)
+
+## Decision
+
+The legacy ION UAPI headers are staged, but the allocator is **not ported**.
+Do not enable `CONFIG_ION` or `CONFIG_QCOM_KGSL` yet. The donor is a Linux
+5.4 downstream implementation, while the target is Linux 5.15 and already
+contains the upstream DMA-BUF heap framework. A safe port must preserve the
+vendor-facing ION ABI while adapting exporter internals to the target kernel.
+
+## Donor inventory
+
+The donor subtree contains 26 source/build files across the ION core and MSM
+heap implementation:
+
+- Core: `Kconfig`, `Makefile`, `ion.c`, `ion_buffer.c`,
+  `ion_dma_buf.c`, `ion_heap.c`, `ion_private.h`, `ion_trace.h`.
+- Heaps: `Kconfig`, `Makefile`, carveout/CMA/system/system-secure heaps,
+  MSM system heap, MSM page pool, page pool, secure utilities, MSM platform
+  heap registration, and MSM DMA-BUF operations.
+
+The target's `drivers/staging/android/` currently contains Ashmem and
+DEBUG_KINFO only. It has no `drivers/staging/android/ion/` subtree, no ION
+Kconfig entry, and no ION Makefile wiring. The target does have
+`drivers/dma-buf/heaps/` with system and CMA heaps, but those are not a
+drop-in replacement for vendor ION heap IDs, private flags, secure heap
+semantics or the legacy `/dev/ion` ioctl contract.
+
+## Confirmed Linux 5.4 → 5.15 API blocker
+
+The donor `ion_dma_buf.c` implements the older DMA-BUF exporter callbacks:
+
+```c
+void *(*vmap)(struct dma_buf *dmabuf);
+void (*vunmap)(struct dma_buf *dmabuf, void *vaddr);
+```
+
+The target 5.15 `include/linux/dma-buf.h` expects:
+
+```c
+int (*vmap)(struct dma_buf *dmabuf, struct dma_buf_map *map);
+void (*vunmap)(struct dma_buf *dmabuf, struct dma_buf_map *map);
+```
+
+This is a concrete compile-time incompatibility in the DMA-BUF exporter
+operations table. The port must use `struct dma_buf_map` and the 5.15
+mapping helpers correctly, including error handling and unmap symmetry. Do
+not paper over this with an unsafe function-pointer cast.
+
+## Port sequence and gates
+
+1. **ABI contract:** reconcile generic and MSM ION ioctl structures, heap ID
+   bit positions, ABI version, legacy handle semantics, cache operations and
+   32-bit compat ioctl layout against the actual Beryllium vendor userspace.
+2. **Core exporter:** adapt `ion_dma_buf.c` to 5.15 DMA-BUF map callbacks,
+   reservation/fence expectations, mmap, CPU access, cache maintenance and
+   attachment map/unmap semantics.
+3. **Allocator core:** port buffer lifetime, heap registration, deferred free,
+   page pools and error paths against 5.15 memory-management APIs.
+4. **MSM heaps:** audit secure heap / SCM interactions, carveout and CMA
+   resources, page-pool behavior, DMA attributes and heap IDs against Beryllium
+   DT and firmware. Secure heaps must not be enabled without verified SCM and
+   memory-region contracts.
+5. **Kconfig/build:** wire ION only after all source and symbol dependencies
+   are present. Build each required heap configuration and check unresolved
+   symbols, modpost and final .config.
+6. **Runtime:** verify `/dev/ion`, heap query, allocation/free, DMA-BUF
+   attach/map, cache sync, mmap and 32-bit compat behavior on the actual ROM.
+   KGSL runtime is a separate gate.
+
+## Current status
+
+| Area | Status |
+|---|---|
+| Donor source inventory | COMPLETE — 26 files identified |
+| UAPI/header intake | STAGED — ABI checker passes in Actions #83–#85 |
+| 5.15 DMA-BUF callback adaptation | NOT STARTED — confirmed vmap/vunmap API mismatch |
+| ION core and heaps port | NOT STARTED |
+| MSM secure heap / SCM / DT audit | NOT STARTED |
+| Kconfig and Makefile wiring | NOT STARTED |
+| Kernel build with ION enabled | NOT STARTED |
+| Vendor ABI and device runtime | NOT TESTED |
+
+## Safety rules
+
+- Keep `CONFIG_ION` and `CONFIG_QCOM_KGSL` disabled until the port is complete.
+- Do not treat upstream DMA-BUF heaps as a transparent replacement for legacy
+  vendor ION ioctl/heap semantics.
+- Do not import the donor subtree wholesale and mark it as Linux 5.15-ready.
+- A successful base kernel build or recovery ZIP does not validate ION, KGSL,
+  graphics acceleration or physical boot.
