@@ -43,13 +43,13 @@ def main():
     # adapt to. Do not silently accept the old pointer-returning vmap callback.
     dmabuf = Path("include/linux/dma-buf.h").read_text()
     if not re.search(
-            r"int\\s*\\(\\*vmap\\)\\(struct dma_buf \\*dmabuf,\\s*"
-            r"struct dma_buf_map \\*map\\)",
+            r"int\s*\(\*vmap\)\(struct dma_buf \*dmabuf,\s*"
+            r"struct dma_buf_map \*map\)",
             dmabuf):
         fail("target DMA-BUF API is not the expected 5.15 dma_buf_map vmap contract")
     if not re.search(
-            r"void\\s*\\(\\*vunmap\\)\\(struct dma_buf \\*dmabuf,\\s*"
-            r"struct dma_buf_map \\*map\\)",
+            r"void\s*\(\*vunmap\)\(struct dma_buf \*dmabuf,\s*"
+            r"struct dma_buf_map \*map\)",
             dmabuf):
         fail("target DMA-BUF API is not the expected 5.15 dma_buf_map vunmap contract")
 
