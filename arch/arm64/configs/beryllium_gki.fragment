@@ -42,12 +42,7 @@ CONFIG_INPUT_QCOM_SPMI_HAPTICS=y
 # CONFIG_INTERCONNECT_QCOM_SM8250 is not set
 # CONFIG_CRYPTO_MICHAEL_MIC is not set
 
-# SynThink: Clang ThinLTO
-# Explicitly override GKI defconfig's FullLTO selection.
-# CONFIG_LTO_CLANG_FULL is not set
-CONFIG_LTO=y
-CONFIG_LTO_CLANG=y
-CONFIG_LTO_CLANG_THIN=y
+# ThinLTO is selected in gki_defconfig.
 CONFIG_LOCALVERSION="-SynThink"
 
 # SynThink: BakaSU kernel root with Manual Hook
