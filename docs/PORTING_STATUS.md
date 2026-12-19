@@ -321,3 +321,7 @@ Re-check the Actions page before treating either result as final.
 - Beryllium 4.19 project: https://github.com/Beryllium-4-19-Project/devicetree_qcom-sdm845/blob/master/sdm845-ion.dtsi describes legacy ION heap bindings; compare reserved-memory and heap IDs against the actual target before use.
 - Google Qualcomm graphics module: https://android.googlesource.com/kernel/msm-modules/graphics/ (android-msm-sw5100-5.15-android15-qpr2) is a newer platform reference, not a drop-in SDM845 driver.
 - These are source leads only; no code imported or runtime compatibility established in this step. Existing ION/KGSL, board, display and boot blockers remain.
+
+### ION source staging — 2026-12-19
+- Commits 7ce9143c, 05c96a3c and this commit stage the ION core, heap sources and four legacy UAPI headers from SynThinkV1-5.4 tree e55932f48699ce2d5a264a1084482bc0841d58eb under reference/beryllium-5.4/ion-source/. Original paths and license headers retained.
+- Reference only: not compiled, not yet ported to 5.15. KGSL, heap IDs, reserved memory and vendor ABI integration remain pending. No new build or device boot test was performed. Do not flash based on this staging.
