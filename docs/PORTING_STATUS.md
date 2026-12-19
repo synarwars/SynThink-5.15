@@ -220,3 +220,8 @@ Re-check the Actions page before treating either result as final.
   includes the corrected checker and its corresponding documentation. Runs
   #87, #88 and #89 have not all completed; only their individual finished
   steps may be reported as passed.
+
+### Status update — 2026-12-19
+- Action #87, attempt 2, commit 8d9f4178: SUCCESS. All steps including LZ4/EROFS guards, kernel build, output validation, BakaSU Manager retrieval and recovery ZIP upload passed. This is not a physical boot pass.
+- The exact ION provenance checker at 5a7ecb19 is not validated by #87. #88 and #89 were cancelled; rerun validation is still required.
+- ION allocator and KGSL remain unported; physical boot, display, touch and GPU runtime validation remain outstanding.
