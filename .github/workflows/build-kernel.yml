@@ -90,6 +90,22 @@ jobs:
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
           grep -q '^CONFIG_EROFS_FS=y' out/.config
+          # Early UFS and filesystem prerequisites (resolved config, not runtime proof).
+          grep -q '^CONFIG_SCSI=y' out/.config
+          grep -q '^CONFIG_BLK_DEV_SD=y' out/.config
+          grep -q '^CONFIG_SCSI_UFSHCD=y' out/.config
+          grep -q '^CONFIG_SCSI_UFSHCD_PLATFORM=y' out/.config
+          grep -q '^CONFIG_SCSI_UFS_QCOM=y' out/.config
+          grep -q '^CONFIG_PHY_QCOM_QMP=y' out/.config
+          grep -q '^CONFIG_SCSI_UFS_CRYPTO=y' out/.config
+          grep -q '^CONFIG_BLK_INLINE_ENCRYPTION=y' out/.config
+          grep -q '^CONFIG_BLK_DEV_DM=y' out/.config
+          grep -q '^CONFIG_DM_CRYPT=y' out/.config
+          grep -q '^CONFIG_DM_DEFAULT_KEY=y' out/.config
+          grep -q '^CONFIG_EXT4_FS=y' out/.config
+          grep -q '^CONFIG_F2FS_FS=y' out/.config
+          grep -q '^CONFIG_FS_ENCRYPTION=y' out/.config
+          grep -q '^CONFIG_FS_ENCRYPTION_INLINE_CRYPT=y' out/.config
           grep -q '^CONFIG_TOUCHSCREEN_NT36XXX=y' out/.config
           grep -q '^# CONFIG_TOUCHSCREEN_EDT_FT5X06 is not set' out/.config
           grep -Fq 'compatible = "novatek,nt36672a"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts

@@ -395,3 +395,9 @@ Re-check the Actions page before treating either result as final.
 - Added gzip stream verification through EOF (CRC/length), nonempty decompressed kernel check, and duplicate/unsafe ZIP member path rejection to scripts/verify_recovery_package.py.
 - This strengthens package validation only. CI for this change is pending; #121 predates it. No hardware boot, NVT display, touch or home-screen pass is claimed.
 - Remaining: ION/KGSL implementation and validation, other board variants, display/touch, storage/power and physical boot. LZ4/EROFS unchanged.
+
+### Early boot storage priority — 2026-12-19
+- Action #122 completed SUCCESS for d285e006 (package integrity guard). This is not a physical boot test.
+- Enabled CONFIG_SCSI_UFS_QCOM and CONFIG_PHY_QCOM_QMP in the Beryllium fragment: the target DT uses qcom,ufshc and qcom,sdm845-qmp-ufs-phy, and the matching drivers exist in this tree. The prior generic GKI fragment did not explicitly enable the Qualcomm host.
+- CI now checks built-in UFS host/PHY, SCSI disk, inline crypto, device mapper, EXT4/F2FS and filesystem encryption in the resolved config. New build result pending; this is not proof of UFS/ICE operation or vendor compatibility.
+- Still pending: verify actual UFS/ICE hardware and ROM mount, NVT display/touch, ION/KGSL and GPU, remaining board DTBs, power and physical boot to home. LZ4/EROFS unchanged. Do not flash as a verified bootable build.

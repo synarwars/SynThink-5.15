@@ -70,3 +70,8 @@ CONFIG_PSTORE=y
 CONFIG_PSTORE_CONSOLE=y
 CONFIG_PSTORE_RAM=y
 
+
+# Beryllium boot storage: Qualcomm UFS host and SDM845 QMP PHY.
+# Built-in because the ROM mounts system/vendor from UFS during early boot.
+CONFIG_SCSI_UFS_QCOM=y
+CONFIG_PHY_QCOM_QMP=y
