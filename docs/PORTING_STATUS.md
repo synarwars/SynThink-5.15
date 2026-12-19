@@ -236,3 +236,12 @@ Re-check the Actions page before treating either result as final.
 - [Run #97](https://github.com/synarwars/SynThink-5.15/actions/runs/50440485237) completed successfully. The build job passed the donor board matrix, KGSL gate, staged ION ABI header checks, kernel configuration, LZ4/EROFS guards, kernel compilation, output verification, BakaSU Manager retrieval, recovery ZIP packaging and artifact upload.
 - This is a build/package pass, not a physical boot or hardware pass. ION and KGSL remain disabled; the guard passing does not implement either driver.
 - Next: adapt the ION exporter and allocator against the 5.15 DMA-BUF API, including legacy compat and cache semantics, before enabling ION. Then integrate KGSL from SynThinkV1-5.4 and complete the board/display/storage work. Keep the existing LZ4 configuration unchanged.
+
+
+### Build #97 artifact checkpoint
+- Source commit: `6fe25ffc503b8b86a02567046540070f5ab6addd` (not subsequent documentation commits).
+- [Action #97](https://github.com/synarwars/SynThink-5.15/actions/runs/50440485237): build and package job SUCCESS.
+- Artifact: `SynThink-5.15-Beryllium-release`, ID 17290628646, 83,397,776 bytes; GitHub archive SHA-256 `09e11477c1b1e0062a7da5991253af46069ac944de3713b6f15b2ccc881bf104`. GitHub reported expiry 2027-01-18 04:18:27 UTC; availability is time-limited. This is the artifact archive digest, not the kernel or inner ZIP digest.
+- Verified: build, static gates and recovery packaging. Not verified: physical boot, GPU, panel/touch, vendor compatibility or root runtime.
+- Still pending: ION implementation and compat/cache validation; KGSL/Adreno port; remaining board DTBs; display/touch, storage and power validation. LZ4 configuration unchanged.
+- Later documentation-only commits do not constitute a new kernel build.
