@@ -382,3 +382,5 @@ Re-check the Actions page before treating either result as final.
 - #116 passed for 29399078 only. #117, #118 and #119 failed at Build kernel during the DTB validation step; #119 log reports `vddio-supply: unrecognized regulator provider`. Kernel compilation reaching this step is not a successful package.
 - The source DTS defines vddio via RPMh ldo14, whose child lacks regulator-name. Updated the validator to recognize RPMh children only under the matching PM8998 regulator controller; LAB/IBB recognition retained. This is a checker correction, not a hardware fix. New CI result pending.
 - ION/KGSL remain unported and disabled; MP v2.1 only; other boards, display/touch runtime, storage/power and home-screen boot remain unverified. No new flash-ready claim. LZ4/EROFS unchanged.
+
+- Follow-up: corrected an over-escaped RPMh child-name regex in the NVT DTB checker. CI pending; the earlier intermediate checker must not be counted as passing.

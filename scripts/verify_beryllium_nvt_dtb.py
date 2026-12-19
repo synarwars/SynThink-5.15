@@ -185,7 +185,7 @@ def main():
         # RPMh regulator children use hardware names (e.g. ldo14) without
         # regulator-name; the parent identifies the regulator controller.
         rpmh = ("qcom,pm8998-rpmh-regulators" in strings(nodes[parent].get("compatible", b"")) and
-                re.fullmatch(r"(?:ldo|smps|smp|lvs)\\d+", provider.rsplit("/", 1)[-1]) is not None)
+                re.fullmatch(r"(?:ldo|smps|smp|lvs)\d+", provider.rsplit("/", 1)[-1]) is not None)
         require("regulator-name" in nodes[provider] or lab_ibb or rpmh, f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
         print(f"{supply}: {provider}")
