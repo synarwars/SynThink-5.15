@@ -196,3 +196,11 @@ Re-check the Actions page before treating either result as final.
 - The detailed ION audit also records a second source incompatibility:
   donor legacy `.map/.unmap` ops are absent from the target 5.15
   `dma_buf_ops`; the target uses attachment `.map_dma_buf/.unmap_dma_buf`.
+
+
+### ION ABI provenance guard
+- Strengthened `scripts/verify_ion_abi_stage.py` to pin all four staged
+  ION headers to their reviewed SynThinkV1-5.4 Git blob hashes and check the
+  target 5.15 DMA-BUF attachment map/unmap callbacks.
+- This is an ABI regression guard only; it does not implement the allocator
+  or certify userspace/runtime compatibility.
