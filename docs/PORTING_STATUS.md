@@ -374,3 +374,6 @@ Re-check the Actions page before treating either result as final.
 ### NVT panel probe cleanup — 2026-12-19
 - Added match-data validation and DRM panel unregister on DSI attach failure. CI and hardware validation pending.
 - ION/KGSL remain disabled and incomplete; additional boards, EBBG/FocalTech, storage/power and physical home-screen boot remain unverified. LZ4/EROFS unchanged.
+
+### Provider checker correction
+- PMI8998 LAB/IBB nodes lack regulator-name in the donor DTSI; recognize their parent compatible instead. Static check only; CI pending. ION/KGSL and remaining board, storage and boot work remain open.

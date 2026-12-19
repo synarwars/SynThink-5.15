@@ -178,7 +178,10 @@ def main():
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
         provider = providers[values[0]]
-        require("regulator-name" in nodes[provider], f"{supply}: {provider} is not a regulator")
+        parent = provider.rsplit("/", 1)[0] or "/"
+        lab_ibb = (provider.rsplit("/", 1)[-1] in ("lab", "ibb") and
+                   "qcom,pmi8998-lab-ibb" in strings(nodes[parent].get("compatible", b"")))
+        require("regulator-name" in nodes[provider] or lab_ibb, f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
         print(f"{supply}: {provider}")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
