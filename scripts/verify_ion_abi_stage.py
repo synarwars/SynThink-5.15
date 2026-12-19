@@ -77,7 +77,7 @@ def main():
         fail("target DMA-BUF API is missing attachment unmap_dma_buf callback")
 
     config = Path("arch/arm64/configs/beryllium_gki.fragment").read_text()
-    if re.search(r"(?m)^CONFIG_ION=y", config):
+    if re.search(r"(?m)^CONFIG_ION=(?:y|m)\s*$", config):
         fail("CONFIG_ION must remain disabled until the allocator port is complete")
     if re.search(r"(?m)^CONFIG_QCOM_KGSL(?:=|_)", config):
         fail("CONFIG_QCOM_KGSL must remain disabled until KGSL is complete")
