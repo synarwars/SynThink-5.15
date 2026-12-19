@@ -93,3 +93,29 @@ not paper over this with an unsafe function-pointer cast.
 - Do not import the donor subtree wholesale and mark it as Linux 5.15-ready.
 - A successful base kernel build or recovery ZIP does not validate ION, KGSL,
   graphics acceleration or physical boot.
+
+
+## Legacy userspace ABI details found in the donor
+
+The donor `ion.c` does more than expose the generic fd-based UAPI. It also
+contains an explicit compatibility path for older handle-based vendor clients
+(including the donor's comments naming qdgralloc):
+
+- Legacy allocation/free/map/share/import handle ioctls are translated to
+  DMA-BUF file descriptors and an internal handle IDR.
+- Legacy cache clean, invalidate and clean+invalidate requests are translated
+  to DMA-BUF CPU-access operations.
+- Native and 32-bit compat layouts are defined separately for allocation,
+  custom ioctl payloads and cache operations. The cache structure field order
+  is explicitly documented as matching the Android 4.9 `ion_flush_data`
+  layout; matching only ioctl size is not enough.
+- The generic `ION_IOC_ABI_VERSION` handler returns
+  `ION_CURRENT_ABI_VERSION 2` in this donor, while the Qualcomm header
+  separately declares `TARGET_ION_ABI_VERSION 3`. These are distinct
+  constants/contracts and must not be conflated. Confirm which version each
+  ROM client queries before changing either value.
+
+This makes copying only the public headers insufficient. The port must preserve
+both the generic ION fd ABI and the older vendor handle/cache/compat behavior
+that the ROM actually uses. The exact 32-bit ioctl numbers and cache semantics
+must be validated against the Beryllium userspace binaries or matching source.
