@@ -119,3 +119,24 @@ This makes copying only the public headers insufficient. The port must preserve
 both the generic ION fd ABI and the older vendor handle/cache/compat behavior
 that the ROM actually uses. The exact 32-bit ioctl numbers and cache semantics
 must be validated against the Beryllium userspace binaries or matching source.
+
+
+## Additional DMA-BUF ops mismatch
+
+A second incompatibility was confirmed by comparing the donor's two exporter
+ops tables with the target 5.15 `struct dma_buf_ops`:
+
+- The donor sets legacy `.map` and `.unmap` callbacks in both
+  `ion_dma_buf.c` and `msm_ion_dma_buf.c`.
+- The target 5.15 `struct dma_buf_ops` has no `.map` or `.unmap`
+  members; attachment mapping is expressed through `.map_dma_buf` and
+  `.unmap_dma_buf`.
+- The donor also uses the old pointer-based `.vmap` / `.vunmap` callbacks,
+  while target 5.15 uses `struct dma_buf_map`.
+
+Therefore this is not a one-function signature edit. The port must identify
+which legacy ION kernel clients call the old map/unmap path, preserve any
+required behavior through supported 5.15 interfaces, and avoid deleting
+cache or mapping semantics needed by vendor userspace. The 5.15 API check in
+`scripts/verify_ion_abi_stage.py` now pins the target map-based vmap contract;
+the complete exporter adaptation remains NOT STARTED.
