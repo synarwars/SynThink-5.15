@@ -314,3 +314,10 @@ Re-check the Actions page before treating either result as final.
 - Donor drivers/gpu/msm contains 105 top-level entries, including KGSL and Adreno sources. Donor UAPI headers include ion.h, msm_ion.h, msm_ion_ids.h and msm_kgsl.h under include/uapi/linux.
 - Target drivers/gpu/msm is absent. Target has the upstream DMA-BUF subsystem; donor ION and KGSL are not yet integrated. A direct copy is not a validated 5.15 port.
 - Pending: allocator/exporter and heap integration, legacy ABI and cache behavior, KGSL/Adreno dependencies and device tree, build and runtime validation. Keep gates disabled until implemented and tested. No new kernel build or hardware test was performed in this inventory step.
+
+### Additional external donor candidates
+- Qualcomm 5.15 tree: https://github.com/Mint-Kernel/kernel-msm (kernel.lnx.5.15.r1-rel); candidate for KGSL API comparison, not verified for beryllium.
+- Android 5.15 tree: https://github.com/danascape/kernel-msm-5.15 (android14-5.15); candidate only, not a 4.9 vendor compatibility guarantee.
+- Beryllium 4.19 project: https://github.com/Beryllium-4-19-Project/devicetree_qcom-sdm845/blob/master/sdm845-ion.dtsi describes legacy ION heap bindings; compare reserved-memory and heap IDs against the actual target before use.
+- Google Qualcomm graphics module: https://android.googlesource.com/kernel/msm-modules/graphics/ (android-msm-sw5100-5.15-android15-qpr2) is a newer platform reference, not a drop-in SDM845 driver.
+- These are source leads only; no code imported or runtime compatibility established in this step. Existing ION/KGSL, board, display and boot blockers remain.
