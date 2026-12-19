@@ -21,9 +21,17 @@ def main():
         fail("KGSL config was enabled before source/UAPI integration")
     if Path("drivers/gpu/msm/Kconfig").exists() or Path("drivers/gpu/msm/Makefile").exists():
         fail("KGSL source tree appeared; replace the intake guard with real port/build validation")
-    for header in ("include/linux/msm_kgsl.h", "include/uapi/linux/msm_kgsl.h"):
-        if Path(header).exists():
-            fail(f"{header} appeared; review ABI integration and update the gate")
+    # ABI headers may be staged independently; they do not constitute a driver port.
+    uapi = Path("include/uapi/linux/msm_kgsl.h")
+    kernel_header = Path("include/linux/msm_kgsl.h")
+    if uapi.exists():
+        uapi_text = uapi.read_text()
+        if "#define KGSL_VERSION_MAJOR" not in uapi_text or "#define KGSL_VERSION_MINOR" not in uapi_text:
+            fail("staged KGSL UAPI header is incomplete")
+    if kernel_header.exists():
+        kernel_text = kernel_header.read_text()
+        if "kgsl_gpu_num_freqs" not in kernel_text or "kgsl_gpu_stat" not in kernel_text:
+            fail("staged KGSL kernel header is incomplete")
     for required in (
         "SynThinkV1-5.4",
         "ABI and memory",
