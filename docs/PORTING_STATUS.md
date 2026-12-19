@@ -20,10 +20,10 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 |---|---|---|
 | ROM boot image and ramdisk baseline | DONE — reference extracted | Keep the ROM ramdisk/fstab/AVB facts as compatibility requirements. Do not replace the ROM boot image wholesale. |
 | Boot-chain integration into 5.15 | IN PROGRESS | Verify boot image header/page size, kernel placement, appended DTB handoff, cmdline, init/fstab expectations and AVB/recovery behavior as one chain. No claim of 4.9 vendor ABI compatibility. |
-| Beryllium board DTBs | BLOCKED / PARTIAL | Current 5.15 DTS describes MP v2.1 only. Port and build all five board-ID/MSM-ID variants before calling the package universal across Beryllium revisions. |
+| Beryllium board DTBs | SOURCE MATRIX RECORDED; TARGET STILL MP-ONLY | `arch/arm64/boot/dts/qcom/beryllium-board-matrix.json` records all five donor variants and source blob IDs from SynThinkV1-5.4. `scripts/verify_beryllium_board_matrix.py` is wired into CI. P0 v2 and P0 v2.1 both declare board-id 60 but use different SDM845 base DTSI revisions; do not select by board-id alone. Target 5.15 still builds only MP v2.1. Actual DTS port and bootloader selection remain pending. |
 | Tianma + Novatek | PARTIAL | Current 5.15 tree has Tianma NT36672A and NT36xxx driver; static validation exists. Runtime firmware path and panel/touch behavior remain unverified. |
 | EBBG + FocalTech | NOT PORTED AS A COMPLETE PAIR | ROM audit identifies EBBG panel variants and vendor FocalTech binding. Current 5.15 source does not establish complete panel/touch support. Port only as a coherent driver + binding + DTS + power-sequencing set. |
-| Adreno 630 KGSL | NOT PORTED — donor sources identified | Primary device-tested/reference implementation: `SynThinkV1-5.4` (`drivers/gpu/msm/`, including A6xx/Adreno files and Beryllium config). Secondary comparison source: `SynThink-5.4`. `SynThink-5.10` and its `rebaseexp`/`hydra5.4` materials are composite/reference inputs; do not attribute every contained file to an independent 5.10-origin source. Port selectively to 5.15; reconcile KGSL UAPI, ION/DMA-BUF, SMMU, GMU, firmware, clocks, power, DT and API changes. No KGSL code is integrated into 5.15 yet. |
+| Adreno 630 KGSL | DONOR INTAKE MAPPED; NOT PORTED | `docs/KGSL_PORT_PLAN.md` records primary donor blob IDs from SynThinkV1-5.4, including KGSL core/MMU, A6xx/GMU/HFI, UAPI, governors and SDM845 GPU DTS. Target lacks `drivers/gpu/msm/`, KGSL kernel/UAPI headers and Makefile wiring. `scripts/verify_kgsl_port_gate.py` is wired into CI to prevent premature config enablement. Actual Linux 5.15 API/dependency port remains pending. |
 | Firmware inventory | PARTIAL | ROM audit found Adreno 630 firmware names. Verify exact paths and hashes against the 5.15 driver requests. Novatek firmware references still need a confirmed source/path. |
 | UFS, ICE, encryption and mounts | PARTIAL | ROM contract extracted. Confirm resolved 5.15 config and actual drivers/DT support; 4.9 modules must not be assumed loadable. |
 | Thermal, CPU frequency and power | NOT VERIFIED | Audit resolved config, TSENS/PMIC sensors, OPP/CPR/DCVS, cooling and charger paths against ROM behavior. |
@@ -67,3 +67,29 @@ Use this source hierarchy for the remaining 5.15 work. This corrects the earlier
 4. Build and validate KGSL with the 5.15 target config and DT. Only then change KGSL status from NOT PORTED to PORTED / BUILD VERIFIED. Runtime `/dev/kgsl-3d0`, GPU firmware, rendering and suspend/resume remain separate device tests.
 
 **Important:** identifying a donor source is not the same as integrating it. KGSL remains NOT PORTED in SynThink-5.15 until its source, dependencies, config and DT are actually integrated and built.
+
+
+## Latest implementation cycle (2026-12-19)
+
+The following changes are now in the repository branch `recovery/hydra-dump-write`:
+
+| Commit | Change | CI / validation meaning |
+|---|---|---|
+| `85205730b12ae5660157e454406b8023adcd9ac0` | Added the five-board donor matrix JSON with exact SynThinkV1-5.4 source paths/blob IDs. | Metadata only; no new DTBs. |
+| `e30ede217e0ae2561f6c017c26c7d8969c0e0033` | Added board-matrix consistency checker. | Checks reference metadata and explicitly guards the P0 v2/P0 v2.1 duplicate board-id ambiguity. |
+| `7a3e026d26e541dcc2696cfc18957a9f041a7eb8` | Added board-matrix check to the kernel build workflow. | CI now runs the check before kernel configuration/build. |
+| `44091e88adc61d04a01754e34a59cc65c861939e` | Changed build concurrency to queue commits instead of cancelling the previous run. | Each pushed commit can receive its own Actions run. |
+| `73f75184bfa2b4469192472cdb4edf09492fe631` | Added KGSL donor/dependency plan and exact source blob inventory. | Intake evidence only; no KGSL source port. |
+| `4a1e4adaf9b803c96b5e5e9ba5ccd72121385131` | Added fail-closed KGSL port gate script. | Ensures KGSL remains disabled until the source/UAPI/Makefile port exists. |
+| `70f2f059955af45675204395bd0023b2c2939302` | Added KGSL gate to the build workflow. | CI checks KGSL status before building. |
+
+**Important CI note:** the first two rapid runs after the board-matrix addition (#66 and #67) were cancelled by the old `cancel-in-progress: true` setting. Commit `44091e8` changes this to `false`; later runs are queued instead of cancelling one another. Do not count cancelled runs as build passes.
+
+### Next actual source integration tasks
+
+1. Port the Beryllium DTS board variants into the 5.15 binding/model. Resolve P0 v2 versus P0 v2.1 selection using the ROM DTB table and SoC revision information before enabling additional DTBs.
+2. Start KGSL ABI and memory dependencies from SynThinkV1-5.4, then adapt to Linux 5.15. Do not enable `CONFIG_QCOM_KGSL` until the full dependency chain is present.
+3. Reconcile SDM845 GPUCC/GCC clocks, SMMU, GMU resources and firmware before KGSL runtime validation.
+4. Keep panel/touch, UFS/ICE and thermal work tracked as separate gates; don't label the whole device stack complete after a kernel compile.
+
+The CI run result for each commit must be recorded separately. A queued or in-progress run is not a pass, and no physical boot or hardware runtime pass is claimed here.
