@@ -308,3 +308,9 @@ Re-check the Actions page before treating either result as final.
 - Completed before this checkpoint: MP v2.1 compiled-DTB identity gate and build/package checkpoint #99; donor panel references staged. These are not evidence of physical boot.
 - Still pending: ION allocator/exporter and legacy compatibility, KGSL/Adreno integration, four additional board DTBs, panel/touch integration, storage and power validation, and a physical boot to home screen. No new implementation or CI pass is claimed by this note.
 - Preserve LZ4/EROFS. Validate the actual board and retain a known-good boot image before any device test.
+
+### ION + KGSL donor inventory — 2026-12-19
+- Inspected SynThinkV1-5.4 main donor: drivers/staging/android/ion contains Kconfig, Makefile, heaps, ion.c, ion_buffer.c, ion_dma_buf.c, ion_heap.c, ion_private.h, ion_trace.h.
+- Donor drivers/gpu/msm contains 105 top-level entries, including KGSL and Adreno sources. Donor UAPI headers include ion.h, msm_ion.h, msm_ion_ids.h and msm_kgsl.h under include/uapi/linux.
+- Target drivers/gpu/msm is absent. Target has the upstream DMA-BUF subsystem; donor ION and KGSL are not yet integrated. A direct copy is not a validated 5.15 port.
+- Pending: allocator/exporter and heap integration, legacy ABI and cache behavior, KGSL/Adreno dependencies and device tree, build and runtime validation. Keep gates disabled until implemented and tested. No new kernel build or hardware test was performed in this inventory step.
