@@ -48,6 +48,24 @@ def main():
             if not item.get(key, "").startswith("arch/arm64/boot/dts/xiaomi/beryllium/"):
                 fail(f"{name}: unexpected donor path for {key}")
 
+    panels = data.get("panel_references", [])
+    expected_panels = {
+        "Tianma FHD / Novatek NT36672A": "dsi-panel-tianma-fhd-nt36672a-video.dtsi",
+        "EBBG FHD / FocalTech FT8719": "dsi-panel-ebbg-fhd-ft8719-video.dtsi",
+    }
+    if len(panels) != len(expected_panels):
+        fail("panel reference count mismatch")
+    if {p.get("name") for p in panels} != set(expected_panels):
+        fail("panel reference names mismatch")
+    for panel in panels:
+        name = panel["name"]
+        expected_path = ("arch/arm64/boot/dts/xiaomi/beryllium/display/"
+                         + expected_panels[name])
+        if panel.get("path") != expected_path:
+            fail(f"{name}: unexpected donor panel path")
+        if not re.fullmatch(r"[0-9a-f]{40}", panel.get("sha", "")):
+            fail(f"{name}: invalid donor panel blob SHA")
+
     selection = data.get("selection_policy", {})
     if selection.get("status") != "reference-only-not-yet-integrated":
         fail("donor variants must not be represented as integrated target DTBs")
