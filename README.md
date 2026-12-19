@@ -72,3 +72,15 @@ CI produces one AnyKernel3 ZIP for POCO F1 / Beryllium, intended for TWRP and Or
 ## Compatibility target and validation
 
 Target: booting on the user's existing Android ROM/vendor environment that reports Linux 4.9. A successful kernel compile and a valid ZIP are build checks, not proof of device boot or vendor ABI compatibility. Device validation remains a separate required check.
+
+
+## Port status and compatibility ledger
+
+The authoritative engineering ledger is
+[`docs/PORTING_STATUS.md`](docs/PORTING_STATUS.md). The Adreno 630/KGSL
+dependency and donor map is in [`docs/KGSL_PORT_PLAN.md`](docs/KGSL_PORT_PLAN.md).
+
+Current checkpoint: the previous full CI build and single Beryllium recovery ZIP
+passed. Legacy ION/KGSL ABI headers are staged, but the ION allocator and KGSL
+driver are **not** integrated. This checkpoint is not proof of GPU acceleration
+or physical-device boot compatibility.
