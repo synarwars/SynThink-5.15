@@ -112,12 +112,39 @@ def require(condition, message):
         fail(message)
 
 
+def phandle_index(nodes):
+    result = {}
+    for path, node in nodes.items():
+        values = []
+        for prop in ("phandle", "linux,phandle"):
+            if prop in node:
+                value = cells(node[prop], f"{path}:{prop}")
+                require(len(value) == 1 and value[0] not in (0, 0xffffffff), f"{path}: invalid {prop}")
+                values.append(value[0])
+        if values:
+            require(len(set(values)) == 1, f"{path}: inconsistent phandle aliases")
+            handle = values[0]
+            require(handle not in result, f"duplicate phandle {handle:#x}")
+            result[handle] = path
+    return result
+
+
+def require_enabled(nodes, path):
+    while True:
+        status = nodes[path].get("status")
+        require(status is None or strings(status) in (["okay"], ["ok"]), f"{path}: disabled or invalid status")
+        if path == "/":
+            break
+        path = path.rsplit("/", 1)[0] or "/"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("dtb", type=Path)
     args = parser.parse_args()
     nodes = parse_dtb(args.dtb.read_bytes())
 
+    providers = phandle_index(nodes)
     root = nodes.get("/")
     require(root is not None, "root node missing")
     require(strings(root.get("compatible", b""))[:2] == ["xiaomi,beryllium", "qcom,sdm845"],
@@ -145,13 +172,25 @@ def main():
                      if "tianma,fhd-video" in strings(node.get("compatible", b""))]
     require(len(panel_matches) == 1, f"expected exactly one Tianma NT36672A panel, found {len(panel_matches)}")
     panel_path, panel = panel_matches[0]
+    require_enabled(nodes, touch_path)
+    require_enabled(nodes, panel_path)
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
-        require(len(values) == 1 and values[0] != 0, f"{panel_path}: missing/invalid {supply}")
+        require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
+        provider = providers[values[0]]
+        require("regulator-name" in nodes[provider], f"{supply}: {provider} is not a regulator")
+        require_enabled(nodes, provider)
+        print(f"{supply}: {provider}")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
     require(len(panel_reset) == 3 and panel_reset[0] != 0 and panel_reset[1:] == [6, 1],
             f"{panel_path}: expected panel reset GPIO 6 active-low")
 
+    for label, gpio in (("touch reset", touch_reset), ("panel reset", panel_reset)):
+        require(gpio[0] in providers, f"{label}: unresolved GPIO controller")
+        provider = providers[gpio[0]]
+        require("gpio-controller" in nodes[provider], f"{label}: not a GPIO controller")
+        require(cells(nodes[provider].get("#gpio-cells", b""), provider) == [2], f"{label}: expected two GPIO argument cells")
+        require_enabled(nodes, provider)
     print("DTB validation: PASS")
     print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
     print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")

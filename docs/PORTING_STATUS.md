@@ -366,3 +366,7 @@ Re-check the Actions page before treating either result as final.
 - Added compiled NVT DTB parser checks for header/block bounds, alignment, overlapping structure/string blocks and duplicate properties. These are static validation checks only; the next CI run must verify them against the actual built DTB.
 - Current source intake: ION and KGSL are staged and conditionally wired; both remain disabled. ION heap registration and API/ABI adaptation, KGSL compilation and dependencies, GPU firmware/DT, EBBG/FocalTech, four additional board variants, storage/power and physical boot remain open.
 - NVT/Tianma MP v2.1 remains the only current target DTB. No physical display, touch, GPU or home-screen pass is established. LZ4/EROFS unchanged.
+
+### DTB provider validation — 2026-12-19
+- Extended the compiled MP v2.1 NVT/Tianma validator to resolve phandles, check regulator and GPIO providers, and reject explicitly disabled nodes or ancestors. Static checks only; CI and hardware validation pending.
+- ION/KGSL remain disabled and unported; additional board DTBs, EBBG/FocalTech, storage/power and boot-to-home remain open. LZ4/EROFS unchanged.
