@@ -345,3 +345,8 @@ Re-check the Actions page before treating either result as final.
 ### KGSL build wiring — 2026-12-19
 - Added drivers/gpu/msm/Kconfig to drivers/Kconfig and conditional msm/ directory wiring to drivers/gpu/Makefile. This is build-tree wiring only; CONFIG_QCOM_KGSL remains disabled.
 - Next: resolve Kconfig symbols and dependencies, adapt 5.4 driver APIs to 5.15, compile with ION and KGSL enabled in a separate validation configuration, then validate DT/firmware and runtime. No new CI or device boot pass claimed.
+
+### KGSL CI gate alignment — 2026-12-19
+- Updated scripts/verify_kgsl_port_gate.py to match the staged source and conditional build wiring. The previous gate rejected the newly imported directory unconditionally, so it would fail before compilation.
+- Gate now checks required source files, Kconfig/Makefile wiring and that ION/KGSL remain disabled in the target fragment. This is a static check, not a compile test.
+- Remaining: compile and port ION/KGSL in a separate validation configuration, resolve dependencies and DT/firmware, then test hardware. No new CI result or boot pass claimed.

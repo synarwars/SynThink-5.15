@@ -15,12 +15,21 @@ def main():
     fragment = Path("arch/arm64/configs/beryllium_gki.fragment").read_text()
     plan = Path("docs/KGSL_PORT_PLAN.md").read_text()
 
-    if re.search(r"(?m)^obj-\$\(CONFIG_QCOM_KGSL\)\s*\+=\s*msm/", gpu_makefile):
-        fail("KGSL Makefile wiring appeared; update this gate after validating dependencies")
+    wiring = r"(?m)^obj-\$\(CONFIG_QCOM_KGSL\)\s*\+=\s*msm/"
+    if not re.search(wiring, gpu_makefile):
+        fail("missing conditional KGSL directory wiring")
     if re.search(r"(?m)^CONFIG_QCOM_KGSL(?:=|_)\S*", fragment):
-        fail("KGSL config was enabled before source/UAPI integration")
-    if Path("drivers/gpu/msm/Kconfig").exists() or Path("drivers/gpu/msm/Makefile").exists():
-        fail("KGSL source tree appeared; replace the intake guard with real port/build validation")
+        fail("KGSL config was enabled before source port validation")
+    if re.search(r"(?m)^CONFIG_ION=(?:y|m)\s*$", fragment):
+        fail("ION config was enabled before allocator validation")
+    kconfig = Path("drivers/Kconfig").read_text()
+    if 'source "drivers/gpu/msm/Kconfig"' not in kconfig:
+        fail("missing KGSL Kconfig source")
+    for path in ("drivers/gpu/msm/Kconfig", "drivers/gpu/msm/Makefile",
+                 "drivers/gpu/msm/kgsl.c", "drivers/gpu/msm/adreno_a6xx.c",
+                 "drivers/gpu/msm/adreno_a6xx_gmu.c"):
+        if not Path(path).is_file():
+            fail(f"missing staged source: {path}")
     # ABI headers may be staged independently; they do not constitute a driver port.
     uapi = Path("include/uapi/linux/msm_kgsl.h")
     kernel_header = Path("include/linux/msm_kgsl.h")
@@ -45,7 +54,7 @@ def main():
             fail(f"KGSL port plan is missing required tracking item: {required}")
 
     print("KGSL port gate: PASS")
-    print("Expected state: KGSL is not integrated or enabled in the Linux 5.15 target.")
+    print("Expected state: KGSL source and conditional wiring staged; driver remains disabled.")
     print("Primary donor: SynThinkV1-5.4; this check prevents premature CONFIG_QCOM_KGSL enablement.")
 
 
