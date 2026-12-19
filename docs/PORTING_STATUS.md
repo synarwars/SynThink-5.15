@@ -296,3 +296,8 @@ Re-check the Actions page before treating either result as final.
 - Commit 72d327d3 adds docs/display/NT36672A_REVIEW.md: inspected target DRM panel driver, its command format, supplies, reset and error path. This is source review only; no driver or DTB change.
 - Next compare donor command packets, timings and wiring with target; review regulator error-path balancing. EBBG requires separate integration.
 - Overall: build/package checkpoint #99 passed; physical boot and home screen remain unverified. ION/KGSL, remaining board DTBs, display/touch, storage and power remain incomplete. LZ4/EROFS unchanged.
+
+### NT36672A prepare cleanup — 2026-12-19
+- Source commit fad85a3dba4d59fdb43e19618da398ff1f0f6531 changes the existing NT36672A driver: return immediately if bulk power-on fails; after a later DSI prepare failure, call the existing power-off helper to balance enabled supplies.
+- This is an untested source change, not a panel port or proof of display output. CI and physical testing are pending. Previous successful #99 predates this change.
+- Remaining: compare donor panel timings and commands, EBBG support, touch, ION/KGSL, four additional board variants, storage and power; boot to homescreen remains unverified. LZ4/EROFS unchanged.
