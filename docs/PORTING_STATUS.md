@@ -354,3 +354,9 @@ Re-check the Actions page before treating either result as final.
 ### Documentation reconciliation — 2026-12-19
 - Updated KGSL_PORT_PLAN.md current-state and gate table to distinguish completed source intake and conditional wiring from an unbuilt, unvalidated driver port. Historical audit sections remain as provenance.
 - CI run for 8547f476 was not yet visible when checked; no build pass claimed.
+
+
+### ION Kconfig wiring correction — 2026-12-19
+- Source audit found that the ION Makefile directory was wired but its Kconfig was not sourced from Android staging. Added the missing source inside the ANDROID condition.
+- Extended the ION ABI stage gate to check core source presence and Kconfig/Makefile wiring; corrected its stale status text. This is a static integration correction, not a successful ION build.
+- CONFIG_ION and KGSL remain disabled in the target fragment. Heap registration, API adaptation, vendor ABI, GPU DT/firmware, display/touch, storage/power and remaining board variants still require work. No hardware boot or new CI pass is claimed.

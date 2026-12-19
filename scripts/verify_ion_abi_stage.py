@@ -82,10 +82,21 @@ def main():
     if re.search(r"(?m)^CONFIG_QCOM_KGSL(?:=|_)", config):
         fail("CONFIG_QCOM_KGSL must remain disabled until KGSL is complete")
 
+    require("drivers/staging/android/ion/Makefile",
+            r"obj-\$\(CONFIG_ION\)", "conditional ION core wiring")
+    for name in ("ion.c", "ion_buffer.c", "ion_dma_buf.c", "ion_heap.c"):
+        if not Path("drivers/staging/android/ion", name).is_file():
+            fail(f"missing staged ION source: {name}")
+    require("drivers/staging/android/Kconfig",
+            r'source "drivers/staging/android/ion/Kconfig"', "ION Kconfig wiring")
+    require("drivers/staging/android/Makefile",
+            r"ion/", "ION directory wiring")
+
     print("ION ABI stage: PASS")
     print("Staged: generic ION UAPI, MSM heap IDs, MSM ION UAPI, kernel API header.")
     print("Pinned: all four ION headers match reviewed SynThinkV1-5.4 Git blobs.")
-    print("Not integrated: ION allocator/heaps, KGSL dma-buf integration, runtime tests.")
+    print("ION sources are staged and wired, not yet validated as a working allocator.")
+    print("Pending: heap registration, KGSL integration, build and runtime validation.")
     print("CONFIG_ION and CONFIG_QCOM_KGSL remain disabled; no driver support is claimed.")
     print("Target DMA-BUF vmap/vunmap and attachment map/unmap contract: Linux 5.15.")
 
