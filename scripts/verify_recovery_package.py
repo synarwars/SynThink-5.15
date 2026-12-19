@@ -24,9 +24,10 @@ with zipfile.ZipFile(a.zip) as z:
     bad = z.testzip()
     assert bad is None, f"corrupt ZIP member: {bad}"
     names = set(z.namelist())
-    assert "anykernel.sh" in names and "Image.gz" in names
-    payload = z.read("Image.gz")
-    assert payload == kernel + dtb, "packaged Image.gz is not exact kernel+DTB concatenation"
+    assert "anykernel.sh" in names and "Image.gz-dtb" in names
+    assert "Image.gz" not in names, "unexpected legacy Image.gz member"
+    payload = z.read("Image.gz-dtb")
+    assert payload == kernel + dtb, "packaged Image.gz-dtb is not exact kernel+DTB concatenation"
     sh = z.read("anykernel.sh").decode("utf-8")
     for token in ("device.name1=beryllium", "device.name2=Pocophone F1",
                   "BLOCK=boot", "IS_SLOT_DEVICE=0", "do.devicecheck=1",
@@ -38,4 +39,4 @@ with zipfile.ZipFile(a.zip) as z:
     assert len(re.findall(r"(?m)^\s*write_boot\s*;", active)) == 1
     assert not re.search(r"(?m)^\s*(split_boot|flash_boot)\s*;", active)
     assert not re.search(r"(?m)^\s*BLOCK\s*=\s*(vendor_boot|vendor_kernel_boot|init_boot|dtbo)\s*;", active)
-print("Recovery ZIP, boot-only installer, and exact Beryllium kernel+DTB payload: OK")
+print("Recovery ZIP, boot-only installer, and exact Image.gz-dtb Beryllium payload: OK")
