@@ -3,6 +3,7 @@
 """Validate the compiled MP v2.1 Beryllium DTB's NVT/Tianma wiring."""
 
 import argparse
+import re
 import struct
 import sys
 from pathlib import Path
@@ -181,7 +182,11 @@ def main():
         parent = provider.rsplit("/", 1)[0] or "/"
         lab_ibb = (provider.rsplit("/", 1)[-1] in ("lab", "ibb") and
                    "qcom,pmi8998-lab-ibb" in strings(nodes[parent].get("compatible", b"")))
-        require("regulator-name" in nodes[provider] or lab_ibb, f"{supply}: unrecognized regulator provider")
+        # RPMh regulator children use hardware names (e.g. ldo14) without
+        # regulator-name; the parent identifies the regulator controller.
+        rpmh = ("qcom,pm8998-rpmh-regulators" in strings(nodes[parent].get("compatible", b"")) and
+                re.fullmatch(r"(?:ldo|smps|smp|lvs)\\d+", provider.rsplit("/", 1)[-1]) is not None)
+        require("regulator-name" in nodes[provider] or lab_ibb or rpmh, f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
         print(f"{supply}: {provider}")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")

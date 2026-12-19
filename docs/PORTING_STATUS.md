@@ -377,3 +377,8 @@ Re-check the Actions page before treating either result as final.
 
 ### Provider checker correction
 - PMI8998 LAB/IBB nodes lack regulator-name in the donor DTSI; recognize their parent compatible instead. Static check only; CI pending. ION/KGSL and remaining board, storage and boot work remain open.
+
+### CI #117–#119 failure follow-up — 2026-12-19
+- #116 passed for 29399078 only. #117, #118 and #119 failed at Build kernel during the DTB validation step; #119 log reports `vddio-supply: unrecognized regulator provider`. Kernel compilation reaching this step is not a successful package.
+- The source DTS defines vddio via RPMh ldo14, whose child lacks regulator-name. Updated the validator to recognize RPMh children only under the matching PM8998 regulator controller; LAB/IBB recognition retained. This is a checker correction, not a hardware fix. New CI result pending.
+- ION/KGSL remain unported and disabled; MP v2.1 only; other boards, display/touch runtime, storage/power and home-screen boot remain unverified. No new flash-ready claim. LZ4/EROFS unchanged.
