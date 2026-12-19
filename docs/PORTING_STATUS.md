@@ -335,3 +335,9 @@ Re-check the Actions page before treating either result as final.
 - 37f5b7e7 and b015c4e7: adapted core and MSM ION dma-buf vmap/vunmap callbacks to the target dma_buf_map API and removed obsolete map/unmap callbacks. Source-level changes only; not compiled or runtime tested.
 - af6b6bf2: staged six KGSL/Adreno donor files as references, not a complete driver. Remaining KGSL files, dependencies, DT and integration are pending.
 - ION heap registration, remaining API compatibility, vendor ABI, reserved memory and build validation are not complete. No bootable candidate or physical boot test established. Do not enable or flash as a finished port.
+
+### KGSL donor import and overall status — 2026-12-19
+- All 105 donor files from SynThinkV1-5.4 drivers/gpu/msm are now in the corresponding target directory (batches 1–8). This is an unported import, not a working 5.15 driver.
+- ION core and MSM dma-buf vmap/vunmap adaptation started; remaining heap registration, API and vendor ABI compatibility pending. ION remains disabled by default.
+- KGSL Kconfig/Makefile integration, dependencies, 5.15 API adaptation, GPU DT bindings, firmware and vendor compatibility remain pending.
+- No build or hardware test performed for these imports. Display/touch, storage/power and remaining DTB variants also remain open. Goal: boot beryllium with 4.9 vendor to homescreen. Do not flash as a completed port.
