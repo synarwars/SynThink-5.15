@@ -78,7 +78,9 @@ Target: booting on the user's existing Android ROM/vendor environment that repor
 
 The authoritative engineering ledger is
 [`docs/PORTING_STATUS.md`](docs/PORTING_STATUS.md). The Adreno 630/KGSL
-dependency and donor map is in [`docs/KGSL_PORT_PLAN.md`](docs/KGSL_PORT_PLAN.md).
+dependency and donor map is in [`docs/KGSL_PORT_PLAN.md`](docs/KGSL_PORT_PLAN.md),
+and the legacy ION/Linux 5.15 compatibility audit is in
+[`docs/ION_PORT_AUDIT.md`](docs/ION_PORT_AUDIT.md).
 
 Current checkpoint: the previous full CI build and single Beryllium recovery ZIP
 passed. Legacy ION/KGSL ABI headers are staged, but the ION allocator and KGSL
