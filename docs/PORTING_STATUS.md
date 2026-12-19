@@ -83,7 +83,7 @@ The following changes are now in the repository branch `recovery/hydra-dump-writ
 | `4a1e4adaf9b803c96b5e5e9ba5ccd72121385131` | Added fail-closed KGSL port gate script. | Ensures KGSL remains disabled until the source/UAPI/Makefile port exists. |
 | `70f2f059955af45675204395bd0023b2c2939302` | Added KGSL gate to the build workflow. | CI checks KGSL status before building. |
 
-**Important CI note:** the first two rapid runs after the board-matrix addition (#66 and #67) were cancelled by the old `cancel-in-progress: true` setting. Commit `44091e8` changes this to `false`; later runs are queued instead of cancelling one another. Do not count cancelled runs as build passes.
+**Important CI note:** runs #66 and #67 were cancelled by the original `cancel-in-progress: true` setting. Setting only `cancel-in-progress: false` still leaves GitHub's default single-pending-run replacement behavior, so commit `ceb8576` changes the workflow to `queue: max` (up to 100 pending runs, FIFO). Do not count cancelled runs as build passes.
 
 ### Next actual source integration tasks
 
