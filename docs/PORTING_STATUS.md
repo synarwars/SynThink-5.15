@@ -325,3 +325,7 @@ Re-check the Actions page before treating either result as final.
 ### ION source staging — 2026-12-19
 - Commits 7ce9143c, 05c96a3c and this commit stage the ION core, heap sources and four legacy UAPI headers from SynThinkV1-5.4 tree e55932f48699ce2d5a264a1084482bc0841d58eb under reference/beryllium-5.4/ion-source/. Original paths and license headers retained.
 - Reference only: not compiled, not yet ported to 5.15. KGSL, heap IDs, reserved memory and vendor ABI integration remain pending. No new build or device boot test was performed. Do not flash based on this staging.
+
+### ION build-tree integration — 2026-12-19
+- Copied the staged ION tree to drivers/staging/android/ion and wired its Kconfig and Makefile into Android staging. This is an initial import, NOT a completed 5.15 port. CONFIG_ION remains disabled by default; no defconfig change.
+- Existing include/linux/ion.h and UAPI headers must be checked against this implementation. API compatibility, heap registration, KGSL, build and runtime validation remain pending. Do not flash as a working ION/KGSL build.
