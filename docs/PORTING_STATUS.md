@@ -183,3 +183,16 @@ Re-check the Actions page before treating either result as final.
   `struct dma_buf_ops`; target attachment mapping uses
   `.map_dma_buf` / `.unmap_dma_buf`. The port must reconcile old kernel
   client mapping semantics, not merely change vmap signatures.
+
+
+### ION checker follow-up
+- Action #86 (`6e11eaeb`) has now completed **FAILURE** at
+  `Verify staged legacy ION ABI headers`: the newly added callback regex was
+  over-escaped and did not match the valid target 5.15 header. All earlier
+  donor-matrix and KGSL-gate checks in that run passed; kernel configure/build
+  steps were skipped because the ION gate failed.
+- Corrected regexes were committed as `8d9f4178`. Action #87 for that commit
+  is **QUEUED**, not yet a pass.
+- The detailed ION audit also records a second source incompatibility:
+  donor legacy `.map/.unmap` ops are absent from the target 5.15
+  `dma_buf_ops`; the target uses attachment `.map_dma_buf/.unmap_dma_buf`.
