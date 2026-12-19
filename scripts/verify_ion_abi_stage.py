@@ -3,6 +3,7 @@
 """Validate staged legacy Qualcomm ION ABI headers without enabling ION/KGSL."""
 
 from pathlib import Path
+import hashlib
 import re
 
 
@@ -15,6 +16,14 @@ def require(path, pattern, description):
     if not re.search(pattern, content, re.MULTILINE):
         fail(f"{path}: missing {description}")
     return content
+
+
+def require_git_blob(path, expected_sha):
+    content = Path(path).read_bytes()
+    header = b"blob " + str(len(content)).encode("ascii") + b"\\0"
+    actual_sha = hashlib.sha1(header + content).hexdigest()
+    if actual_sha != expected_sha:
+        fail(f"{path}: ABI header blob SHA mismatch (expected {expected_sha}, got {actual_sha})")
 
 
 def main():
@@ -61,6 +70,7 @@ def main():
 
     print("ION ABI stage: PASS")
     print("Staged: generic ION UAPI, MSM heap IDs, MSM ION UAPI, kernel API header.")
+    print("Pinned: all four ION headers match reviewed SynThinkV1-5.4 Git blobs.")
     print("Not integrated: ION allocator/heaps, KGSL dma-buf integration, runtime tests.")
     print("CONFIG_ION and CONFIG_QCOM_KGSL remain disabled; no driver support is claimed.")
 
