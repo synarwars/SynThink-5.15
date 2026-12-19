@@ -301,3 +301,10 @@ Re-check the Actions page before treating either result as final.
 - Source commit fad85a3dba4d59fdb43e19618da398ff1f0f6531 changes the existing NT36672A driver: return immediately if bulk power-on fails; after a later DSI prepare failure, call the existing power-off helper to balance enabled supplies.
 - This is an untested source change, not a panel port or proof of display output. CI and physical testing are pending. Previous successful #99 predates this change.
 - Remaining: compare donor panel timings and commands, EBBG support, touch, ION/KGSL, four additional board variants, storage and power; boot to homescreen remains unverified. LZ4/EROFS unchanged.
+
+### Batch integration checkpoint — 2026-12-19
+- Requested next batch: ION + KGSL together, then the four remaining DTB variants together. Keep separate validation for each subsystem and board.
+- Current review: NT36672A target uses two-byte command entries, one parameter per DCS write, and fixed panel descriptor modes. Do not assume arbitrary donor command packets can be copied into this format. The prepare failure cleanup is present in the source; it has not been verified on hardware.
+- Completed before this checkpoint: MP v2.1 compiled-DTB identity gate and build/package checkpoint #99; donor panel references staged. These are not evidence of physical boot.
+- Still pending: ION allocator/exporter and legacy compatibility, KGSL/Adreno integration, four additional board DTBs, panel/touch integration, storage and power validation, and a physical boot to home screen. No new implementation or CI pass is claimed by this note.
+- Preserve LZ4/EROFS. Validate the actual board and retain a known-good boot image before any device test.
