@@ -176,3 +176,10 @@ At the time of this ledger update, Action #86 (intermediate checker commit
 `6e11eaeb`) was still in progress and Action #87 (corrected checker commit
 `8d9f4178`) was pending in the FIFO queue. Neither is counted as a pass yet.
 Re-check the Actions page before treating either result as final.
+
+
+- Further ION audit: the donor's DMA-BUF ops tables also assign legacy
+  `.map` / `.unmap` callbacks, which do not exist in the target 5.15
+  `struct dma_buf_ops`; target attachment mapping uses
+  `.map_dma_buf` / `.unmap_dma_buf`. The port must reconcile old kernel
+  client mapping semantics, not merely change vmap signatures.
