@@ -384,3 +384,9 @@ Re-check the Actions page before treating either result as final.
 - ION/KGSL remain unported and disabled; MP v2.1 only; other boards, display/touch runtime, storage/power and home-screen boot remain unverified. No new flash-ready claim. LZ4/EROFS unchanged.
 
 - Follow-up: corrected an over-escaped RPMh child-name regex in the NVT DTB checker. CI pending; the earlier intermediate checker must not be counted as passing.
+
+### Build #121 verification — 2026-12-19
+- Commit ce2b08f7: [CI #121](https://github.com/synarwars/SynThink-5.15/actions/runs/50485906407) completed successfully. Artifact SynThink-5.15-Beryllium-release is present and not expired (85,774,473 bytes at inspection).
+- CI completed kernel build, output checks, NVT DTB validation, recovery ZIP packaging and artifact upload. This establishes build/package success only, not hardware boot or ROM compatibility. Artifact contents have not been independently extracted or flashed in this check.
+- Next: validate the MP v2.1 NVT panel and touch on actual hardware, collect boot evidence, and complete the remaining ION/KGSL port, other board variants, storage and power validation. No claim of homescreen boot or universal support.
+- #120 failed; #121 supersedes it for the current commit. LZ4/EROFS checks passed in CI; runtime behavior remains unverified.
