@@ -245,3 +245,8 @@ Re-check the Actions page before treating either result as final.
 - Verified: build, static gates and recovery packaging. Not verified: physical boot, GPU, panel/touch, vendor compatibility or root runtime.
 - Still pending: ION implementation and compat/cache validation; KGSL/Adreno port; remaining board DTBs; display/touch, storage and power validation. LZ4 configuration unchanged.
 - Later documentation-only commits do not constitute a new kernel build.
+
+### Compiled DTB identity gate
+- Commit c6523e39 extends scripts/verify_recovery_package.py to inspect the compiled FDT root and require Beryllium compatible, board-id <69 0> and msm-id <321 0x20001> in the packaged MP v2.1 DTB. This checks the actual binary, not just DTS text.
+- This is a new validation change, not a completed multi-board port. Its CI result is pending; #97 predates this change. No physical boot or hardware validation is implied.
+- ION allocator, KGSL, additional board DTBs and runtime validation remain outstanding. LZ4/EROFS configuration unchanged.
