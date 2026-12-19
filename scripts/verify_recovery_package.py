@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Beryllium AnyKernel3 ZIP and its embedded kernel+DTB payload."""
 import argparse
+import gzip
 import re
 import struct
 import zipfile
@@ -15,6 +16,12 @@ a = p.parse_args()
 kernel = Path(a.kernel).read_bytes()
 dtb = Path(a.dtb).read_bytes()
 assert kernel[:2] == b"\x1f\x8b", "kernel payload is not gzip"
+# Read to EOF so gzip verifies the CRC and uncompressed length, not just magic.
+with gzip.open(a.kernel, "rb") as stream:
+    unpacked_size = 0
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        unpacked_size += len(chunk)
+assert unpacked_size > 0, "empty decompressed kernel"
 assert dtb[:4] == b"\xd0\x0d\xfe\xed", "DTB has no FDT magic"
 assert len(dtb) >= 40, "DTB header is truncated"
 total = struct.unpack(">I", dtb[4:8])[0]
@@ -77,7 +84,13 @@ assert root.get("qcom,msm-id") == struct.pack(">II", 321, 0x20001), "wrong msm-i
 with zipfile.ZipFile(a.zip) as z:
     bad = z.testzip()
     assert bad is None, f"corrupt ZIP member: {bad}"
-    names = set(z.namelist())
+    members = z.namelist()
+    names = set(members)
+    assert len(names) == len(members), "duplicate ZIP member names"
+    for name in members:
+        parts = name.rstrip("/").split("/")
+        assert name and not name.startswith("/") and "\\" not in name, "unsafe ZIP member path"
+        assert all(part not in ("", ".", "..") for part in parts), "unsafe ZIP member path"
     assert "anykernel.sh" in names and "Image.gz-dtb" in names
     assert "Image.gz" not in names, "unexpected legacy Image.gz member"
     payload = z.read("Image.gz-dtb")

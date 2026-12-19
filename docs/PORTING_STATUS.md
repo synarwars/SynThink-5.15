@@ -390,3 +390,8 @@ Re-check the Actions page before treating either result as final.
 - CI completed kernel build, output checks, NVT DTB validation, recovery ZIP packaging and artifact upload. This establishes build/package success only, not hardware boot or ROM compatibility. Artifact contents have not been independently extracted or flashed in this check.
 - Next: validate the MP v2.1 NVT panel and touch on actual hardware, collect boot evidence, and complete the remaining ION/KGSL port, other board variants, storage and power validation. No claim of homescreen boot or universal support.
 - #120 failed; #121 supersedes it for the current commit. LZ4/EROFS checks passed in CI; runtime behavior remains unverified.
+
+### Recovery payload integrity guard — 2026-12-19
+- Added gzip stream verification through EOF (CRC/length), nonempty decompressed kernel check, and duplicate/unsafe ZIP member path rejection to scripts/verify_recovery_package.py.
+- This strengthens package validation only. CI for this change is pending; #121 predates it. No hardware boot, NVT display, touch or home-screen pass is claimed.
+- Remaining: ION/KGSL implementation and validation, other board variants, display/touch, storage/power and physical boot. LZ4/EROFS unchanged.
