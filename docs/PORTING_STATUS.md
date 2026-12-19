@@ -204,3 +204,19 @@ Re-check the Actions page before treating either result as final.
   target 5.15 DMA-BUF attachment map/unmap callbacks.
 - This is an ABI regression guard only; it does not implement the allocator
   or certify userspace/runtime compatibility.
+
+
+### Latest CI and ABI checker correction — 2026-12-19
+- Action #87 (`8d9f4178`) passed the ION DMA-BUF API gate and is still
+  compiling the kernel at the time of this note. Do not count the full build
+  as passed until the run finishes.
+- An intermediate checker revision (`58fd9281`, Action #88 pending) added
+  the Git-blob helper but did not yet invoke it from `main()`. That revision
+  is superseded and is not considered the completed provenance guard.
+- Commit `5a7ecb19` activates the four exact donor-blob SHA checks and adds
+  explicit checks for the target 5.15 DMA-BUF attachment map/unmap callbacks.
+  Action #89 is pending for this revision.
+- Latest observed branch HEAD before this ledger update: the active branch
+  includes the corrected checker and its corresponding documentation. Runs
+  #87, #88 and #89 have not all completed; only their individual finished
+  steps may be reported as passed.
