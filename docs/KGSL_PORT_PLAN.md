@@ -84,3 +84,22 @@ compatibility work. KGSL dma-buf import/export, cache maintenance, mmap,
 synchronization fences and compat ioctl paths remain unimplemented.
 `CONFIG_ION` and `CONFIG_QCOM_KGSL` must remain disabled until those
 dependencies are ported and linked successfully.
+
+
+## 2026-12-19 — ION source compatibility audit
+
+The complete SynThinkV1-5.4 ION donor subtree was inventoried (26 files).
+The target 5.15 tree has no ION subtree or staging Kconfig/Makefile wiring;
+it does have upstream DMA-BUF heaps, which do not automatically preserve
+legacy vendor ION ioctl, heap-ID, private-flag or secure-heap semantics.
+
+A concrete blocker was confirmed in `dma_buf_ops`: the donor exporter uses
+the old pointer-returning `vmap(dmabuf)` / pointer-based `vunmap(dmabuf,
+vaddr)` callbacks, while the target 5.15 API requires
+`int vmap(dmabuf, struct dma_buf_map *)` and map-based `vunmap`.
+The exporter and all dependent heap operations must be adapted, not cast.
+
+See [ION_PORT_AUDIT.md](ION_PORT_AUDIT.md) for inventory, API mismatch,
+port order and completion gates. Until the ION core, MSM heaps, secure/SCM
+dependencies and runtime ABI are validated, keep `CONFIG_ION` and
+`CONFIG_QCOM_KGSL` disabled.
