@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "target": {
+    "device": "Xiaomi POCO F1",
+    "codename": "beryllium",
+    "soc": "Qualcomm SDM845",
+    "kernel": "Linux 5.15",
+    "rom_vendor_kernel_abi": "Linux 4.9"
+  },
+  "selection_policy": {
+    "status": "reference-only-not-yet-integrated",
+    "warning": "Do not publish these as supported 5.15 DTBs until SoC revision, board selection, panel, touchscreen, pinctrl, regulator and bootloader DTB selection are ported and validated.",
+    "p0_v2_and_p0_v2_1_share_board_id": true,
+    "reason": "The donor sources use different SDM845 base DTSI revisions (v2 versus v2.1) despite both declaring board-id 60; board-id alone is not a safe unique selector."
+  },
+  "donor": {
+    "repository": "https://github.com/synarwars/SynThinkV1-5.4",
+    "branch": "main",
+    "kernel_family": "Linux 5.4",
+    "compatibility": "Reference only; downstream DTSI and pinctrl are not drop-in compatible with the Linux 5.15 mainline-style target."
+  },
+  "variants": [
+    {
+      "name": "P0 v2",
+      "board_id": [60, 0],
+      "soc_base": "sdm845-v2.dtsi",
+      "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-v2.dts",
+      "dts_sha": "03df2c53616325005b13dfcbb1ce76a0cd0efe19",
+      "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0.dtsi",
+      "board_fragment_sha": "afe1bda844ff5ef07375b19edbe4d3344a3bd6cc",
+      "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-pinctrl.dtsi",
+      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4"
+    },
+    {
+      "name": "P0 v2.1",
+      "board_id": [60, 0],
+      "soc_base": "sdm845-v2.1.dtsi",
+      "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-v2.1.dts",
+      "dts_sha": "f75b13593542e4e75a7826c96276107e22970a5e",
+      "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0.dtsi",
+      "board_fragment_sha": "afe1bda844ff5ef07375b19edbe4d3344a3bd6cc",
+      "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-pinctrl.dtsi",
+      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4"
+    },
+    {
+      "name": "P1 v2.1",
+      "board_id": [61, 0],
+      "soc_base": "sdm845-v2.1.dtsi",
+      "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1-v2.1.dts",
+      "dts_sha": "c56655cab2d718504623cb27a717af9127188346",
+      "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1.dtsi",
+      "board_fragment_sha": "ca1c82e4f468a126ada5b5621f027f2561aec183",
+      "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1-pinctrl.dtsi",
+      "pinctrl_fragment_sha": "9d0685993f110df5540d3960e3299461f1268a3e"
+    },
+    {
+      "name": "P2 v2.1",
+      "board_id": [62, 0],
+      "soc_base": "sdm845-v2.1.dtsi",
+      "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2-v2.1.dts",
+      "dts_sha": "1d6c6ab86876ce97a5e1da17c70e1afdfca78c8e",
+      "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2.dtsi",
+      "board_fragment_sha": "b2d9d7fc9b8a01b9ae745cabe520ba44f4868259",
+      "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2-pinctrl.dtsi",
+      "pinctrl_fragment_sha": "17f26df96b1d760fe9db11061e5d6283f9d9357b"
+    },
+    {
+      "name": "MP v2.1",
+      "board_id": [69, 0],
+      "soc_base": "sdm845-v2.1.dtsi",
+      "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp-v2.1.dts",
+      "dts_sha": "6503931e70e204adb01757bb03892124079ec8f2",
+      "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp.dtsi",
+      "board_fragment_sha": "39519f4630436ed7b86d99659790e8d8e7acd410",
+      "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp-pinctrl.dtsi",
+      "pinctrl_fragment_sha": "8637d4b0e4ca4ba9cf147f252ac214a3e3994ac7"
+    }
+  ],
+  "panel_references": [
+    {
+      "name": "Tianma FHD / Novatek NT36672A",
+      "path": "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-tianma-fhd-nt36672a-video.dtsi",
+      "sha": "b3c90e6bcb6b2d44b70a1f43d9289d4871a36ca9"
+    },
+    {
+      "name": "EBBG FHD / FocalTech FT8719",
+      "path": "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-ebbg-fhd-ft8719-video.dtsi",
+      "sha": "2b39daaac42c31fddb9cd5b5a94a3b25728cd32e"
+    }
+  ]
+}
