@@ -256,3 +256,8 @@ Re-check the Actions page before treating either result as final.
 - This is a build/package pass for the MP v2.1 DTB only, not a physical boot or hardware pass. No claim of support for the other four board variants.
 - Remaining implementation: ION exporter/core and heaps, KGSL/Adreno 630, other board DTBs, display/touch, storage/encryption and power validation. LZ4/EROFS unchanged.
 - The current branch head includes documentation commits after the tested source; #98 does not validate later source changes.
+
+### FDT parser follow-up
+- Commit 7e5d49dd8069dad709af84ee4485f05c3464c339 rejects missing or multiple FDT root nodes in the recovery package validator. This is a validation-only change, not a board port.
+- Its CI result is pending; #98 predates this change. No physical boot test has been performed.
+- Remaining work is unchanged: ION and KGSL source integration, four additional board variants, display/touch, storage/encryption and power validation.
