@@ -61,3 +61,26 @@ Secondary comparison source: [SynThink-5.4](https://github.com/synarwars/SynThin
 | Device runtime | KGSL probe, `/dev/kgsl-3d0`, graphics and power tests | NOT STARTED |
 
 This document tracks source intake and gates only. It does not claim that KGSL has been ported.
+
+
+## 2026-12-19 — legacy ION ABI intake
+
+The first memory-compatibility intake is staged from the owner's primary donor,
+**SynThinkV1-5.4**:
+
+| Target path | Donor blob |
+|---|---|
+| `include/uapi/linux/ion.h` | `371e44662755322ca39e74c47e8882c6099d241f` |
+| `include/uapi/linux/msm_ion_ids.h` | `a2d4e37728807e817348ea5c6deeacc69ade56e7` |
+| `include/uapi/linux/msm_ion.h` | `e68fc55405671e76fd35a28f8ef32ba3f72bea71` |
+| `include/linux/ion.h` | `80c6fdeb48225109dc4fa1a99e9d04309ed32518` |
+
+CI checks the vendor heap-ID positions and ABI version 3 through
+`scripts/verify_ion_abi_stage.py`.
+
+**This is ABI/header intake only, not an ION implementation.** The target still
+does not contain the donor ION allocator, heap implementations or 5.15
+compatibility work. KGSL dma-buf import/export, cache maintenance, mmap,
+synchronization fences and compat ioctl paths remain unimplemented.
+`CONFIG_ION` and `CONFIG_QCOM_KGSL` must remain disabled until those
+dependencies are ported and linked successfully.
