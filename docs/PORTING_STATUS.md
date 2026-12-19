@@ -329,3 +329,9 @@ Re-check the Actions page before treating either result as final.
 ### ION build-tree integration — 2026-12-19
 - Copied the staged ION tree to drivers/staging/android/ion and wired its Kconfig and Makefile into Android staging. This is an initial import, NOT a completed 5.15 port. CONFIG_ION remains disabled by default; no defconfig change.
 - Existing include/linux/ion.h and UAPI headers must be checked against this implementation. API compatibility, heap registration, KGSL, build and runtime validation remain pending. Do not flash as a working ION/KGSL build.
+
+### ION initial integration — 2026-12-19
+- 6a035dff: imported ION into drivers/staging/android/ion and wired Android Kconfig/Makefile; CONFIG_ION remains off by default.
+- 37f5b7e7 and b015c4e7: adapted core and MSM ION dma-buf vmap/vunmap callbacks to the target dma_buf_map API and removed obsolete map/unmap callbacks. Source-level changes only; not compiled or runtime tested.
+- af6b6bf2: staged six KGSL/Adreno donor files as references, not a complete driver. Remaining KGSL files, dependencies, DT and integration are pending.
+- ION heap registration, remaining API compatibility, vendor ABI, reserved memory and build validation are not complete. No bootable candidate or physical boot test established. Do not enable or flash as a finished port.
