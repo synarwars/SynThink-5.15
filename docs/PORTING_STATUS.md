@@ -152,3 +152,11 @@ successful runs by #79–#85. The later runs validate the subsequent commits.
    ready; keep the KGSL gate fail-closed.
 4. Separately finish five-board DTB support, display/touch variants,
    UFS/ICE, thermal/power and physical boot validation.
+
+
+- Additional donor ABI review: SynThinkV1-5.4 implements both generic fd-based
+  ION ioctls and legacy handle-based allocation/free/map/share/import plus
+  cache clean/invalidate operations. Native and 32-bit compat payload layouts
+  differ. The donor reports generic `ION_CURRENT_ABI_VERSION=2` while the
+  MSM header separately defines `TARGET_ION_ABI_VERSION=3`; these must not
+  be treated as the same version. See `docs/ION_PORT_AUDIT.md`.
