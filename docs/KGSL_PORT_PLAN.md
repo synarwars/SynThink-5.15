@@ -2,7 +2,7 @@
 
 ## Current state
 
-**KGSL is not integrated into the Linux 5.15 target.** The target currently has DRM/MSM, but no `drivers/gpu/msm/` KGSL subtree and no `include/linux/msm_kgsl.h` or `include/uapi/linux/msm_kgsl.h` at the donor's expected paths. Do not set `CONFIG_QCOM_KGSL=y` or claim Android KGSL userspace compatibility until the port builds and the device exposes a working `/dev/kgsl-3d0`.
+**KGSL is not integrated into the Linux 5.15 target.** The target currently has DRM/MSM, but no `drivers/gpu/msm/` KGSL subtree. The stable userspace ABI header (`include/uapi/linux/msm_kgsl.h`) and small kernel-facing header (`include/linux/msm_kgsl.h`) have now been staged from SynThinkV1-5.4; these headers alone do not provide a working KGSL driver. Do not set `CONFIG_QCOM_KGSL=y` or claim Android KGSL userspace compatibility until the port builds and the device exposes a working `/dev/kgsl-3d0`.
 
 The 5.15 target's `drivers/gpu/Makefile` currently wires `drm/` and `vga/`, but not `msm/`. The existence of DRM/MSM is not a replacement for the legacy Qualcomm KGSL userspace ABI expected by many Android vendor stacks.
 
@@ -52,6 +52,7 @@ Secondary comparison source: [SynThink-5.4](https://github.com/synarwars/SynThin
 | Gate | Required evidence | Status |
 |---|---|---|
 | Donor provenance | Source paths and blob IDs recorded | COMPLETE |
+| ABI header intake | Donor UAPI and kernel header imported with provenance | STAGED — not a functional driver |
 | Target gap inventory | KGSL subtree/UAPI absent; GPU Makefile not wired | COMPLETE |
 | ABI and dependency port | 5.15-compatible code integrated | NOT STARTED |
 | Kconfig/Makefile integration | KGSL built into target without unresolved dependencies | NOT STARTED |
