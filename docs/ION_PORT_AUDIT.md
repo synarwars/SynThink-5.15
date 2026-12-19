@@ -140,3 +140,17 @@ required behavior through supported 5.15 interfaces, and avoid deleting
 cache or mapping semantics needed by vendor userspace. The 5.15 API check in
 `scripts/verify_ion_abi_stage.py` now pins the target map-based vmap contract;
 the complete exporter adaptation remains NOT STARTED.
+
+
+## ABI provenance lock
+
+The CI checker now verifies Git blob SHA-1 values for all four staged headers
+against the reviewed SynThinkV1-5.4 donor:
+- generic UAPI `include/uapi/linux/ion.h`
+- vendor heap IDs `include/uapi/linux/msm_ion_ids.h`
+- Qualcomm UAPI `include/uapi/linux/msm_ion.h`
+- kernel API/stub header `include/linux/ion.h`
+
+This catches accidental edits to ioctl structures, heap IDs, flags or kernel
+stub declarations even if a superficial regex still passes. A changed blob
+must be treated as an intentional ABI review, not silently accepted.
