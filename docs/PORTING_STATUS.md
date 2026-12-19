@@ -160,3 +160,19 @@ successful runs by #79–#85. The later runs validate the subsequent commits.
   differ. The donor reports generic `ION_CURRENT_ABI_VERSION=2` while the
   MSM header separately defines `TARGET_ION_ABI_VERSION=3`; these must not
   be treated as the same version. See `docs/ION_PORT_AUDIT.md`.
+
+
+### Repository update trail after the #85 build
+- `7d2f6892`: added the detailed ION port audit.
+- `53f9f000`: recorded the verified #79–#85 Actions outcomes and ION API blocker in this ledger.
+- `afbae2a8`: linked the ION compatibility blocker from the KGSL port plan.
+- `6e11eaeb`: added a CI assertion for the Linux 5.15 DMA-BUF map-based vmap/vunmap API (this intermediate checker revision is superseded by the corrected revision below).
+- `8d9f4178`: corrected the callback-signature regular expressions in the ION checker.
+- `43a3c959` and `5d8b811a`: linked the ION audit from the project README.
+- `2eced752`: documented legacy handle-based ION ioctls, cache operations and 32-bit compat layouts.
+- `97b46416`: added those ABI requirements to this repository-wide ledger.
+
+At the time of this ledger update, Action #86 (intermediate checker commit
+`6e11eaeb`) was still in progress and Action #87 (corrected checker commit
+`8d9f4178`) was pending in the FIFO queue. Neither is counted as a pass yet.
+Re-check the Actions page before treating either result as final.
