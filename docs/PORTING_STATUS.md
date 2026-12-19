@@ -110,3 +110,45 @@ The CI run result for each commit must be recorded separately. A queued or in-pr
   staging is not proof of allocator or GPU driver support.
 - **Source ownership:** SynThinkV1-5.4 is the primary KGSL/ION donor;
   SynThink-5.10 remains the ROM/Linux 4.9 behavior and boot-contract reference.
+
+
+## Latest implementation and CI ledger — 2026-12-19
+
+### ION port audit
+- Added `docs/ION_PORT_AUDIT.md` after inspecting the complete
+  SynThinkV1-5.4 ION donor tree and the target Linux 5.15 DMA-BUF interfaces.
+- Donor inventory: 26 files across ION core and MSM heaps; target has no
+  ION subtree or Kconfig/Makefile wiring.
+- Confirmed a concrete 5.4 → 5.15 exporter API mismatch:
+  donor uses pointer-returning `dma_buf_ops.vmap`; target requires
+  `int vmap(struct dma_buf *, struct dma_buf_map *)` and matching map-based
+  `vunmap`. This must be adapted before the donor exporter can compile.
+- ION allocator, MSM heaps, secure/SCM path and runtime ABI remain NOT PORTED.
+  `CONFIG_ION` and `CONFIG_QCOM_KGSL` remain disabled.
+
+### Verified Actions results
+| Run | Commit | Result | Meaning |
+|---|---|---|---|
+| #79 | `18379cf4` | SUCCESS | Base ION ABI-stage workflow; predates the later corrected checker step. |
+| #80 | `53d22236` | FAILURE | Initial ION ABI checker pattern failure. |
+| #81 | `35c0155e` | FAILURE | Same checker failure carried forward. |
+| #82 | `d63e7d7d` | FAILURE | Same checker failure carried forward. |
+| #83 | `c76b18ef` | SUCCESS | Corrected checker; ION ABI stage passed. |
+| #84 | `356e945a` | SUCCESS | Full build workflow completed successfully. |
+| #85 | `df208d1a` | SUCCESS | Full build workflow completed successfully, including configure, kernel build, output validation, BakaSU Manager retrieval and recovery ZIP packaging. |
+
+Run #85 uploaded artifact `SynThink-5.15-Beryllium-release` (83,402,209
+bytes; not expired at verification). This is a **BUILD/PACKAGE PASS only**.
+It is not a physical-device boot or hardware-runtime pass.
+
+The earlier runs #74–#78 remain cancelled; they are not converted into
+successful runs by #79–#85. The later runs validate the subsequent commits.
+
+### Remaining priority
+1. Port the legacy ION DMA-BUF exporter API and core safely, using
+   `docs/ION_PORT_AUDIT.md` as the gate.
+2. Complete ION heap/SCM/DT dependencies before wiring or enabling it.
+3. Continue KGSL core/MMU and Adreno 630 only after the memory ABI path is
+   ready; keep the KGSL gate fail-closed.
+4. Separately finish five-board DTB support, display/touch variants,
+   UFS/ICE, thermal/power and physical boot validation.
