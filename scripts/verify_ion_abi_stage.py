@@ -39,6 +39,20 @@ def main():
             "in-kernel ION free declaration")
     if "#ifdef CONFIG_ION" not in kernel or "#else" not in kernel:
         fail("kernel ION header must retain CONFIG_ION stubs for safe staging")
+    # Pin the target-side DMA-BUF exporter contract that the 5.4 donor must
+    # adapt to. Do not silently accept the old pointer-returning vmap callback.
+    dmabuf = Path("include/linux/dma-buf.h").read_text()
+    if not re.search(
+            r"int\\s*\\(\\*vmap\\)\\(struct dma_buf \\*dmabuf,\\s*"
+            r"struct dma_buf_map \\*map\\)",
+            dmabuf):
+        fail("target DMA-BUF API is not the expected 5.15 dma_buf_map vmap contract")
+    if not re.search(
+            r"void\\s*\\(\\*vunmap\\)\\(struct dma_buf \\*dmabuf,\\s*"
+            r"struct dma_buf_map \\*map\\)",
+            dmabuf):
+        fail("target DMA-BUF API is not the expected 5.15 dma_buf_map vunmap contract")
+
     config = Path("arch/arm64/configs/beryllium_gki.fragment").read_text()
     if re.search(r"(?m)^CONFIG_ION=y", config):
         fail("CONFIG_ION must remain disabled until the allocator port is complete")
@@ -49,6 +63,8 @@ def main():
     print("Staged: generic ION UAPI, MSM heap IDs, MSM ION UAPI, kernel API header.")
     print("Not integrated: ION allocator/heaps, KGSL dma-buf integration, runtime tests.")
     print("CONFIG_ION and CONFIG_QCOM_KGSL remain disabled; no driver support is claimed.")
+
+    print("Target DMA-BUF vmap/vunmap contract: Linux 5.15 dma_buf_map API.")
 
 
 if __name__ == "__main__":
