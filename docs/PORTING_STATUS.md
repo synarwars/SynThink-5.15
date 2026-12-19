@@ -401,3 +401,8 @@ Re-check the Actions page before treating either result as final.
 - Enabled CONFIG_SCSI_UFS_QCOM and CONFIG_PHY_QCOM_QMP in the Beryllium fragment: the target DT uses qcom,ufshc and qcom,sdm845-qmp-ufs-phy, and the matching drivers exist in this tree. The prior generic GKI fragment did not explicitly enable the Qualcomm host.
 - CI now checks built-in UFS host/PHY, SCSI disk, inline crypto, device mapper, EXT4/F2FS and filesystem encryption in the resolved config. New build result pending; this is not proof of UFS/ICE operation or vendor compatibility.
 - Still pending: verify actual UFS/ICE hardware and ROM mount, NVT display/touch, ION/KGSL and GPU, remaining board DTBs, power and physical boot to home. LZ4/EROFS unchanged. Do not flash as a verified bootable build.
+
+### Boot diagnostics checkpoint — 2026-12-19
+- Action #123 (a73be6f4) completed SUCCESS: build/package only, including early UFS/crypto config checks. No physical boot result.
+- Added a compiled-DTB ramoops inventory report to the build artifact. It reports presence and properties only; absence is a warning, not proof of persistent logging. No RAM address is invented or reserved by this change.
+- Next boot-critical work: verify ROM-compatible memory reservations and pstore/ramoops layout against the known-booting 4.9 reference before enabling persistent logging; continue NVT, UFS/ICE and ION/KGSL integration. GPU and physical home-screen boot remain unverified. Other boards and EBBG/FocalTech remain pending. LZ4/EROFS unchanged.
