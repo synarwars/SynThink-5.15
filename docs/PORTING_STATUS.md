@@ -279,3 +279,15 @@ Re-check the Actions page before treating either result as final.
   against the target driver before implementing EBBG support. ION/KGSL,
   remaining board variants and physical boot validation remain pending.
 - No LZ4/EROFS changes. CI for the new commits has not been verified.
+
+### First physical boot priority
+- Goal: reach Android home screen on the existing 4.9 vendor ROM, not merely
+  produce a ZIP. No physical boot or home-screen pass has been established.
+- Before recommending a flash: verify the actual board/panel variant, boot
+  image format and vendor compatibility; preserve a known-working boot image
+  and a recovery route. The current packaged DTB is MP v2.1 only.
+- Display/touch, vendor graphics (ION/KGSL), storage and early init remain
+  blockers to a credible home-screen test. The two staged panel references
+  are not integrated. Do not equate successful CI with device readiness.
+- After a compatible candidate is built, test boot, display, touch, storage,
+  graphics and reboot separately; record the exact artifact/commit and result.
