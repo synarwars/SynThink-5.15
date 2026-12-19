@@ -12,14 +12,6 @@
 #endif
 
 #define LZ4_MAX_DISTANCE_PAGES	(DIV_ROUND_UP(LZ4_DISTANCE_MAX, PAGE_SIZE) + 1)
-#ifndef LZ4_DECOMPRESS_INPLACE_MARGIN
-/*
- * LZ4 v1.11.1 fast decode copies up to 64 bytes at a time.
- * Keep 63 bytes of copy overshoot plus the incompressible expansion
- * allowance; upstream fixed this margin in commit 3d5c81017890.
- */
-#define LZ4_DECOMPRESS_INPLACE_MARGIN(srcsize)  (((srcsize) >> 8) + 65)
-#endif
 
 struct z_erofs_decompressor {
 	/*
