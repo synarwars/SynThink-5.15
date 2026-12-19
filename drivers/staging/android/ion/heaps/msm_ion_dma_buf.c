@@ -435,7 +435,7 @@ static void msm_ion_dma_buf_release(struct dma_buf *dmabuf)
 	ion_free(buffer);
 }
 
-static void *msm_ion_dma_buf_vmap(struct dma_buf *dmabuf)
+static int msm_ion_dma_buf_vmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 {
 	struct ion_buffer *buffer = dmabuf->priv;
 	void *vaddr = ERR_PTR(-EINVAL);
@@ -448,10 +448,13 @@ static void *msm_ion_dma_buf_vmap(struct dma_buf *dmabuf)
 				    buffer->heap->name);
 	mutex_unlock(&buffer->lock);
 
-	return vaddr;
+	if (IS_ERR_OR_NULL(vaddr))
+		return vaddr ? PTR_ERR(vaddr) : -ENOMEM;
+	dma_buf_map_set_vaddr(map, vaddr);
+	return 0;
 }
 
-static void msm_ion_dma_buf_vunmap(struct dma_buf *dmabuf, void *vaddr)
+static void msm_ion_dma_buf_vunmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 {
 	struct ion_buffer *buffer = dmabuf->priv;
 
@@ -459,30 +462,6 @@ static void msm_ion_dma_buf_vunmap(struct dma_buf *dmabuf, void *vaddr)
 	if (hlos_accessible_buffer(buffer))
 		msm_ion_buffer_kmap_put(buffer);
 	mutex_unlock(&buffer->lock);
-}
-
-static void *msm_ion_dma_buf_kmap(struct dma_buf *dmabuf, unsigned long offset)
-{
-	/*
-	 * TODO: Once clients remove their hacks where they assume kmap(ed)
-	 * addresses are virtually contiguous implement this properly
-	 */
-	void *vaddr = msm_ion_dma_buf_vmap(dmabuf);
-
-	if (IS_ERR(vaddr))
-		return vaddr;
-
-	return vaddr + offset * PAGE_SIZE;
-}
-
-static void msm_ion_dma_buf_kunmap(struct dma_buf *dmabuf, unsigned long offset,
-			       void *ptr)
-{
-	/*
-	 * TODO: Once clients remove their hacks where they assume kmap(ed)
-	 * addresses are virtually contiguous implement this properly
-	 */
-	msm_ion_dma_buf_vunmap(dmabuf, ptr);
 }
 
 static int ion_sgl_sync_range(struct device *dev, struct scatterlist *sgl,
@@ -820,8 +799,6 @@ const struct dma_buf_ops msm_ion_dma_buf_ops = {
 	.end_cpu_access = msm_ion_dma_buf_end_cpu_access,
 	.begin_cpu_access_partial = msm_ion_dma_buf_begin_cpu_access_partial,
 	.end_cpu_access_partial = msm_ion_dma_buf_end_cpu_access_partial,
-	.map = msm_ion_dma_buf_kmap,
-	.unmap = msm_ion_dma_buf_kunmap,
 	.vmap = msm_ion_dma_buf_vmap,
 	.vunmap = msm_ion_dma_buf_vunmap,
 	.get_flags = msm_ion_dma_buf_get_flags,
