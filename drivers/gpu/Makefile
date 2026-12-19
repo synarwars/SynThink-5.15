@@ -6,3 +6,6 @@ obj-$(CONFIG_TEGRA_HOST1X)	+= host1x/
 obj-y			+= drm/ vga/
 obj-$(CONFIG_IMX_IPUV3_CORE)	+= ipu-v3/
 obj-$(CONFIG_TRACE_GPU_MEM)		+= trace/
+
+# Qualcomm KGSL: staged; keep disabled until the 5.15 port is validated.
+obj-$(CONFIG_QCOM_KGSL) += msm/

@@ -341,3 +341,7 @@ Re-check the Actions page before treating either result as final.
 - ION core and MSM dma-buf vmap/vunmap adaptation started; remaining heap registration, API and vendor ABI compatibility pending. ION remains disabled by default.
 - KGSL Kconfig/Makefile integration, dependencies, 5.15 API adaptation, GPU DT bindings, firmware and vendor compatibility remain pending.
 - No build or hardware test performed for these imports. Display/touch, storage/power and remaining DTB variants also remain open. Goal: boot beryllium with 4.9 vendor to homescreen. Do not flash as a completed port.
+
+### KGSL build wiring — 2026-12-19
+- Added drivers/gpu/msm/Kconfig to drivers/Kconfig and conditional msm/ directory wiring to drivers/gpu/Makefile. This is build-tree wiring only; CONFIG_QCOM_KGSL remains disabled.
+- Next: resolve Kconfig symbols and dependencies, adapt 5.4 driver APIs to 5.15, compile with ION and KGSL enabled in a separate validation configuration, then validate DT/firmware and runtime. No new CI or device boot pass claimed.
