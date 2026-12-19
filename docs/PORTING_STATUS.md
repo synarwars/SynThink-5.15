@@ -23,7 +23,7 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 | Beryllium board DTBs | BLOCKED / PARTIAL | Current 5.15 DTS describes MP v2.1 only. Port and build all five board-ID/MSM-ID variants before calling the package universal across Beryllium revisions. |
 | Tianma + Novatek | PARTIAL | Current 5.15 tree has Tianma NT36672A and NT36xxx driver; static validation exists. Runtime firmware path and panel/touch behavior remain unverified. |
 | EBBG + FocalTech | NOT PORTED AS A COMPLETE PAIR | ROM audit identifies EBBG panel variants and vendor FocalTech binding. Current 5.15 source does not establish complete panel/touch support. Port only as a coherent driver + binding + DTS + power-sequencing set. |
-| Adreno 630 KGSL | NOT PORTED | Current target lacks KGSL core/UAPI. DRM MSM is not a KGSL substitute. Use version-matched 5.10 KGSL donor lineage and 4.9 Beryllium behavior reference; reconcile ION/DMA-BUF, SMMU, GMU, firmware, clocks, power and DT. |
+| Adreno 630 KGSL | NOT PORTED — donor sources identified | Primary device-tested/reference implementation: `SynThinkV1-5.4` (`drivers/gpu/msm/`, including A6xx/Adreno files and Beryllium config). Secondary comparison source: `SynThink-5.4`. `SynThink-5.10` and its `rebaseexp`/`hydra5.4` materials are composite/reference inputs; do not attribute every contained file to an independent 5.10-origin source. Port selectively to 5.15; reconcile KGSL UAPI, ION/DMA-BUF, SMMU, GMU, firmware, clocks, power, DT and API changes. No KGSL code is integrated into 5.15 yet. |
 | Firmware inventory | PARTIAL | ROM audit found Adreno 630 firmware names. Verify exact paths and hashes against the 5.15 driver requests. Novatek firmware references still need a confirmed source/path. |
 | UFS, ICE, encryption and mounts | PARTIAL | ROM contract extracted. Confirm resolved 5.15 config and actual drivers/DT support; 4.9 modules must not be assumed loadable. |
 | Thermal, CPU frequency and power | NOT VERIFIED | Audit resolved config, TSENS/PMIC sensors, OPP/CPR/DCVS, cooling and charger paths against ROM behavior. |
@@ -45,3 +45,25 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 - `BOOT PASS` requires the actual POCO F1 to boot the target ROM to Android userspace.
 - `HARDWARE PASS` requires the relevant panel/touch/GPU/storage/etc. runtime test.
 - Never promote a status based only on a successful compile or ZIP creation.
+
+
+## Source provenance clarification (owner-confirmed)
+
+Use this source hierarchy for the remaining 5.15 work. This corrects the earlier overly broad wording that described KGSL as coming primarily from a generic 5.10 donor lineage.
+
+| Reference repository / material | Correct role in this project | Current use / limitation |
+|---|---|---|
+| [SynThinkV1-5.4](https://github.com/synarwars/SynThinkV1-5.4) | **Primary KGSL / Adreno 630 implementation reference** | The repository contains `drivers/gpu/msm/` (including A6xx-related sources), and its Beryllium vendor defconfig is available. This is the first source to inspect for KGSL porting. Linux 5.4 code still needs a careful 5.15 API/dependency port; do not copy the subtree blindly. |
+| [SynThink-5.4](https://github.com/synarwars/SynThink-5.4) | Secondary 5.4 source/reference | Use for cross-checking implementation and components where relevant. It is not the primary KGSL source when SynThinkV1-5.4 has the required KGSL implementation. |
+| [SynThink-5.10](https://github.com/synarwars/SynThink-5.10) | Consolidated source intake, manifests and ROM/compatibility research | It contains material assembled from multiple source lineages. Treat its manifest and archive inventory as provenance records, not proof that every included component originated in a 5.10 kernel. |
+| `rebaseexp` (stored in SynThink-5.10) | Known-booting Linux 4.9 ROM/kernel behavior reference, per owner | Use for 4.9 vendor ABI, boot and device behavior comparisons. Some source content is derived from the owner's 5.4 source repositories; trace individual files before assigning origin. It is not a 5.15 drop-in. |
+| `hydra5.4` (stored in SynThink-5.10) | Additional Linux 5.4 implementation reference | Compare selectively with SynThinkV1-5.4 and SynThink-5.4. Do not overlay archives wholesale. |
+
+### Updated KGSL port sequence
+
+1. Inventory the complete KGSL subtree and related headers/UAPI, Kconfig/Makefile entries, Adreno 6xx/GMU, devfreq governors, memory allocators and SDM845 DTS resources from **SynThinkV1-5.4 first**.
+2. Compare relevant differences against SynThink-5.4 and the 5.10/rebaseexp material. Record per-component origin and any divergence before selecting code.
+3. Port the selected implementation to Linux 5.15 in dependency order. Preserve Beryllium/Adreno 630 behavior, but adapt interfaces rather than importing a 5.4 tree wholesale.
+4. Build and validate KGSL with the 5.15 target config and DT. Only then change KGSL status from NOT PORTED to PORTED / BUILD VERIFIED. Runtime `/dev/kgsl-3d0`, GPU firmware, rendering and suspend/resume remain separate device tests.
+
+**Important:** identifying a donor source is not the same as integrating it. KGSL remains NOT PORTED in SynThink-5.15 until its source, dependencies, config and DT are actually integrated and built.
