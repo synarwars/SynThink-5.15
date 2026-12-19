@@ -291,3 +291,8 @@ Re-check the Actions page before treating either result as final.
   are not integrated. Do not equate successful CI with device readiness.
 - After a compatible candidate is built, test boot, display, touch, storage,
   graphics and reboot separately; record the exact artifact/commit and result.
+
+### Display source review — 2026-12-19
+- Commit 72d327d3 adds docs/display/NT36672A_REVIEW.md: inspected target DRM panel driver, its command format, supplies, reset and error path. This is source review only; no driver or DTB change.
+- Next compare donor command packets, timings and wiring with target; review regulator error-path balancing. EBBG requires separate integration.
+- Overall: build/package checkpoint #99 passed; physical boot and home screen remain unverified. ION/KGSL, remaining board DTBs, display/touch, storage and power remain incomplete. LZ4/EROFS unchanged.
