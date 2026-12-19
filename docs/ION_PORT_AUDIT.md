@@ -154,3 +154,17 @@ against the reviewed SynThinkV1-5.4 donor:
 This catches accidental edits to ioctl structures, heap IDs, flags or kernel
 stub declarations even if a superficial regex still passes. A changed blob
 must be treated as an intentional ABI review, not silently accepted.
+
+
+## Implementation acceptance checklist — 2026-12-19
+
+Action #97 completed the base build and packaging checks. This does not build an ION allocator or KGSL driver. Both remain disabled.
+
+Before enabling ION:
+- Inventory all donor kernel clients of legacy map/unmap and record their required lifetime and cache semantics.
+- Adapt both exporter ops tables to the target DMA-BUF API; review attachment mapping, CPU access, vmap/vunmap and error-path cleanup together.
+- Port the core, heap registration, secure/SCM dependencies and native/compat ioctl paths; verify their build dependencies and preserve vendor heap IDs.
+- Build with the actual ION implementation enabled in a separate validation configuration before changing the release gate.
+- Verify userspace allocation, import, mapping and cache operations on the device. A compile pass alone is insufficient.
+
+No allocator source implementation is claimed by this checklist. KGSL integration remains dependent on the memory path and separate GPU/firmware validation.
