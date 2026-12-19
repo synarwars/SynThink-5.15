@@ -16,8 +16,6 @@ on:
       - "lib/**"
       - "scripts/**"
       - "recovery/**"
-      - "docs/**"
-      - "README.md"
 
 permissions:
   contents: read
