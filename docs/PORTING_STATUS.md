@@ -370,3 +370,7 @@ Re-check the Actions page before treating either result as final.
 ### DTB provider validation — 2026-12-19
 - Extended the compiled MP v2.1 NVT/Tianma validator to resolve phandles, check regulator and GPIO providers, and reject explicitly disabled nodes or ancestors. Static checks only; CI and hardware validation pending.
 - ION/KGSL remain disabled and unported; additional board DTBs, EBBG/FocalTech, storage/power and boot-to-home remain open. LZ4/EROFS unchanged.
+
+### NVT panel probe cleanup — 2026-12-19
+- Added match-data validation and DRM panel unregister on DSI attach failure. CI and hardware validation pending.
+- ION/KGSL remain disabled and incomplete; additional boards, EBBG/FocalTech, storage/power and physical home-screen boot remain unverified. LZ4/EROFS unchanged.
