@@ -2,9 +2,12 @@
 
 ## Current state
 
-**KGSL is not integrated into the Linux 5.15 target.** The target currently has DRM/MSM, but no `drivers/gpu/msm/` KGSL subtree. The stable userspace ABI header (`include/uapi/linux/msm_kgsl.h`) and small kernel-facing header (`include/linux/msm_kgsl.h`) have now been staged from SynThinkV1-5.4; these headers alone do not provide a working KGSL driver. Do not set `CONFIG_QCOM_KGSL=y` or claim Android KGSL userspace compatibility until the port builds and the device exposes a working `/dev/kgsl-3d0`.
-
-The 5.15 target's `drivers/gpu/Makefile` currently wires `drm/` and `vga/`, but not `msm/`. The existence of DRM/MSM is not a replacement for the legacy Qualcomm KGSL userspace ABI expected by many Android vendor stacks.
+KGSL donor source is staged under drivers/gpu/msm/ and conditionally wired
+into Kconfig and Makefile. It is not yet a working Linux 5.15 driver.
+ION source is also staged, with initial dma-buf callback adaptations.
+Both CONFIG_ION and CONFIG_QCOM_KGSL remain disabled pending compilation,
+dependency closure, device tree, firmware and runtime validation.
+See [PORTING_STATUS.md](PORTING_STATUS.md) for the overall ledger.
 
 ## Source priority and provenance
 
@@ -53,9 +56,9 @@ Secondary comparison source: [SynThink-5.4](https://github.com/synarwars/SynThin
 |---|---|---|
 | Donor provenance | Source paths and blob IDs recorded | COMPLETE |
 | ABI header intake | Donor UAPI and kernel header imported with provenance | STAGED — not a functional driver |
-| Target gap inventory | KGSL subtree/UAPI absent; GPU Makefile not wired | COMPLETE |
+| Target gap inventory | Original gap inventoried; source now staged and wired | COMPLETE — inventory only |
 | ABI and dependency port | 5.15-compatible code integrated | NOT STARTED |
-| Kconfig/Makefile integration | KGSL built into target without unresolved dependencies | NOT STARTED |
+| Kconfig/Makefile integration | Conditional wiring added; build with dependencies unresolved | PARTIAL — wiring only |
 | SDM845 DTS/firmware integration | GPU/GMU resources and firmware validated | NOT STARTED |
 | CI build | KGSL-enabled kernel and DTBs compile | NOT STARTED |
 | Device runtime | KGSL probe, `/dev/kgsl-3d0`, graphics and power tests | NOT STARTED |
@@ -103,3 +106,11 @@ See [ION_PORT_AUDIT.md](ION_PORT_AUDIT.md) for inventory, API mismatch,
 port order and completion gates. Until the ION core, MSM heaps, secure/SCM
 dependencies and runtime ABI are validated, keep `CONFIG_ION` and
 `CONFIG_QCOM_KGSL` disabled.
+
+## 2026-12-19 — intake progress correction
+
+The historical audit below the intake sections describes the pre-import tree.
+The current tree contains the staged ION and KGSL sources, with conditional
+KGSL build wiring. Neither driver is enabled or validated on hardware.
+The CI gate was updated to accept staged sources while rejecting premature
+enablement. See PORTING_STATUS.md for remaining work and CI evidence.

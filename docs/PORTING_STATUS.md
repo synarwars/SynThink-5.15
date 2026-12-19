@@ -350,3 +350,7 @@ Re-check the Actions page before treating either result as final.
 - Updated scripts/verify_kgsl_port_gate.py to match the staged source and conditional build wiring. The previous gate rejected the newly imported directory unconditionally, so it would fail before compilation.
 - Gate now checks required source files, Kconfig/Makefile wiring and that ION/KGSL remain disabled in the target fragment. This is a static check, not a compile test.
 - Remaining: compile and port ION/KGSL in a separate validation configuration, resolve dependencies and DT/firmware, then test hardware. No new CI result or boot pass claimed.
+
+### Documentation reconciliation — 2026-12-19
+- Updated KGSL_PORT_PLAN.md current-state and gate table to distinguish completed source intake and conditional wiring from an unbuilt, unvalidated driver port. Historical audit sections remain as provenance.
+- CI run for 8547f476 was not yet visible when checked; no build pass claimed.
