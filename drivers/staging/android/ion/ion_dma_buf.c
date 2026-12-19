@@ -248,17 +248,6 @@ static int ion_dma_buf_end_cpu_access_partial(struct dma_buf *dmabuf,
 						    len);
 }
 
-static void *ion_dma_buf_map(struct dma_buf *dmabuf, unsigned long offset)
-{
-	struct ion_buffer *buffer = dmabuf->priv;
-	struct ion_heap *heap = buffer->heap;
-
-	if (heap->buf_ops.map)
-		return heap->buf_ops.map(dmabuf, offset);
-
-	return ion_buffer_kmap_get(buffer) + offset * PAGE_SIZE;
-}
-
 static int ion_dma_buf_mmap(struct dma_buf *dmabuf, struct vm_area_struct *vma)
 {
 	struct ion_buffer *buffer = dmabuf->priv;
@@ -284,40 +273,34 @@ static int ion_dma_buf_mmap(struct dma_buf *dmabuf, struct vm_area_struct *vma)
 	return ret;
 }
 
-static void ion_dma_buf_unmap(struct dma_buf *dmabuf, unsigned long offset,
-			      void *addr)
-{
-	struct ion_buffer *buffer = dmabuf->priv;
-	struct ion_heap *heap = buffer->heap;
-
-	if (!heap->buf_ops.unmap)
-		return;
-	heap->buf_ops.unmap(dmabuf, offset, addr);
-}
-
-static void *ion_dma_buf_vmap(struct dma_buf *dmabuf)
+static int ion_dma_buf_vmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 {
 	struct ion_buffer *buffer = dmabuf->priv;
 	struct ion_heap *heap = buffer->heap;
 	void *vaddr;
 
 	if (heap->buf_ops.vmap)
-		return heap->buf_ops.vmap(dmabuf);
+		vaddr = heap->buf_ops.vmap(dmabuf);
+	else {
 
 	mutex_lock(&buffer->lock);
 	vaddr = ion_buffer_kmap_get(buffer);
 	mutex_unlock(&buffer->lock);
 
-	return vaddr;
+	}
+	if (IS_ERR_OR_NULL(vaddr))
+		return vaddr ? PTR_ERR(vaddr) : -ENOMEM;
+	dma_buf_map_set_vaddr(map, vaddr);
+	return 0;
 }
 
-static void ion_dma_buf_vunmap(struct dma_buf *dmabuf, void *vaddr)
+static void ion_dma_buf_vunmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 {
 	struct ion_buffer *buffer = dmabuf->priv;
 	struct ion_heap *heap = buffer->heap;
 
 	if (heap->buf_ops.vunmap) {
-		heap->buf_ops.vunmap(dmabuf, vaddr);
+		heap->buf_ops.vunmap(dmabuf, map->vaddr);
 		return;
 	}
 
@@ -348,8 +331,6 @@ static const struct dma_buf_ops dma_buf_ops = {
 	.end_cpu_access = ion_dma_buf_end_cpu_access,
 	.end_cpu_access_partial = ion_dma_buf_end_cpu_access_partial,
 	.mmap = ion_dma_buf_mmap,
-	.map = ion_dma_buf_map,
-	.unmap = ion_dma_buf_unmap,
 	.vmap = ion_dma_buf_vmap,
 	.vunmap = ion_dma_buf_vunmap,
 	.get_flags = ion_dma_buf_get_flags,
