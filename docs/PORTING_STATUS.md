@@ -23,7 +23,7 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 | Beryllium board DTBs | SOURCE MATRIX RECORDED; TARGET STILL MP-ONLY | `arch/arm64/boot/dts/qcom/beryllium-board-matrix.json` records all five donor variants and source blob IDs from SynThinkV1-5.4. `scripts/verify_beryllium_board_matrix.py` is wired into CI. P0 v2 and P0 v2.1 both declare board-id 60 but use different SDM845 base DTSI revisions; do not select by board-id alone. Target 5.15 still builds only MP v2.1. Actual DTS port and bootloader selection remain pending. |
 | Tianma + Novatek | PARTIAL | Current 5.15 tree has Tianma NT36672A and NT36xxx driver; static validation exists. Runtime firmware path and panel/touch behavior remain unverified. |
 | EBBG + FocalTech | NOT PORTED AS A COMPLETE PAIR | ROM audit identifies EBBG panel variants and vendor FocalTech binding. Current 5.15 source does not establish complete panel/touch support. Port only as a coherent driver + binding + DTS + power-sequencing set. |
-| Adreno 630 KGSL | ABI HEADERS STAGED; DRIVER NOT PORTED | `include/uapi/linux/msm_kgsl.h` and `include/linux/msm_kgsl.h` imported from SynThinkV1-5.4 with exact donor blob IDs. `drivers/gpu/msm/` and Makefile wiring are still absent. KGSL port gate is wired into CI. ION/DMA-BUF, memory manager, MMU/SMMU, A6xx/GMU, governors, firmware and DT integration remain pending. |
+| Adreno 630 KGSL | KGSL + LEGACY ION ABI HEADERS STAGED; DRIVER NOT PORTED | `include/uapi/linux/msm_kgsl.h` and `include/linux/msm_kgsl.h` imported from SynThinkV1-5.4 with exact donor blob IDs. `drivers/gpu/msm/` and Makefile wiring are still absent. KGSL port gate is wired into CI. ION/DMA-BUF, memory manager, MMU/SMMU, A6xx/GMU, governors, firmware and DT integration remain pending. |
 | Firmware inventory | PARTIAL | ROM audit found Adreno 630 firmware names. Verify exact paths and hashes against the 5.15 driver requests. Novatek firmware references still need a confirmed source/path. |
 | UFS, ICE, encryption and mounts | PARTIAL | ROM contract extracted. Confirm resolved 5.15 config and actual drivers/DT support; 4.9 modules must not be assumed loadable. |
 | Thermal, CPU frequency and power | NOT VERIFIED | Audit resolved config, TSENS/PMIC sensors, OPP/CPR/DCVS, cooling and charger paths against ROM behavior. |
@@ -93,3 +93,20 @@ The following changes are now in the repository branch `recovery/hydra-dump-writ
 4. Keep panel/touch, UFS/ICE and thermal work tracked as separate gates; don't label the whole device stack complete after a kernel compile.
 
 The CI run result for each commit must be recorded separately. A queued or in-progress run is not a pass, and no physical boot or hardware runtime pass is claimed here.
+
+
+## Latest repository-wide update — 2026-12-19
+
+- **KGSL/ION ABI intake:** staged four legacy ION headers from SynThinkV1-5.4.
+  CI checks vendor heap-ID positions and ION ABI version 3.
+- **Not complete:** ION allocator/heaps, KGSL dma-buf integration, cache/mmap
+  semantics, sync fences, KGSL core/MMU, Adreno A630, GMU/HFI, clocks/OPP,
+  firmware/DTS and physical-device runtime validation.
+- **Build checkpoint:** Action #73 completed successfully, including kernel
+  compile, output validation, BakaSU Manager retrieval and single recovery ZIP
+  packaging. The new ION ABI check is part of the next workflow and is not
+  yet claimed as passed.
+- **Safety:** `CONFIG_ION` and `CONFIG_QCOM_KGSL` remain disabled. Header
+  staging is not proof of allocator or GPU driver support.
+- **Source ownership:** SynThinkV1-5.4 is the primary KGSL/ION donor;
+  SynThink-5.10 remains the ROM/Linux 4.9 behavior and boot-contract reference.
