@@ -230,3 +230,9 @@ Re-check the Actions page before treating either result as final.
 - Commit 6fe25ffc strengthens the staged ION config guard: reject both built-in and modular ION while the allocator is incomplete. This is a CI guard change, not an ION implementation.
 - #87 attempt 2 passed the full build and packaging on 8d9f4178. #89 was cancelled before jobs started; the exact donor-blob checks and the new guard still need a completed CI run.
 - ION exporter/core, heaps, KGSL, additional board DTBs and physical boot validation remain outstanding. LZ4 and EROFS were not changed by this update.
+
+
+### Verified checkpoint: Action #97 (2026-12-19)
+- [Run #97](https://github.com/synarwars/SynThink-5.15/actions/runs/50440485237) completed successfully. The build job passed the donor board matrix, KGSL gate, staged ION ABI header checks, kernel configuration, LZ4/EROFS guards, kernel compilation, output verification, BakaSU Manager retrieval, recovery ZIP packaging and artifact upload.
+- This is a build/package pass, not a physical boot or hardware pass. ION and KGSL remain disabled; the guard passing does not implement either driver.
+- Next: adapt the ION exporter and allocator against the 5.15 DMA-BUF API, including legacy compat and cache semantics, before enabling ION. Then integrate KGSL from SynThinkV1-5.4 and complete the board/display/storage work. Keep the existing LZ4 configuration unchanged.
