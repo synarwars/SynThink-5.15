@@ -20,6 +20,57 @@ assert len(dtb) >= 40, "DTB header is truncated"
 total = struct.unpack(">I", dtb[4:8])[0]
 assert 40 <= total <= len(dtb), f"invalid FDT totalsize: {total}"
 
+
+# Validate the compiled root properties, not only the source DTS. The current
+# package is intentionally MP v2.1 only; do not infer support for other boards.
+def root_properties(blob):
+    header = struct.unpack_from(">10I", blob)
+    _, total, off_struct, off_strings, _, version, last, _, size_strings, size_struct = header
+    assert version >= 17 and last <= 17, "unsupported FDT version"
+    assert 40 <= off_struct <= total and off_struct + size_struct <= total
+    assert 40 <= off_strings <= total and off_strings + size_strings <= total
+    strings = blob[off_strings:off_strings + size_strings]
+    pos, end, depth = off_struct, off_struct + size_struct, 0
+    props = {}
+    while pos + 4 <= end:
+        token = struct.unpack_from(">I", blob, pos)[0]
+        pos += 4
+        if token == 1:  # FDT_BEGIN_NODE
+            stop = blob.find(b"\0", pos, end)
+            assert stop >= 0, "unterminated FDT node"
+            if depth == 0:
+                assert stop == pos, "invalid root node name"
+            pos = (stop + 4) & ~3
+            depth += 1
+        elif token == 2:  # FDT_END_NODE
+            depth -= 1
+            assert depth >= 0, "unbalanced FDT nodes"
+        elif token == 3:  # FDT_PROP
+            assert depth > 0 and pos + 8 <= end, "invalid FDT property"
+            length, nameoff = struct.unpack_from(">II", blob, pos)
+            pos += 8
+            assert pos + length <= end and nameoff < len(strings)
+            stop = strings.find(b"\0", nameoff)
+            assert stop >= 0, "unterminated FDT property name"
+            name = strings[nameoff:stop].decode("ascii")
+            if depth == 1:
+                assert name not in props, "duplicate root property"
+                props[name] = blob[pos:pos + length]
+            pos = (pos + length + 3) & ~3
+        elif token == 4:  # FDT_NOP
+            continue
+        elif token == 9:  # FDT_END
+            assert depth == 0, "unbalanced FDT"
+            return props
+        else:
+            raise AssertionError(f"unexpected FDT token {token}")
+    raise AssertionError("missing FDT_END")
+
+root = root_properties(dtb)
+assert root.get("compatible") == b"xiaomi,beryllium\0qcom,sdm845\0", "wrong DTB compatible"
+assert root.get("qcom,board-id") == struct.pack(">II", 69, 0), "wrong board-id (expected MP v2.1)"
+assert root.get("qcom,msm-id") == struct.pack(">II", 321, 0x20001), "wrong msm-id"
+
 with zipfile.ZipFile(a.zip) as z:
     bad = z.testzip()
     assert bad is None, f"corrupt ZIP member: {bad}"
