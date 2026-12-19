@@ -11,7 +11,8 @@ on:
       - "arch/arm64/boot/dts/**"
       - "drivers/**"
       - "fs/**"
-      - "include/linux/lz4.h"
+      - "include/linux/**"
+      - "include/uapi/**"
       - "lib/**"
       - "scripts/**"
       - "recovery/**"
@@ -70,6 +71,11 @@ jobs:
         run: |
           set -euo pipefail
           python3 scripts/verify_kgsl_port_gate.py
+
+      - name: Verify staged legacy ION ABI headers
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_ion_abi_stage.py
 
       - name: Configure SynThink Beryllium kernel
         run: |
