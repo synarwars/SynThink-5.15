@@ -266,3 +266,16 @@ Re-check the Actions page before treating either result as final.
 - [Action #99](https://github.com/synarwars/SynThink-5.15/actions/runs/50446736222) completed SUCCESS for source 7e5d49dd8069dad709af84ee4485f05c3464c339. All build, DTB identity, packaging and upload steps passed. This is not a device boot test.
 - Commit 9ca2fa913207ef8edb09351ce6d8437910dd856a adds panel-reference inventory validation for the Tianma/Novatek and EBBG/FocalTech donor paths and SHA format. It does not port either panel or validate actual donor blob content. CI for this change is pending.
 - Remaining: ION allocator/exporter and KGSL implementation; four non-MP board variants; complete panel/touch, storage/encryption and power integration; physical boot and hardware tests. No change to LZ4/EROFS.
+
+### Panel donor source staging — 2026-12-19
+- 4a19cf56 and 587b32ef: copied the Tianma NT36672A and EBBG FT8719
+  panel DTSI files from SynThinkV1-5.4 main into
+  reference/beryllium-5.4/display/. Both destination Git blob hashes were
+  re-read and match the donor inventory (b3c90e6b and 2b39daaa).
+- These are reference files, not included in the target DTB or compiled.
+  Their downstream MDSS properties require translation to the target DRM
+  panel driver; no panel runtime support or boot success is claimed.
+- Next: compare panel timings, command sequences, power and reset requirements
+  against the target driver before implementing EBBG support. ION/KGSL,
+  remaining board variants and physical boot validation remain pending.
+- No LZ4/EROFS changes. CI for the new commits has not been verified.
