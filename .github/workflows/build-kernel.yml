@@ -148,6 +148,7 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc --all)"
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 dtbs modules
           python3 scripts/verify_beryllium_nvt_dtb.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
+          python3 scripts/verify_beryllium_ufs_dtb.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb | tee out/beryllium-ufs-report.txt
           python3 scripts/report_beryllium_pstore.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb | tee out/beryllium-pstore-report.txt
 
       - name: Verify build outputs
@@ -273,6 +274,7 @@ jobs:
           path: |
             out/arch/arm64/boot/Image.gz
             out/arch/arm64/boot/dts/**/*.dtb
+            out/beryllium-ufs-report.txt
             out/beryllium-pstore-report.txt
             out/Module.symvers
             out/modules.order

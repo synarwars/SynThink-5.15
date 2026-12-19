@@ -406,3 +406,9 @@ Re-check the Actions page before treating either result as final.
 - Action #123 (a73be6f4) completed SUCCESS: build/package only, including early UFS/crypto config checks. No physical boot result.
 - Added a compiled-DTB ramoops inventory report to the build artifact. It reports presence and properties only; absence is a warning, not proof of persistent logging. No RAM address is invented or reserved by this change.
 - Next boot-critical work: verify ROM-compatible memory reservations and pstore/ramoops layout against the known-booting 4.9 reference before enabling persistent logging; continue NVT, UFS/ICE and ION/KGSL integration. GPU and physical home-screen boot remain unverified. Other boards and EBBG/FocalTech remain pending. LZ4/EROFS unchanged.
+
+### UFS boot DT validation — 2026-12-19
+- #124 for cef5627a was in progress at inspection; no pass claimed.
+- Added compiled-DTB checks for enabled Qualcomm UFS host and PHY, PHY linkage, ICE register name, regulator providers and first clock/reset/IOMMU providers. CI exports the static report.
+- This does not validate every provider specifier, actual UFS/ICE operation, ROM mounts or hardware boot. New CI result pending.
+- Remaining: ROM-compatible memory reservation and pstore evidence, NVT runtime, ION/KGSL port, additional boards, EBBG/FocalTech, power and boot to home. LZ4/EROFS unchanged.
