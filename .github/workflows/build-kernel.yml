@@ -71,6 +71,11 @@ jobs:
           grep -q '^CONFIG_LTO=y' out/.config
           grep -q '^CONFIG_LTO_CLANG=y' out/.config
           grep -q '^CONFIG_LTO_CLANG_THIN=y' out/.config
+          grep -q '^CONFIG_CRYPTO_LZ4=y' out/.config
+          grep -q '^CONFIG_CRYPTO_LZ4HC=y' out/.config
+          grep -q '^CONFIG_LZ4_COMPRESS=y' out/.config
+          grep -q '^CONFIG_LZ4HC_COMPRESS=y' out/.config
+          grep -q '^CONFIG_LZ4_DECOMPRESS=y' out/.config
           ! grep -q '^CONFIG_LTO_CLANG_FULL=y' out/.config
           grep -q '^CONFIG_KSU=y' out/.config
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
@@ -104,7 +109,8 @@ jobs:
       - name: Verify LZ4 and EROFS in-place safety guards
         run: |
           set -euo pipefail
-          grep -Fq '#define LZ4_DECOMPRESS_INPLACE_MARGIN(srcsize)  (((srcsize) >> 8) + 65)' fs/erofs/decompressor.c
+          grep -Fq '#define LZ4_DECOMPRESS_INPLACE_MARGIN(compressedSize)' include/linux/lz4.h
+          grep -Fq 'LZ4_DECOMPRESS_INPLACE_MARGIN(inputsize)' fs/erofs/decompressor.c
           grep -Fq 'rq->out[nrpages_out - nrpages_in + i] != rq->in[i]' fs/erofs/decompressor.c
           grep -Fq '*maptype = 3;' fs/erofs/decompressor.c
           grep -Fq 'else if (maptype != 3)' fs/erofs/decompressor.c
