@@ -360,3 +360,9 @@ Re-check the Actions page before treating either result as final.
 - Source audit found that the ION Makefile directory was wired but its Kconfig was not sourced from Android staging. Added the missing source inside the ANDROID condition.
 - Extended the ION ABI stage gate to check core source presence and Kconfig/Makefile wiring; corrected its stale status text. This is a static integration correction, not a successful ION build.
 - CONFIG_ION and KGSL remain disabled in the target fragment. Heap registration, API adaptation, vendor ABI, GPU DT/firmware, display/touch, storage/power and remaining board variants still require work. No hardware boot or new CI pass is claimed.
+
+### Checkpoint after ION wiring — 2026-12-19
+- [Action 50474094240](https://github.com/synarwars/SynThink-5.15/actions/runs/50474094240) completed SUCCESS for commit 82f33dc9caf5213633248b7a128b48b53ab37bd5. This validates the existing default configuration and packaging, not an enabled ION/KGSL build or a device boot.
+- Added compiled NVT DTB parser checks for header/block bounds, alignment, overlapping structure/string blocks and duplicate properties. These are static validation checks only; the next CI run must verify them against the actual built DTB.
+- Current source intake: ION and KGSL are staged and conditionally wired; both remain disabled. ION heap registration and API/ABI adaptation, KGSL compilation and dependencies, GPU firmware/DT, EBBG/FocalTech, four additional board variants, storage/power and physical boot remain open.
+- NVT/Tianma MP v2.1 remains the only current target DTB. No physical display, touch, GPU or home-screen pass is established. LZ4/EROFS unchanged.

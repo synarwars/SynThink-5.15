@@ -36,8 +36,16 @@ def parse_dtb(blob):
         fail(f"bad FDT magic 0x{magic:08x}")
     if total > len(blob) or total < 40:
         fail(f"invalid FDT total size {total}")
+    if off_struct < 40 or off_strings < 40 or off_rsv < 40:
+        fail("FDT block offset overlaps header")
+    if off_struct % 4 or off_rsv % 8:
+        fail("misaligned FDT structure or reservation block")
     if off_struct + size_struct > total or off_strings + size_strings > total:
         fail("FDT structure/string blocks exceed totalsize")
+    if not (off_struct + size_struct <= off_strings or off_strings + size_strings <= off_struct):
+        fail("FDT structure and strings blocks overlap")
+    if version < 17 or last_comp > 17:
+        fail("unsupported FDT version")
     strings = blob[off_strings:off_strings + size_strings]
     structure = blob[off_struct:off_struct + size_struct]
 
@@ -71,8 +79,12 @@ def parse_dtb(blob):
                 fail("property extends beyond structure block")
             value = structure[pos:pos + length]
             pos = (pos + length + 3) & ~3
+            if name_offset >= len(strings):
+                fail("property name offset outside string table")
             name = c_string(strings, name_offset)
             path = "/" + "/".join(part for part in stack if part)
+            if name in nodes[path]:
+                fail(f"duplicate property {path}:{name}")
             nodes[path][name] = value
         elif token == FDT_NOP:
             continue
