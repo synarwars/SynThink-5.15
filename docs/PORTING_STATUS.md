@@ -225,3 +225,8 @@ Re-check the Actions page before treating either result as final.
 - Action #87, attempt 2, commit 8d9f4178: SUCCESS. All steps including LZ4/EROFS guards, kernel build, output validation, BakaSU Manager retrieval and recovery ZIP upload passed. This is not a physical boot pass.
 - The exact ION provenance checker at 5a7ecb19 is not validated by #87. #88 and #89 were cancelled; rerun validation is still required.
 - ION allocator and KGSL remain unported; physical boot, display, touch and GPU runtime validation remain outstanding.
+
+### Follow-up — 2026-12-19
+- Commit 6fe25ffc strengthens the staged ION config guard: reject both built-in and modular ION while the allocator is incomplete. This is a CI guard change, not an ION implementation.
+- #87 attempt 2 passed the full build and packaging on 8d9f4178. #89 was cancelled before jobs started; the exact donor-blob checks and the new guard still need a completed CI run.
+- ION exporter/core, heaps, KGSL, additional board DTBs and physical boot validation remain outstanding. LZ4 and EROFS were not changed by this update.
