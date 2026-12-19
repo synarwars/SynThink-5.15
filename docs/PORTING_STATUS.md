@@ -261,3 +261,8 @@ Re-check the Actions page before treating either result as final.
 - Commit 7e5d49dd8069dad709af84ee4485f05c3464c339 rejects missing or multiple FDT root nodes in the recovery package validator. This is a validation-only change, not a board port.
 - Its CI result is pending; #98 predates this change. No physical boot test has been performed.
 - Remaining work is unchanged: ION and KGSL source integration, four additional board variants, display/touch, storage/encryption and power validation.
+
+### Latest checkpoint — Action #99 and panel inventory
+- [Action #99](https://github.com/synarwars/SynThink-5.15/actions/runs/50446736222) completed SUCCESS for source 7e5d49dd8069dad709af84ee4485f05c3464c339. All build, DTB identity, packaging and upload steps passed. This is not a device boot test.
+- Commit 9ca2fa913207ef8edb09351ce6d8437910dd856a adds panel-reference inventory validation for the Tianma/Novatek and EBBG/FocalTech donor paths and SHA format. It does not port either panel or validate actual donor blob content. CI for this change is pending.
+- Remaining: ION allocator/exporter and KGSL implementation; four non-MP board variants; complete panel/touch, storage/encryption and power integration; physical boot and hardware tests. No change to LZ4/EROFS.
