@@ -185,7 +185,7 @@ static int nt36672a_panel_prepare(struct drm_panel *panel)
 
 	err = nt36672a_panel_power_on(pinfo);
 	if (err < 0)
-		goto poweroff;
+		return err;
 
 	/* send first part of init cmds */
 	err = nt36672a_send_cmds(panel, pinfo->desc->on_cmds_1,
@@ -227,7 +227,8 @@ static int nt36672a_panel_prepare(struct drm_panel *panel)
 	return 0;
 
 poweroff:
-	gpiod_set_value(pinfo->reset_gpio, 0);
+	/* Supplies were enabled by power_on; balance them on failure. */
+	nt36672a_panel_power_off(panel);
 	return err;
 }
 
