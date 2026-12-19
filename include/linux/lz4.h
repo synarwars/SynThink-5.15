@@ -42,7 +42,7 @@
 #define __LZ4_H__
 
 /* LZ4 v1.11.1: fast decoder may over-copy up to 64 bytes. */
-#define LZ4_DECOMPRESS_INPLACE_MARGIN(compressedSize) \\
+#define LZ4_DECOMPRESS_INPLACE_MARGIN(compressedSize) \
 	(((compressedSize) >> 8) + 65)
 
 #include <linux/types.h>
