@@ -192,7 +192,7 @@ Re-check the Actions page before treating either result as final.
   donor-matrix and KGSL-gate checks in that run passed; kernel configure/build
   steps were skipped because the ION gate failed.
 - Corrected regexes were committed as `8d9f4178`. Action #87 for that commit
-  is **QUEUED**, not yet a pass.
+  is now **IN PROGRESS**, not yet a pass.
 - The detailed ION audit also records a second source incompatibility:
   donor legacy `.map/.unmap` ops are absent from the target 5.15
   `dma_buf_ops`; the target uses attachment `.map_dma_buf/.unmap_dma_buf`.
