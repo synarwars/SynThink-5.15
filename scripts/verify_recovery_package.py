@@ -32,6 +32,7 @@ def root_properties(blob):
     strings = blob[off_strings:off_strings + size_strings]
     pos, end, depth = off_struct, off_struct + size_struct, 0
     props = {}
+    root_seen = False
     while pos + 4 <= end:
         token = struct.unpack_from(">I", blob, pos)[0]
         pos += 4
@@ -39,7 +40,9 @@ def root_properties(blob):
             stop = blob.find(b"\0", pos, end)
             assert stop >= 0, "unterminated FDT node"
             if depth == 0:
+                assert not root_seen, "multiple FDT root nodes"
                 assert stop == pos, "invalid root node name"
+                root_seen = True
             pos = (stop + 4) & ~3
             depth += 1
         elif token == 2:  # FDT_END_NODE
@@ -60,7 +63,7 @@ def root_properties(blob):
         elif token == 4:  # FDT_NOP
             continue
         elif token == 9:  # FDT_END
-            assert depth == 0, "unbalanced FDT"
+            assert root_seen and depth == 0, "missing or unbalanced FDT root"
             return props
         else:
             raise AssertionError(f"unexpected FDT token {token}")
