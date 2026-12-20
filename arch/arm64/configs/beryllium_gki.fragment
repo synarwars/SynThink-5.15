@@ -83,3 +83,7 @@ CONFIG_RD_GZIP=y
 # Android early userspace device nodes; init retains mount control.
 CONFIG_DEVTMPFS=y
 # CONFIG_DEVTMPFS_MOUNT is not set
+
+# Boot diagnostics: timestamp kernel messages for early-init failure analysis.
+CONFIG_PRINTK=y
+CONFIG_PRINTK_TIME=y

@@ -90,6 +90,9 @@ jobs:
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
           grep -q '^CONFIG_EROFS_FS=y' out/.config
+          # Timestamped kernel logs for boot diagnosis (not persistent by itself).
+          grep -q '^CONFIG_PRINTK=y' out/.config
+          grep -q '^CONFIG_PRINTK_TIME=y' out/.config
           # External ROM ramdisk must be accepted; never force the built-in cmdline.
           grep -q '^CONFIG_BLK_DEV_INITRD=y' out/.config
           grep -q '^CONFIG_RD_GZIP=y' out/.config

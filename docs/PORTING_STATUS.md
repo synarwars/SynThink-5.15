@@ -427,3 +427,8 @@ Re-check the Actions page before treating either result as final.
 - Actions #126 (dc386013) and #127 (e47e89ff) completed successfully for their respective commits. These are build/package results only, not physical boot results.
 - Added an ARM64 Image header check to the recovery payload validator, in addition to gzip CRC and exact kernel+DTB checks. This new check requires CI validation.
 - Priority remains boot to Android on the 4.9 vendor ROM, NVT/Tianma first. ION/KGSL are imported but not yet ported or enabled; storage/ICE, panel/touch and actual boot remain unverified. Other boards and EBBG/FocalTech remain pending. LZ4/EROFS and BakaSU manual hook unchanged.
+
+### Boot diagnostics checkpoint — 2026-12-20
+- Action #128 completed SUCCESS for 9f77bdcd (ARM64 Image header and recovery package checks). This is a build/package pass, not a physical boot test.
+- Enabled timestamped kernel printk and added resolved-config CI checks for early boot diagnostics. This does not enable persistent RAM logging or change the bootloader command line; new CI pending.
+- Done: MP v2.1 NVT/Tianma static DT checks, UFS and initramfs config checks, recovery ZIP integrity checks. Partial: display/touch and vendor compatibility. Pending: ION/KGSL port and runtime, other board DTBs, storage/ICE runtime, power and physical boot to home. No device boot result established.
