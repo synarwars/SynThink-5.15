@@ -13,3 +13,5 @@
 #include "beryllium-ebbg-panel.dtsi"
 
 #include "beryllium-display-pinctrl-experimental.dtsi"
+
+#include "beryllium-touch-pinctrl.dtsi"
