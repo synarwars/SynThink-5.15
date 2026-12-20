@@ -437,3 +437,10 @@ Re-check the Actions page before treating either result as final.
 - #129 was in progress at inspection for ee8a6dff; no pass claimed.
 - Expanded ramoops inventory to show node status, decoded cells and missing-reg warnings. This is diagnostic only; no reserved memory or boot behavior changed. New CI pending.
 - Priority: NVT/Tianma MP v2.1 early boot, UFS/ICE and vendor compatibility; physical boot and ION/KGSL remain unverified. No flash-ready claim.
+
+
+### CI #130 verification — 2026-12-20
+- [Action #130](https://github.com/synarwars/SynThink-5.15/actions/runs/50571814234) completed SUCCESS for f99263e5a9bced7783f376bb309085b733cbd7c8. Build job completed; SynThink-5.15-Beryllium-release artifact was present and not expired at inspection.
+- This is build/package success only. The ramoops inventory is diagnostic, not a persistent logging implementation or boot fix.
+- Priority remains NVT/Tianma MP v2.1 early boot on the existing 4.9 vendor ROM. Physical boot, display/touch, UFS/ICE and thermal/power remain unverified; ION/KGSL are not yet a validated working stack. Other board variants remain pending.
+- Before recommending a device test, review boot-chain compatibility and retain a known-working recovery path. No physical boot pass is claimed.
