@@ -40,6 +40,22 @@ def root_properties(blob):
     assert version >= 17 and last <= 17, "unsupported FDT version"
     assert 40 <= off_struct <= total and off_struct + size_struct <= total
     assert 40 <= off_strings <= total and off_strings + size_strings <= total
+    # FDT blocks must be aligned and must not overlap. The reserve map is
+    # terminated by a pair of zero u64 values before the structure block.
+    off_reserve = header[4]
+    assert off_struct % 4 == 0 and off_reserve % 8 == 0, "unaligned FDT block"
+    assert 40 <= off_reserve < total, "invalid FDT reserve map offset"
+    assert off_struct + size_struct <= off_strings or off_strings + size_strings <= off_struct, "overlapping FDT blocks"
+    reserve_end = off_reserve
+    while reserve_end + 16 <= total:
+        address, size = struct.unpack_from(">QQ", blob, reserve_end)
+        reserve_end += 16
+        if address == 0 and size == 0:
+            break
+    else:
+        raise AssertionError("unterminated FDT reserve map")
+    assert reserve_end <= off_struct or off_struct + size_struct <= off_reserve, "reserve map overlaps structure"
+    assert reserve_end <= off_strings or off_strings + size_strings <= off_reserve, "reserve map overlaps strings"
     strings = blob[off_strings:off_strings + size_strings]
     pos, end, depth = off_struct, off_struct + size_struct, 0
     props = {}
