@@ -541,3 +541,13 @@ Re-check the Actions page before treating either result as final.
   PENDING: real image comparison and failing 5.15 boot trace; physical
   boot to home, ION/KGSL port, display/touch and storage/power runtime,
   other boards. LZ4/EROFS and BakaSU manual hook unchanged.
+
+### CI boot contract regression — 2026-12-20
+- Commit 5cae1577 adds execution of scripts/test_boot_image_contract.py
+  to build-kernel.yml before dependency installation. CI result not yet
+  verified. This runs synthetic tests, not real boot image comparisons.
+- DONE: regression tests wired into CI; prior static checks and packaging
+  as recorded above. PARTIAL: NVT/Tianma MP v2.1, UFS/ICE, ROM boot contract.
+- PENDING: physical boot to home, real image comparison and failed 5.15
+  trace, ION/KGSL port, runtime display/touch and storage/power, other boards.
+  No kernel behavior changed. LZ4/EROFS and BakaSU manual hook unchanged.
