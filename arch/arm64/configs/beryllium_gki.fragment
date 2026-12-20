@@ -87,3 +87,6 @@ CONFIG_DEVTMPFS=y
 # Boot diagnostics: timestamp kernel messages for early-init failure analysis.
 CONFIG_PRINTK=y
 CONFIG_PRINTK_TIME=y
+
+# EBBG FT8719 panel driver; DT selection remains board-specific.
+CONFIG_DRM_PANEL_EBBG_FT8719=y
