@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: GPL-2.0
+/* Experimental board-ID wrapper only; hardware differences not yet ported.
+ * Not a validated board DTB. Do not flash as a supported variant.
+ */
+#include "sdm845-xiaomi-beryllium.dts"
+
+/ {
+	model = "Xiaomi Pocophone F1 P0 v2.1 (experimental)";
+	qcom,board-id = <60 0>;
+};
