@@ -75,3 +75,7 @@ CONFIG_PSTORE_RAM=y
 # Built-in because the ROM mounts system/vendor from UFS during early boot.
 CONFIG_SCSI_UFS_QCOM=y
 CONFIG_PHY_QCOM_QMP=y
+
+# Android boot image v1: accept the ROM's external ramdisk.
+CONFIG_BLK_DEV_INITRD=y
+CONFIG_RD_GZIP=y

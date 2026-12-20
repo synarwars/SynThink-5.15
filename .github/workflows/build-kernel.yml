@@ -90,6 +90,11 @@ jobs:
           grep -q '^CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -q '^CONFIG_ARM64=y' out/.config
           grep -q '^CONFIG_EROFS_FS=y' out/.config
+          # External ROM ramdisk must be accepted; never force the built-in cmdline.
+          grep -q '^CONFIG_BLK_DEV_INITRD=y' out/.config
+          grep -q '^CONFIG_RD_GZIP=y' out/.config
+          grep -q '^CONFIG_CMDLINE_EXTEND=y' out/.config
+          ! grep -q '^CONFIG_CMDLINE_FORCE=y' out/.config
           # Early UFS and filesystem prerequisites (resolved config, not runtime proof).
           grep -q '^CONFIG_SCSI=y' out/.config
           grep -q '^CONFIG_BLK_DEV_SD=y' out/.config
