@@ -511,3 +511,9 @@ Re-check the Actions page before treating either result as final.
 - No new kernel behavior or boot fix was applied in this review. The known-working 4.9 boot image and a failing 5.15 early-boot trace have not been compared in this step.
 - DONE: existing static checks and packaging as recorded above. PARTIAL: vendor boot contract, display/touch and UFS/ICE. NOT DONE: validated ION/KGSL, physical boot to home, remaining boards, runtime storage/power validation. Upstream LZ4 1.11.1 remains unported; BakaSU manual hook remains the intended integration.
 - Next priority: compare the actual boot image/ramdisk and DT handoff against the working ROM, then use the first failing 5.15 trace to select a targeted fix. Do not infer a boot pass from CI.
+
+
+### Owner confirmation — 2026-12-20
+- Owner confirms the previously discussed boot.img and ZIP boot successfully on their device. Treat these as known-working reference artifacts, not evidence that the 5.15 candidate boots.
+- Preserve the reference unchanged. Exact artifact hashes, matching ROM/build identity and a failing 5.15 boot trace have not been established in this update. Compare boot contracts before selecting a source fix.
+- No new physical boot, driver port, or CI pass is claimed by this note.
