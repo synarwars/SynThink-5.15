@@ -451,3 +451,8 @@ Re-check the Actions page before treating either result as final.
 - #130 succeeded for f99263e5 only; this new guard is not covered by that result.
 - Boot priority: NVT/Tianma MP v2.1, existing 4.9 vendor ROM. Build/package checks are complete for #130; physical boot, UFS/ICE mounts, display/touch, thermal/power and ION/KGSL vendor compatibility remain unverified or incomplete. Other board variants remain pending. LZ4/EROFS and BakaSU manual hook unchanged.
 - No flash-ready or homescreen boot claim. Next: verify CI for this change and reconcile the ROM boot-chain contract before device testing.
+
+### Boot priority checkpoint — CI #131
+- [Run #131](https://github.com/synarwars/SynThink-5.15/actions/runs/50576184726) completed successfully for 2e0402c11c9474e0437e7dc35759644aa2a84296. This validates the build workflow with the new FDT layout guard, not a physical boot.
+- Prioritize a real 5.15 early-boot trace from the NVT/Tianma MP v2.1 device and compare the boot image/ramdisk and vendor contract against the known-booting 5.4 reference. The existing 4.9 dmesg is not a failing 5.15 trace.
+- ION/KGSL are imported but not yet ported and enabled; UFS/ICE, display/touch and power remain runtime-unverified. No boot-to-home pass established. Preserve LZ4/EROFS and BakaSU manual hook.
