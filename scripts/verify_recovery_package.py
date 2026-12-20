@@ -18,7 +18,11 @@ dtb = Path(a.dtb).read_bytes()
 assert kernel[:2] == b"\x1f\x8b", "kernel payload is not gzip"
 # Read to EOF so gzip verifies the CRC and uncompressed length, not just magic.
 with gzip.open(a.kernel, "rb") as stream:
-    unpacked_size = 0
+    # Linux arm64 Image header: magic at offset 0x38 (not an Android boot header).
+    image_header = stream.read(64)
+    assert len(image_header) == 64, "truncated arm64 Image header"
+    assert image_header[56:60] == b"ARM\x64", "not an arm64 Image"
+    unpacked_size = len(image_header)
     for chunk in iter(lambda: stream.read(1024 * 1024), b""):
         unpacked_size += len(chunk)
 assert unpacked_size > 0, "empty decompressed kernel"

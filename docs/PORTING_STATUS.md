@@ -422,3 +422,8 @@ Re-check the Actions page before treating either result as final.
 - Action #126 (dc386013) was in progress at inspection; no pass claimed.
 - Explicitly enable devtmpfs, leaving automatic kernel mounting off so Android init controls /dev. CI checks resolved devtmpfs, binder IPC, binderfs and tmpfs alongside the initramfs and storage gates. This is configuration preparation, not proof of init execution or a boot fix.
 - Still open: physical NVT/Tianma boot, vendor 4.9 compatibility, ION/KGSL API port and GPU, storage/ICE runtime, remaining boards and EBBG/FocalTech. No change to LZ4/EROFS or BakaSU manual hook. New CI pending.
+
+### Boot checkpoint — 2026-12-20
+- Actions #126 (dc386013) and #127 (e47e89ff) completed successfully for their respective commits. These are build/package results only, not physical boot results.
+- Added an ARM64 Image header check to the recovery payload validator, in addition to gzip CRC and exact kernel+DTB checks. This new check requires CI validation.
+- Priority remains boot to Android on the 4.9 vendor ROM, NVT/Tianma first. ION/KGSL are imported but not yet ported or enabled; storage/ICE, panel/touch and actual boot remain unverified. Other boards and EBBG/FocalTech remain pending. LZ4/EROFS and BakaSU manual hook unchanged.
