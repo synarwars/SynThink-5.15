@@ -444,3 +444,10 @@ Re-check the Actions page before treating either result as final.
 - This is build/package success only. The ramoops inventory is diagnostic, not a persistent logging implementation or boot fix.
 - Priority remains NVT/Tianma MP v2.1 early boot on the existing 4.9 vendor ROM. Physical boot, display/touch, UFS/ICE and thermal/power remain unverified; ION/KGSL are not yet a validated working stack. Other board variants remain pending.
 - Before recommending a device test, review boot-chain compatibility and retain a known-working recovery path. No physical boot pass is claimed.
+
+
+### Recovery FDT layout guard — 2026-12-20
+- Commit 2e0402c1 adds alignment, bounds, non-overlap and reserve-map termination checks to the packaged DTB validator in scripts/verify_recovery_package.py. CI validation pending; no kernel driver or boot behavior changed.
+- #130 succeeded for f99263e5 only; this new guard is not covered by that result.
+- Boot priority: NVT/Tianma MP v2.1, existing 4.9 vendor ROM. Build/package checks are complete for #130; physical boot, UFS/ICE mounts, display/touch, thermal/power and ION/KGSL vendor compatibility remain unverified or incomplete. Other board variants remain pending. LZ4/EROFS and BakaSU manual hook unchanged.
+- No flash-ready or homescreen boot claim. Next: verify CI for this change and reconcile the ROM boot-chain contract before device testing.
