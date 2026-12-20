@@ -476,3 +476,18 @@ Re-check the Actions page before treating either result as final.
   or CI pass claimed. LZ4/EROFS and BakaSU manual hook unchanged.
 - Next boot-first action: obtain the failing 5.15 boot trace if available and
   compare against the known-booting 4.9 ROM boot contract before choosing a fix.
+
+### Boot image contract inspector — 2026-12-20
+- Added scripts/inspect_android_boot_v01.py for read-only inspection of Android
+  boot image v0/v1 header, aligned component offsets, bounds and SHA-256.
+  Run on a local copy of the known-working ROM boot image; compare with a
+  separately obtained candidate image if available. It does not flash or modify
+  images. It does not validate AVB, DTB selection, ramdisk contents, bootloader
+  acceptance or vendor compatibility. No real ROM image was tested in this step.
+- DONE: inspector source added; earlier #131 build/package pass applies only to
+  2e0402c1. PARTIAL: NVT/Tianma MP v2.1, UFS/ICE, boot-chain compatibility.
+  NOT DONE: physical boot to home, ION/KGSL port and runtime, remaining boards,
+  display/touch and storage/power runtime. LZ4/EROFS and BakaSU unchanged.
+- Next: compare the known-working boot image and candidate boot packaging,
+  then use a failing 5.15 boot trace to prioritize the first actual failure.
+  No new CI or device boot pass claimed.
