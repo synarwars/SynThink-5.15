@@ -524,3 +524,9 @@ Re-check the Actions page before treating either result as final.
 - No actual reference/candidate image comparison or CI run has been verified for these changes. No kernel boot behavior changed.
 - DONE: source-level comparison tooling and prior static build checks. PARTIAL: boot contract, NVT/Tianma, UFS/ICE. NOT DONE: validated ION/KGSL, physical boot to Android, display/touch and storage/power runtime, other boards.
 - Next: compare the known-working boot.img with the actual 5.15 candidate, then obtain a failing 5.15 early-boot trace before choosing a fix. Preserve LZ4/EROFS and BakaSU manual hook.
+
+### Boot-first follow-up — 2026-12-20
+- Commit 28699b0f adds synthetic v0/v1 boot-header inspector and comparator regression tests in scripts/test_boot_image_contract.py. Run with python3 scripts/test_boot_image_contract.py. No real boot images are included or tested; CI execution has not been verified.
+- DONE: source-level regression test coverage added; previous build/package pass #131 applies only to 2e0402c1.
+- PARTIAL: NVT/Tianma MP v2.1, UFS/ICE and ROM boot contract. NOT DONE: physical boot, validated ION/KGSL, display/touch and storage/power runtime, remaining boards.
+- No kernel boot behavior changed in this step. Next: compare actual known-working and candidate boot images and obtain a failing 5.15 boot trace before choosing a targeted fix. Preserve LZ4/EROFS and BakaSU manual hook.
