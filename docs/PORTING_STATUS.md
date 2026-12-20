@@ -456,3 +456,8 @@ Re-check the Actions page before treating either result as final.
 - [Run #131](https://github.com/synarwars/SynThink-5.15/actions/runs/50576184726) completed successfully for 2e0402c11c9474e0437e7dc35759644aa2a84296. This validates the build workflow with the new FDT layout guard, not a physical boot.
 - Prioritize a real 5.15 early-boot trace from the NVT/Tianma MP v2.1 device and compare the boot image/ramdisk and vendor contract against the known-booting 5.4 reference. The existing 4.9 dmesg is not a failing 5.15 trace.
 - ION/KGSL are imported but not yet ported and enabled; UFS/ICE, display/touch and power remain runtime-unverified. No boot-to-home pass established. Preserve LZ4/EROFS and BakaSU manual hook.
+
+### Boot-first follow-up — 2026-12-20
+- Added scripts/collect-recovery-boot-evidence.sh: read-only recovery-side collector for available pstore, last_kmsg and recovery mount table. No mounting or flashing. Recovery uname is not the failed kernel. Logs may contain private data; review before sharing.
+- Diagnostic tooling only, not a boot fix. No device test performed. #131 passed for 2e0402c1; collector change not yet CI verified.
+- DONE: build/package guards, MP v2.1 static checks, storage/initramfs config checks. PARTIAL: NVT/Tianma, UFS/ICE and vendor compatibility. NOT DONE: enabled and validated ION/KGSL, full display/touch and storage runtime, physical boot to home. Preserve LZ4/EROFS and BakaSU manual hook.
