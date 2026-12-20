@@ -551,3 +551,8 @@ Re-check the Actions page before treating either result as final.
 - PENDING: physical boot to home, real image comparison and failed 5.15
   trace, ION/KGSL port, runtime display/touch and storage/power, other boards.
   No kernel behavior changed. LZ4/EROFS and BakaSU manual hook unchanged.
+
+### Device test report: build #139 — 2026-12-20
+- Owner reports #139 still fails to boot: POCO logo blinks and returns to a stuck logo. Physical boot failure confirmed by owner; exact failure stage and cause unknown.
+- GitHub Actions #139 (07de4f21) completed successfully; this is not a device boot pass. Do not treat #139 as bootable.
+- Priority: recover with known-working boot image if needed; obtain early boot logs (pstore/ramoops or recovery-accessible last_kmsg if available) and compare actual #139 boot image with known-working ROM boot image. No targeted fix or new boot pass claimed. Preserve NVT/Tianma MP v2.1 priority.
