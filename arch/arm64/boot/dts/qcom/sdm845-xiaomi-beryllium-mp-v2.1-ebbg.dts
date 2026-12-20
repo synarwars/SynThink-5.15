@@ -10,25 +10,4 @@
 	model = "Xiaomi Pocophone F1 MP v2.1 EBBG (experimental)";
 };
 
-&dsi0 {
-	/delete-node/ panel@0;
-
-	panel@0 {
-		compatible = "ebbg,ft8719";
-		reg = <0>;
-		vddio-supply = <&vreg_l14a_1p8>;
-		vddpos-supply = <&lab>;
-		vddneg-supply = <&ibb>;
-		reset-gpios = <&tlmm 6 GPIO_ACTIVE_LOW>;
-
-		port {
-			ebbg_ft8719_in: endpoint {
-				remote-endpoint = <&dsi0_out>;
-			};
-		};
-	};
-};
-
-&dsi0_out {
-	remote-endpoint = <&ebbg_ft8719_in>;
-};
+#include "beryllium-ebbg-panel.dtsi"

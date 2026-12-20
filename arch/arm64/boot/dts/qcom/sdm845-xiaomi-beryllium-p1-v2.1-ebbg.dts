@@ -1,0 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0
+/* Experimental identity and panel alternative only. Not a validated board port. */
+#include "sdm845-xiaomi-beryllium-p1-v2.1.dts"
+#include "beryllium-ebbg-panel.dtsi"
