@@ -530,3 +530,14 @@ Re-check the Actions page before treating either result as final.
 - DONE: source-level regression test coverage added; previous build/package pass #131 applies only to 2e0402c1.
 - PARTIAL: NVT/Tianma MP v2.1, UFS/ICE and ROM boot contract. NOT DONE: physical boot, validated ION/KGSL, display/touch and storage/power runtime, remaining boards.
 - No kernel boot behavior changed in this step. Next: compare actual known-working and candidate boot images and obtain a failing 5.15 boot trace before choosing a targeted fix. Preserve LZ4/EROFS and BakaSU manual hook.
+
+### Boot contract regression follow-up — 2026-12-20
+- Commit 07de4f21 adds synthetic tests for changed load addresses and
+  command line, and valid/out-of-bounds v1 recovery DTBO payloads.
+- Source change only; tests and CI have not been run for this commit.
+  No kernel behavior changed and no physical boot pass is claimed.
+- DONE: regression test source and existing static/build checks as recorded.
+  PARTIAL: NVT/Tianma MP v2.1, UFS/ICE and ROM boot contract.
+  PENDING: real image comparison and failing 5.15 boot trace; physical
+  boot to home, ION/KGSL port, display/touch and storage/power runtime,
+  other boards. LZ4/EROFS and BakaSU manual hook unchanged.
