@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: GPL-2.0
+#include "beryllium-display-pinctrl.dtsi"
+
+/* DSI host default state; suspend requires driver PM integration. */
+&dsi0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&beryllium_dsi_active>;
+};

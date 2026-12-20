@@ -8,3 +8,5 @@
 	model = "Xiaomi Pocophone F1 MP v2.1 (experimental)";
 	qcom,board-id = <69 0>;
 };
+
+#include "beryllium-display-pinctrl-experimental.dtsi"

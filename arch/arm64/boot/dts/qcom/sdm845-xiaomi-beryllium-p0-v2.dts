@@ -12,3 +12,5 @@
 	qcom,board-id = <60 0>;
 	qcom,msm-id = <321 0x20000>;
 };
+
+#include "beryllium-display-pinctrl-experimental.dtsi"

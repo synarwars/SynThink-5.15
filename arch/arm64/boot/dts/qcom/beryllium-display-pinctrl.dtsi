@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Display GPIO states translated from beryllium downstream sde_dsi
+ * pinctrl. Experimental: verify ownership of GPIO10 before enabling.
+ * The suspend state is defined but not automatically selected.
+ */
+&tlmm {
+	beryllium_dsi_active: beryllium-dsi-active-state {
+		pins = "gpio6", "gpio10";
+		function = "gpio";
+		drive-strength = <8>;
+		bias-disable;
+	};
+
+	beryllium_dsi_suspend: beryllium-dsi-suspend-state {
+		pins = "gpio6", "gpio10";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+	};
+};
