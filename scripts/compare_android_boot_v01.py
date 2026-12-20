@@ -9,7 +9,7 @@ from inspect_android_boot_v01 import inspect
 def compare(reference, candidate):
     a, b = inspect(reference), inspect(candidate)
     fields = {}
-    for key in ("header_version", "page_size"):
+    for key in ("header_version", "page_size", "load_addresses", "board_name", "cmdline", "recovery_dtbo"):
         fields[key] = {"reference": a[key], "candidate": b[key],
                        "equal": a[key] == b[key]}
     for name in ("kernel", "ramdisk", "second"):
@@ -17,7 +17,7 @@ def compare(reference, candidate):
         fields[name] = {"reference": x, "candidate": y,
                         "same_payload": x["sha256"] == y["sha256"]}
     return {"comparison": fields,
-            "note": "Differences are not necessarily errors. This does not validate DTB, AVB, cmdline, or boot compatibility."}
+            "note": "Differences are not necessarily errors. This reports header fields only; it does not validate DTB, AVB, command-line semantics, or boot compatibility."}
 
 
 if __name__ == "__main__":
