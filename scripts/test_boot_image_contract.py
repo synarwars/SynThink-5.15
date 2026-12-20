@@ -58,6 +58,35 @@ class BootHeaderTests(unittest.TestCase):
         self.assertFalse(fields["kernel"]["same_payload"])
         self.assertTrue(fields["ramdisk"]["same_payload"])
 
+    def test_header_contract_differences(self):
+        self.path.write_bytes(self.image(0))
+        other = self.path.with_name("other.img")
+        data = self.image(0)
+        struct.pack_into("<I", data, 12, 0x9000)
+        data[64:69] = b"test2"
+        other.write_bytes(data)
+        fields = compare(self.path, other)["comparison"]
+        self.assertFalse(fields["load_addresses"]["equal"])
+        self.assertFalse(fields["cmdline"]["equal"])
+        self.assertTrue(fields["kernel"]["same_payload"])
+        self.assertTrue(fields["ramdisk"]["same_payload"])
+
+    def test_v1_recovery_dtbo_bounds(self):
+        data = self.image(1)
+        struct.pack_into("<IQI", data, 1632, 4, len(data) + 4096, 1648)
+        self.path.write_bytes(data)
+        with self.assertRaises(ValueError):
+            inspect(self.path)
+
+    def test_v1_recovery_dtbo_payload(self):
+        data = self.image(1)
+        offset = len(data)
+        data.extend(b"dtbo")
+        struct.pack_into("<IQI", data, 1632, 4, offset, 1648)
+        self.path.write_bytes(data)
+        dtbo = inspect(self.path)["recovery_dtbo"]
+        self.assertEqual(dtbo["sha256"], hashlib.sha256(b"dtbo").hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main()
