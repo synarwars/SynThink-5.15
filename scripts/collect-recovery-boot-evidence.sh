@@ -4,7 +4,19 @@
 echo "=== SynThink recovery boot evidence ==="
 echo "Recovery kernel (NOT the failed kernel):"
 uname -a
+echo "=== bootloader-provided boot reason (if exposed) ==="
+if command -v getprop >/dev/null 2>&1; then
+    for prop in ro.boot.bootreason sys.boot.reason ro.boot.slot_suffix; do
+        printf '%s: ' "$prop"
+        getprop "$prop"
+    done
+else
+    echo "getprop unavailable."
+fi
 echo "=== pstore ==="
+if [ ! -d /sys/fs/pstore ]; then
+    echo "pstore directory absent; no mount attempted."
+fi
 found=0
 for f in /sys/fs/pstore/*; do
     [ -f "$f" ] || continue
