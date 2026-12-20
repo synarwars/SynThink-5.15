@@ -3,7 +3,7 @@
 """Report whether the built DTB exposes a ramoops console; never invent RAM."""
 import argparse
 from pathlib import Path
-from verify_beryllium_nvt_dtb import parse_dtb, strings
+from verify_beryllium_nvt_dtb import parse_dtb, strings, cells
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("dtb", type=Path)
@@ -15,9 +15,21 @@ for path, props in nodes.items():
         continue
     found = True
     print("ramoops node:", path)
-    for name in ("status", "reg", "record-size", "console-size", "pmsg-size"):
+    status = strings(props["status"])[0] if "status" in props else "okay"
+    print("  effective node status:", status)
+    for name in ("reg", "record-size", "console-size", "pmsg-size"):
         value = props.get(name)
-        print(" ", name, value.hex() if value is not None else "absent")
+        if value is None:
+            print(" ", name, "absent")
+        elif len(value) % 4:
+            print(" ", name, "malformed cell length:", len(value))
+        else:
+            print(" ", name, "cells:", " ".join(hex(v) for v in cells(value, name)))
+    if status not in ("okay", "ok"):
+        print("  WARNING: ramoops node is not enabled.")
+    if "reg" not in props:
+        print("  WARNING: no explicit ramoops reg; check reserved-memory linkage.")
+    print("  Parent bus address/size cells and memory reservation must be verified separately.")
 if not found:
     print("WARNING: no ramoops node in compiled DTB; persistent boot logs not established.")
 print("Static inventory only; memory reservation and persistence require device validation.")

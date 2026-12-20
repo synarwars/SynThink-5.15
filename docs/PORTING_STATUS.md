@@ -432,3 +432,8 @@ Re-check the Actions page before treating either result as final.
 - Action #128 completed SUCCESS for 9f77bdcd (ARM64 Image header and recovery package checks). This is a build/package pass, not a physical boot test.
 - Enabled timestamped kernel printk and added resolved-config CI checks for early boot diagnostics. This does not enable persistent RAM logging or change the bootloader command line; new CI pending.
 - Done: MP v2.1 NVT/Tianma static DT checks, UFS and initramfs config checks, recovery ZIP integrity checks. Partial: display/touch and vendor compatibility. Pending: ION/KGSL port and runtime, other board DTBs, storage/ICE runtime, power and physical boot to home. No device boot result established.
+
+### Boot diagnostics inventory — 2026-12-20
+- #129 was in progress at inspection for ee8a6dff; no pass claimed.
+- Expanded ramoops inventory to show node status, decoded cells and missing-reg warnings. This is diagnostic only; no reserved memory or boot behavior changed. New CI pending.
+- Priority: NVT/Tianma MP v2.1 early boot, UFS/ICE and vendor compatibility; physical boot and ION/KGSL remain unverified. No flash-ready claim.
