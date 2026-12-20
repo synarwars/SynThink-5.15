@@ -461,3 +461,18 @@ Re-check the Actions page before treating either result as final.
 - Added scripts/collect-recovery-boot-evidence.sh: read-only recovery-side collector for available pstore, last_kmsg and recovery mount table. No mounting or flashing. Recovery uname is not the failed kernel. Logs may contain private data; review before sharing.
 - Diagnostic tooling only, not a boot fix. No device test performed. #131 passed for 2e0402c1; collector change not yet CI verified.
 - DONE: build/package guards, MP v2.1 static checks, storage/initramfs config checks. PARTIAL: NVT/Tianma, UFS/ICE and vendor compatibility. NOT DONE: enabled and validated ION/KGSL, full display/touch and storage runtime, physical boot to home. Preserve LZ4/EROFS and BakaSU manual hook.
+
+### Boot-first evidence follow-up — 2026-12-20
+- Commit 2c2124d6 extends the read-only recovery collector with available
+  boot-reason and slot properties and a missing-pstore-directory notice.
+  Recovery properties may describe recovery rather than the failed boot;
+  no partition writes or mounts are performed. Review logs for private data
+  before sharing. This is diagnostic tooling, not a boot fix.
+- DONE: previous build/package and static MP v2.1 checks (#131 for 2e0402c1).
+- PARTIAL: NVT/Tianma, UFS/ICE, ROM/vendor boot contract; physical operation
+  remains unverified. Collector changes are not covered by #131.
+- NOT DONE: physical boot to home, validated ION/KGSL, remaining board variants,
+  full display/touch and storage/power runtime validation. No new boot test
+  or CI pass claimed. LZ4/EROFS and BakaSU manual hook unchanged.
+- Next boot-first action: obtain the failing 5.15 boot trace if available and
+  compare against the known-booting 4.9 ROM boot contract before choosing a fix.
