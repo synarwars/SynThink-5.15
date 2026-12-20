@@ -517,3 +517,10 @@ Re-check the Actions page before treating either result as final.
 - Owner confirms the previously discussed boot.img and ZIP boot successfully on their device. Treat these as known-working reference artifacts, not evidence that the 5.15 candidate boots.
 - Preserve the reference unchanged. Exact artifact hashes, matching ROM/build identity and a failing 5.15 boot trace have not been established in this update. Compare boot contracts before selecting a source fix.
 - No new physical boot, driver port, or CI pass is claimed by this note.
+
+### Boot-first header comparison — 2026-12-20
+- 70d1c032: boot v0/v1 inspector now reports load addresses, board name, cmdline and recovery DTBO metadata/hash.
+- 670ffa52: comparator includes these fields alongside payload hashes. Differences are informational, not proof of incompatibility.
+- No actual reference/candidate image comparison or CI run has been verified for these changes. No kernel boot behavior changed.
+- DONE: source-level comparison tooling and prior static build checks. PARTIAL: boot contract, NVT/Tianma, UFS/ICE. NOT DONE: validated ION/KGSL, physical boot to Android, display/touch and storage/power runtime, other boards.
+- Next: compare the known-working boot.img with the actual 5.15 candidate, then obtain a failing 5.15 early-boot trace before choosing a fix. Preserve LZ4/EROFS and BakaSU manual hook.
