@@ -505,3 +505,9 @@ Re-check the Actions page before treating either result as final.
   manual hook unchanged. #131 applies only to 2e0402c1.
 - Next: compare the known-working ROM boot image against the actual candidate
   and obtain the failing 5.15 boot trace before selecting a boot fix.
+
+### Boot-first source review — 2026-12-20
+- Rechecked the Beryllium fragment: UFS QCOM and QMP PHY, external initramfs/gzip, devtmpfs (init-controlled mount), Novatek panel/touch and timestamped printk are requested. These are fragment requests, not proof of resolved dependencies or device operation.
+- No new kernel behavior or boot fix was applied in this review. The known-working 4.9 boot image and a failing 5.15 early-boot trace have not been compared in this step.
+- DONE: existing static checks and packaging as recorded above. PARTIAL: vendor boot contract, display/touch and UFS/ICE. NOT DONE: validated ION/KGSL, physical boot to home, remaining boards, runtime storage/power validation. Upstream LZ4 1.11.1 remains unported; BakaSU manual hook remains the intended integration.
+- Next priority: compare the actual boot image/ramdisk and DT handoff against the working ROM, then use the first failing 5.15 trace to select a targeted fix. Do not infer a boot pass from CI.
