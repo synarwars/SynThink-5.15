@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Read-only Android boot image v0/v1 header inspection (no flashing)."""
+import argparse
+import hashlib
+import json
+import struct
+from pathlib import Path
+
+
+def inspect(path):
+    data = path.read_bytes()
+    if len(data) < 44 or data[:8] != b"ANDROID!":
+        raise ValueError("not an Android boot image")
+    kernel, _, ramdisk, _, second, _, _, page, version = struct.unpack_from("<9I", data, 8)
+    if version not in (0, 1):
+        raise ValueError("only Android boot header v0/v1 supported")
+    if page < 2048 or page > 65536 or page & (page - 1):
+        raise ValueError("invalid page size")
+    minimum = 1632 if version == 0 else 1648
+    if len(data) < minimum or page < minimum:
+        raise ValueError("truncated header")
+    def aligned(n):
+        return (n + page - 1) // page * page
+    parts = {}
+    offset = page
+    for name, size in (("kernel", kernel), ("ramdisk", ramdisk), ("second", second)):
+        if offset + size > len(data):
+            raise ValueError(name + " extends beyond image")
+        part = data[offset:offset + size]
+        parts[name] = {"offset": offset, "size": size,
+                       "sha256": hashlib.sha256(part).hexdigest()}
+        offset += aligned(size)
+    if not kernel or not ramdisk:
+        raise ValueError("missing kernel or ramdisk")
+    if version == 1:
+        dtbo_size, dtbo_offset, header_size = struct.unpack_from("<IQI", data, 1632)
+        if not 1648 <= header_size <= page:
+            raise ValueError("invalid v1 header size")
+        if dtbo_size and (dtbo_offset < offset or dtbo_offset + dtbo_size > len(data)):
+            raise ValueError("invalid recovery DTBO range")
+    return {"header_version": version, "page_size": page, "image_size": len(data),
+            "image_sha256": hashlib.sha256(data).hexdigest(), "parts": parts}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("image", type=Path)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(inspect(args.image), indent=2))
+    except (OSError, ValueError, struct.error) as exc:
+        parser.exit(1, str(exc) + "\n")
