@@ -79,3 +79,7 @@ CONFIG_PHY_QCOM_QMP=y
 # Android boot image v1: accept the ROM's external ramdisk.
 CONFIG_BLK_DEV_INITRD=y
 CONFIG_RD_GZIP=y
+
+# Android early userspace device nodes; init retains mount control.
+CONFIG_DEVTMPFS=y
+# CONFIG_DEVTMPFS_MOUNT is not set

@@ -95,6 +95,12 @@ jobs:
           grep -q '^CONFIG_RD_GZIP=y' out/.config
           grep -q '^CONFIG_CMDLINE_EXTEND=y' out/.config
           ! grep -q '^CONFIG_CMDLINE_FORCE=y' out/.config
+          # Android init needs device nodes and binder IPC before framework startup.
+          grep -q '^CONFIG_DEVTMPFS=y' out/.config
+          ! grep -q '^CONFIG_DEVTMPFS_MOUNT=y' out/.config
+          grep -q '^CONFIG_ANDROID_BINDER_IPC=y' out/.config
+          grep -q '^CONFIG_ANDROID_BINDERFS=y' out/.config
+          grep -q '^CONFIG_TMPFS=y' out/.config
           # Early UFS and filesystem prerequisites (resolved config, not runtime proof).
           grep -q '^CONFIG_SCSI=y' out/.config
           grep -q '^CONFIG_BLK_DEV_SD=y' out/.config

@@ -417,3 +417,8 @@ Re-check the Actions page before treating either result as final.
 - Action #125 (269dc3ae) completed SUCCESS for the default build and package, including UFS DT checks; no physical boot evidence.
 - Explicitly request external initramfs and gzip ramdisk support in the Beryllium fragment. CI now checks the resolved initrd, gzip and extended (not forced) command-line configuration. This protects the ROM boot-image ramdisk handoff; the actual ramdisk compression and boot behavior still require verification. New CI result pending.
 - NVT/Tianma MP v2.1 remains the only target. UFS/ICE runtime, panel/touch, ION/KGSL, vendor compatibility and boot to homescreen remain unverified. Other boards and EBBG/FocalTech remain pending. LZ4/EROFS and BakaSU manual hook unchanged.
+
+### Android early device nodes — 2026-12-20
+- Action #126 (dc386013) was in progress at inspection; no pass claimed.
+- Explicitly enable devtmpfs, leaving automatic kernel mounting off so Android init controls /dev. CI checks resolved devtmpfs, binder IPC, binderfs and tmpfs alongside the initramfs and storage gates. This is configuration preparation, not proof of init execution or a boot fix.
+- Still open: physical NVT/Tianma boot, vendor 4.9 compatibility, ION/KGSL API port and GPU, storage/ICE runtime, remaining boards and EBBG/FocalTech. No change to LZ4/EROFS or BakaSU manual hook. New CI pending.
