@@ -32,13 +32,28 @@ def inspect(path):
         offset += aligned(size)
     if not kernel or not ramdisk:
         raise ValueError("missing kernel or ramdisk")
+    # Legacy Android boot header: retain the bootloader-facing contract.
+    addresses = dict(zip(("kernel", "ramdisk", "second", "tags"),
+                         (struct.unpack_from("<I", data, n)[0]
+                          for n in (12, 20, 28, 32))))
+    name = data[48:64].split(b"\0", 1)[0].decode("ascii", "replace")
+    cmdline = (data[64:576].split(b"\0", 1)[0] +
+               data[608:1632].split(b"\0", 1)[0]).decode("ascii", "replace")
+    recovery_dtbo = None
     if version == 1:
         dtbo_size, dtbo_offset, header_size = struct.unpack_from("<IQI", data, 1632)
         if not 1648 <= header_size <= page:
             raise ValueError("invalid v1 header size")
         if dtbo_size and (dtbo_offset < offset or dtbo_offset + dtbo_size > len(data)):
             raise ValueError("invalid recovery DTBO range")
-    return {"header_version": version, "page_size": page, "image_size": len(data),
+        recovery_dtbo = {"size": dtbo_size, "offset": dtbo_offset,
+                         "header_size": header_size}
+        if dtbo_size:
+            recovery_dtbo["sha256"] = hashlib.sha256(
+                data[dtbo_offset:dtbo_offset + dtbo_size]).hexdigest()
+    return {"load_addresses": addresses, "board_name": name,
+            "cmdline": cmdline, "recovery_dtbo": recovery_dtbo,
+            "header_version": version, "page_size": page, "image_size": len(data),
             "image_sha256": hashlib.sha256(data).hexdigest(), "parts": parts}
 
 
