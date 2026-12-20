@@ -34,6 +34,9 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Test boot image contract tools
+        run: python3 scripts/test_boot_image_contract.py
+
       - name: Install build dependencies
         run: |
           sudo apt-get update
