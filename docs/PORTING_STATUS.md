@@ -491,3 +491,17 @@ Re-check the Actions page before treating either result as final.
 - Next: compare the known-working boot image and candidate boot packaging,
   then use a failing 5.15 boot trace to prioritize the first actual failure.
   No new CI or device boot pass claimed.
+
+### Boot image comparison follow-up — 2026-12-20
+- DONE (source only): scripts/compare_android_boot_v01.py compares v0/v1
+  header version, page size and kernel/ramdisk/second payload hashes using the
+  read-only inspector. Run with reference and candidate image paths. Differences
+  are informational, not a pass/fail compatibility verdict.
+- No actual image comparison or CI test was performed for this change. The
+  comparator does not check cmdline, DTB handoff, AVB or vendor ABI.
+- PARTIAL: boot-chain integration, MP v2.1 static checks, UFS/ICE.
+- NOT DONE: physical boot to home, ION/KGSL port, runtime display/touch,
+  storage/power validation and other board variants. LZ4/EROFS and BakaSU
+  manual hook unchanged. #131 applies only to 2e0402c1.
+- Next: compare the known-working ROM boot image against the actual candidate
+  and obtain the failing 5.15 boot trace before selecting a boot fix.
