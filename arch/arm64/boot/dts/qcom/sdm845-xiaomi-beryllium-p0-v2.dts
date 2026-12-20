@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Experimental identity stub only, NOT a port of SDM845 v2 hardware.
+ * The donor uses sdm845-v2.dtsi, which has revision-specific hardware
+ * changes. Those changes must be ported before this can be built for use.
+ * Intentionally not registered in the Makefile. Do not flash.
+ */
+#include "sdm845-xiaomi-beryllium.dts"
+
+/ {
+	model = "Xiaomi Pocophone F1 P0 v2 (experimental)";
+	qcom,board-id = <60 0>;
+	qcom,msm-id = <321 0x20000>;
+};
