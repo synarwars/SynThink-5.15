@@ -80,8 +80,9 @@ validated boot targets.
   `removed-dma-pool` ramdump framebuffer at `0xaf000000` (16 MiB), immediately
   followed by ramoops at `0xb0000000` (4 MiB). The 5.15 Beryllium DTS now
   mirrors both exact reservations. Ramoops keeps 256 KiB record, console and
-  ftrace buffers plus a 2 MiB pmsg buffer. CI checks both ranges and rejects
-  overlap with any other reserved-memory node. This enables early-boot
+  ftrace buffers plus a 2 MiB pmsg buffer. CI checks both ranges, verifies coverage of all 19 ArrowOS MP v2.1 reserved
+  intervals (including firmware, camera, splash, ramdump and ramoops), and
+  rejects overlap with any other target reserved-memory node. This enables early-boot
   diagnostics only; persistence still requires the kernel to reach ramoops
   initialization and must be confirmed on device.
 
@@ -125,6 +126,7 @@ The following changes were committed to `recovery/hydra-dump-write`:
 | `934bf59` | Added a CI assertion for `CONFIG_PSTORE_PMSG=y`. | Ensures the pmsg buffer is backed by the resolved kernel config. |
 | `a6571f1` | Preserved ArrowOS MP v2.1's 16 MiB ramdump framebuffer reservation. | Keeps the adjacent `0xaf000000..0xb0000000` range reserved. |
 | `6ad57ef` | Extended the DTB validator to check the ramdump framebuffer reservation too. | Both ArrowOS diagnostic ranges are checked together. |
+| `9c2cab9` | Added coverage checks for all 19 ArrowOS MP v2.1 reserved-memory intervals. | Prevents the 5.15 DTB from silently freeing a ROM-reserved range.
 
 The working workflow currently builds `Image.gz`, compiles DTBs, runs static
 DTB/config audits, then creates one AnyKernel3 recovery ZIP. The package
