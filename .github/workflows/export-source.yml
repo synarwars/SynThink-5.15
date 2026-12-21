@@ -1,0 +1,30 @@
+name: Export requested source
+on:
+  push:
+    branches: ['recovery/hydra-dump-write']
+    paths: ['.github/workflows/export-source.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export source
+        run: |
+          set -eu
+          mkdir -p export/logs
+          cp -a arch/arm64/boot/dts/qcom export/qcom
+          cp -a drivers/gpu/msm export/gpu-msm
+          cp arch/arm64/configs/beryllium_gki.fragment export/
+          cp arch/arm64/boot/dts/qcom/beryllium-board-matrix.json export/
+          echo "Source snapshot: $GITHUB_SHA" > export/README.txt
+          echo "DTB matrix is reference only; not a boot certification." >> export/README.txt
+          echo "No physical 5.15 boot log is available in this export." >> export/README.txt
+          zip -qr SynThink-source.zip export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SynThink-source
+          path: SynThink-source.zip
