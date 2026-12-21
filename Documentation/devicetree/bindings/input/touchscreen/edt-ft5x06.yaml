@@ -25,6 +25,8 @@ allOf:
           contains:
             enum:
               - evervision,ev-ft5726
+      - focaltech,ft5452
+      - focaltech,ft8719
 
     then:
       properties:
