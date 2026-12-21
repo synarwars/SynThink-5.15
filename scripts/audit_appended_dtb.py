@@ -34,7 +34,7 @@ def read_root_properties(blob):
         token = struct.unpack_from(">I", st, pos)[0]
         pos += 4
         if token == 1:  # FDT_BEGIN_NODE
-            end = st.find(b"\\0", pos)
+            end = st.find(b"\0", pos)
             if end < 0:
                 raise ValueError("unterminated FDT node name")
             pos = (end + 4) & ~3
@@ -48,7 +48,7 @@ def read_root_properties(blob):
             pos += 8
             if nameoff >= len(strings):
                 raise ValueError("invalid FDT property name offset")
-            end = strings.find(b"\\0", nameoff)
+            end = strings.find(b"\0", nameoff)
             if end < 0:
                 raise ValueError("unterminated FDT property name")
             name = strings[nameoff:end].decode("ascii", "replace")
@@ -90,7 +90,7 @@ def audit(path, expected_board, expected_msm):
         total, root = read_root_properties(dtbs[offset:])
         board = cells(root.get("qcom,board-id", b""), "qcom,board-id")
         msm = cells(root.get("qcom,msm-id", b""), "qcom,msm-id")
-        model = root.get("model", b"").split(b"\\0", 1)[0].decode("utf-8", "replace")
+        model = root.get("model", b"").split(b"\0", 1)[0].decode("utf-8", "replace")
         found.append((model, board, msm, total))
         offset += total
     matches = [item for item in found if item[1] == expected_board and item[2] == expected_msm]
@@ -108,4 +108,4 @@ if __name__ == "__main__":
     try:
         audit(args.image, args.board_id, args.msm_id)
     except (OSError, ValueError, struct.error, zlib.error) as exc:
-        parser.exit(1, f"DTB audit: FAIL: {exc}\\n")
+        parser.exit(1, f"DTB audit: FAIL: {exc}\n")
