@@ -76,13 +76,14 @@ validated boot targets.
 - ION: legacy ION ABI headers were staged in the existing work, but the ION
   allocator implementation is not integrated. Do not report ION/KGSL porting
   as complete.
-- Pstore: the supplied ArrowOS MP v2.1 DTB contains a concrete ramoops
-  reservation at `0xb0000000` with a 4 MiB region, record/console/ftrace
-  sizes of 256 KiB, and a 2 MiB pmsg area. The 5.15 Beryllium DTS now mirrors
-  those exact values rather than guessing a new address. CI checks that the
-  range is reserved and does not overlap any other reserved-memory node.
-  This is a diagnostic-enablement change only; persistence still requires
-  the kernel to reach ramoops initialization and must be confirmed on device.
+- Reserved memory / pstore: the supplied ArrowOS MP v2.1 DTB contains a
+  `removed-dma-pool` ramdump framebuffer at `0xaf000000` (16 MiB), immediately
+  followed by ramoops at `0xb0000000` (4 MiB). The 5.15 Beryllium DTS now
+  mirrors both exact reservations. Ramoops keeps 256 KiB record, console and
+  ftrace buffers plus a 2 MiB pmsg buffer. CI checks both ranges and rejects
+  overlap with any other reserved-memory node. This enables early-boot
+  diagnostics only; persistence still requires the kernel to reach ramoops
+  initialization and must be confirmed on device.
 
 ## 4. Boot failure and diagnostic evidence
 
@@ -119,6 +120,11 @@ The following changes were committed to `recovery/hydra-dump-write`:
 | `ff33467` | Recorded the ArrowOS boot image DTB inventory and compatibility findings in the DTB port log. |
 | `4463100` | Formatted the board/MSM cell identifiers in that log. |
 | `e962627` | Fixed NUL-byte parsing in the appended-FDT audit script. |
+| `89547a4` | Added the ArrowOS MP v2.1 ramoops reservation to the 5.15 Beryllium DTS. | Enables a known-source persistent-log region; not a boot fix by itself. |
+| `7395385` | Added strict pstore/ramoops and reserved-range validation. | CI rejects missing/malformed ramoops or overlapping reserved-memory ranges. |
+| `934bf59` | Added a CI assertion for `CONFIG_PSTORE_PMSG=y`. | Ensures the pmsg buffer is backed by the resolved kernel config. |
+| `a6571f1` | Preserved ArrowOS MP v2.1's 16 MiB ramdump framebuffer reservation. | Keeps the adjacent `0xaf000000..0xb0000000` range reserved. |
+| `6ad57ef` | Extended the DTB validator to check the ramdump framebuffer reservation too. | Both ArrowOS diagnostic ranges are checked together. |
 
 The working workflow currently builds `Image.gz`, compiles DTBs, runs static
 DTB/config audits, then creates one AnyKernel3 recovery ZIP. The package
