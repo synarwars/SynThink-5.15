@@ -6,6 +6,7 @@ from pathlib import Path
 from verify_beryllium_nvt_dtb import parse_dtb, strings, cells
 
 EXPECTED_REG = [0, 0xB0000000, 0, 0x400000]
+EXPECTED_RAMDUMP_REG = [0, 0xAF000000, 0, 0x1000000]
 EXPECTED_SIZES = {
     "record-size": 0x40000,
     "console-size": 0x40000,
@@ -86,7 +87,22 @@ if not any(name == path and start == 0xB0000000 and end == 0xB0400000
            for start, end, name in ranges):
     fail("ramoops range is not reserved under /reserved-memory")
 
+ramdump_path = "/reserved-memory/ramdump_fb_region@af000000"
+ramdump = nodes.get(ramdump_path)
+if ramdump is None:
+    fail("ArrowOS ramdump framebuffer reservation is missing")
+if "removed-dma-pool" not in strings(ramdump.get("compatible", b"")):
+    fail("ramdump framebuffer compatible does not match ArrowOS")
+if "no-map" not in ramdump:
+    fail("ramdump framebuffer must remain no-map")
+if cells(ramdump.get("reg", b""), ramdump_path + ":reg") != EXPECTED_RAMDUMP_REG:
+    fail("ramdump framebuffer range does not match ArrowOS MP v2.1")
+if not any(name == ramdump_path and start == 0xAF000000 and end == 0xB0000000
+           for start, end, name in ranges):
+    fail("ramdump framebuffer range is not reserved under /reserved-memory")
+
 print("Beryllium ramoops validation: PASS")
-print("Region: 0xb0000000..0xb0400000 (4 MiB), matching ArrowOS MP v2.1")
+print("ramdump framebuffer: 0xaf000000..0xb0000000 (16 MiB), matching ArrowOS MP v2.1")
+print("ramoops: 0xb0000000..0xb0400000 (4 MiB), matching ArrowOS MP v2.1")
 print("record/console/ftrace: 256 KiB each; pmsg: 2 MiB; no reserved-range overlap")
 print("This enables persistent diagnostics when the 5.15 kernel reaches pstore init; it does not prove boot success.")
