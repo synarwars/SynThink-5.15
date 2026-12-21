@@ -164,6 +164,18 @@ def main():
             f"{touch_path}: wrong I2C address")
     require(cells(touch.get("interrupts", b""), f"{touch_path}:interrupts") == [31, 1],
             f"{touch_path}: expected IRQ GPIO 31 edge-rising")
+    touch_pinctrl = cells(touch.get("pinctrl-0", b""), f"{touch_path}:pinctrl-0")
+    require(len(touch_pinctrl) == 1 and touch_pinctrl[0] in providers,
+            f"{touch_path}: missing or unresolved default IRQ pin state")
+    touch_state = nodes[providers[touch_pinctrl[0]]]
+    require(strings(touch.get("pinctrl-names", b"")) == ["default"],
+            f"{touch_path}: expected default pinctrl state")
+    require(strings(touch_state.get("pins", b"")) == ["gpio31"],
+            f"{touch_path}: default pinctrl must select GPIO31")
+    require(strings(touch_state.get("function", b"")) == ["gpio"],
+            f"{touch_path}: IRQ pin must use GPIO function")
+    require("input-enable" in touch_state,
+            f"{touch_path}: IRQ pin must enable input")
     touch_reset = cells(touch.get("reset-gpios", b""), f"{touch_path}:reset-gpios")
     require(len(touch_reset) == 3 and touch_reset[0] != 0 and touch_reset[1:] == [32, 0],
             f"{touch_path}: expected reset GPIO 32 active-high")
