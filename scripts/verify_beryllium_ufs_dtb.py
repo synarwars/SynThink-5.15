@@ -47,13 +47,37 @@ require(strings(nodes[host].get("reg-names", b"")) == ["std", "ice"], "missing U
 for path, props in ((host, ("vcc-supply",)), (phy, ("vdda-phy-supply", "vdda-pll-supply"))):
     for prop in props:
         supply(path, prop)
-for path in (host, phy):
-    for prop in ("clocks", "resets"):
-        values, provider = ref(path, prop)
+def specifiers(path, prop, cell_property):
+    """Walk every phandle plus provider-defined argument cells."""
+    values = cells(nodes[path].get(prop, b""), f"{path}:{prop}")
+    require(values, f"{path}: missing {prop}")
+    result = []
+    offset = 0
+    while offset < len(values):
+        handle = values[offset]
+        require(handle in handles, f"{path}:{prop}: unresolved provider at cell {offset}")
+        provider = handles[handle]
         require_enabled(nodes, provider)
-        print(f"{path}:{prop} first provider: {provider}")
-values, provider = ref(host, "iommus")
-require_enabled(nodes, provider)
-print(f"UFS IOMMU: {provider}")
+        count = cells(nodes[provider].get(cell_property, b""), f"{provider}:{cell_property}")
+        require(len(count) == 1, f"{provider}: missing or invalid {cell_property}")
+        end = offset + 1 + count[0]
+        require(end <= len(values), f"{path}:{prop}: truncated specifier")
+        result.append(provider)
+        offset = end
+    return result
+
+for path in (host, phy):
+    for prop, count_prop, names_prop in (
+            ("clocks", "#clock-cells", "clock-names"),
+            ("resets", "#reset-cells", "reset-names")):
+        providers = specifiers(path, prop, count_prop)
+        names = strings(nodes[path].get(names_prop, b""))
+        require(len(names) == len(providers), f"{path}: {names_prop} count mismatch")
+        require(len(set(names)) == len(names), f"{path}: duplicate {names_prop}")
+        for name, provider in zip(names, providers):
+            print(f"{path}:{name}: {provider}")
+iommu_providers = specifiers(host, "iommus", "#iommu-cells")
+for provider in iommu_providers:
+    print(f"UFS IOMMU: {provider}")
 print(f"UFS host: {host}; PHY: {phy}")
 print("Static UFS DT checks PASS; storage, ICE and mounts require hardware testing.")
