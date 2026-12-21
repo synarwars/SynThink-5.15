@@ -1,0 +1,50 @@
+name: Experimental ION and KGSL compile probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential flex libelf-dev libssl-dev lz4 pahole python3 rsync unzip wget xz-utils zstd
+      - name: Install pinned compiler
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fL --retry 5 https://github.com/ZyCromerZ/Clang/releases/download/15.0.7-20260801-release/Clang-15.0.7-20260801.tar.gz -o clang.tar.gz
+          echo "f47fea846f9acbea579f27407355fc769d34fa197fff9bab5da75982e9dbe7fa  clang.tar.gz" | sha256sum -c -
+          mkdir clang
+          tar -xzf clang.tar.gz -C clang
+          test -x clang/bin/clang
+          echo "$RUNNER_TEMP/clang/bin" >> "$GITHUB_PATH"
+      - name: Configure experimental drivers
+        run: |
+          set -euo pipefail
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
+          scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/beryllium_gki.fragment
+          scripts/config --file out/.config -e ION -e ION_SYSTEM_HEAP -e ION_MSM_HEAPS -e QCOM_KGSL
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+          for opt in ION ION_SYSTEM_HEAP ION_MSM_HEAPS QCOM_KGSL; do
+            grep -E "^CONFIG_${opt}=" out/.config || echo "Dependency unresolved: $opt"
+          done
+          cp out/.config resolved.config
+      - name: Compile experimental drivers
+        run: |
+          set -euo pipefail
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc)" drivers/staging/android/ion/ drivers/gpu/msm/ 2>&1 | tee driver-build.log
+      - name: Save diagnostic output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: experimental-driver-diagnostics
+          path: |
+            resolved.config
+            driver-build.log
+          if-no-files-found: warn
+# Diagnostic only. No flashable image is produced.
