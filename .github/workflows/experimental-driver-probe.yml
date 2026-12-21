@@ -1,6 +1,9 @@
 name: Experimental ION and KGSL compile probe
 on:
   workflow_dispatch:
+  push:
+    branches: [recovery/hydra-dump-write]
+    paths: ['.github/workflows/experimental-driver-probe.yml']
 permissions:
   contents: read
 jobs:
