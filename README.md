@@ -53,21 +53,21 @@ The port is tracked in [LZ4 1.11.1 porting audit](docs/LZ4_1.11.1_PORTING_AUDIT.
 
 CI produces one AnyKernel3 ZIP for POCO F1 / Beryllium, intended for TWRP and OrangeFox. The installer prints one SynThink banner and the author line once. The kernel image and Beryllium DTB are packaged together as `Image.gz-dtb`.
 
-## Boot-loop audit notes
+## Current boot compatibility investigation
 
-- The supplied `dmesg.log` identifies itself as Linux `4.9.230~SilverCore-v6.0`, so it is a log from the existing 4.9 environment, not a captured trace from the failing 5.15 boot.
-- That 4.9 log records Novatek NT36672A using GPIO31 and a FocalTech FT5x06 probe failing because GPIO31 is already requested. The Beryllium 5.15 build now disables the unrelated FocalTech driver and keeps the Novatek driver enabled.
-- The 5.15 tree still does not contain the Qualcomm KGSL implementation. DRM MSM is not a drop-in replacement for Android's KGSL userspace interface. This remains a graphics/userspace compatibility gap; it is not yet proven to be the cause of the early boot loop.
-- Pstore/ramoops kernel support is enabled for diagnostics. Persistent logs still require a correctly reserved, non-overlapping ramoops memory region in the device tree or boot arguments; no physical memory range is guessed in this change.
-- Build success, ZIP validation, and static DTB checks do not prove the phone boots. The next device test must verify boot-to-home and, if it restarts, capture a 5.15 pstore/serial trace.
+The complete ArrowOS 13 boot image analysis, 17-DTB inventory, five Beryllium
+board identities, current DTS/panel/touch/GPU/ION/pstore findings, failed-boot
+diagnostic limits, repository change log, CI checks, and remaining work are
+recorded in
+[`docs/ARROWOS13_BOOT_COMPATIBILITY_AUDIT.md`](docs/ARROWOS13_BOOT_COMPATIBILITY_AUDIT.md).
 
-## Boot-loop audit notes
-
-- The supplied `dmesg.log` identifies itself as Linux `4.9.230~SilverCore-v6.0`, so it is from the existing 4.9 environment, not a captured trace from the failing 5.15 boot.
-- That 4.9 log records Novatek NT36672A using GPIO31 and an unrelated FocalTech FT5x06 probe failing because GPIO31 is already requested. The 5.15 Beryllium config now disables the unrelated FocalTech driver and keeps Novatek enabled.
-- The 5.15 tree still lacks Qualcomm KGSL. DRM MSM is not a drop-in replacement for Android's KGSL userspace interface. This remains a graphics/userspace compatibility gap, not a proven cause of the early boot loop.
-- Pstore/ramoops support is enabled, but persistent logs require a correctly reserved, non-overlapping ramoops memory region in the DT or boot arguments. No physical RAM range is guessed.
-- Build success, ZIP validation, and static DTB checks do not prove boot. Device validation remains required.
+Key checkpoint: the supplied ArrowOS boot image contains a gzip kernel followed
+by 17 FDT blobs. The MP v2.1 identity in the current target DTS matches the
+reference image. The current AnyKernel package still carries a single selected
+MP v2.1 DTB, and the appended-payload audit checks its structure and identity.
+This is not proof that the bootloader accepts the package or that the phone
+boots. The POCO-logo reboot loop remains unresolved; do not treat this branch
+as a confirmed bootable release.
 
 ## Compatibility target and validation
 
