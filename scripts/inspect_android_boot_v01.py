@@ -11,9 +11,11 @@ def inspect(path):
     data = path.read_bytes()
     if len(data) < 44 or data[:8] != b"ANDROID!":
         raise ValueError("not an Android boot image")
-    kernel, _, ramdisk, _, second, _, _, page, version = struct.unpack_from("<9I", data, 8)
-    if version not in (0, 1):
-        raise ValueError("only Android boot header v0/v1 supported")
+    kernel, _, ramdisk, _, second, _, _, page, raw_version = struct.unpack_from("<9I", data, 8)
+    # In legacy v0 headers offset 40 is os_version, not header_version.
+    # Android 10 ROM images commonly store values such as 0x1a000196 here.
+    # v1 explicitly stores 1 at offset 40; v0 stores os_version there.
+    version = raw_version if raw_version in (0, 1) else 0
     if page < 2048 or page > 65536 or page & (page - 1):
         raise ValueError("invalid page size")
     minimum = 1632 if version == 0 else 1648
