@@ -37,10 +37,15 @@ jobs:
             grep -E "^CONFIG_${opt}=" out/.config || echo "Dependency unresolved: $opt"
           done
           cp out/.config resolved.config
-      - name: Compile experimental drivers
+      - name: Compile ION
         run: |
           set -euo pipefail
-          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc)" drivers/staging/android/ion/ drivers/gpu/msm/ 2>&1 | tee driver-build.log
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc)" drivers/staging/android/ion/ 2>&1 | tee ion-build.log
+      - name: Compile KGSL independently
+        if: always()
+        run: |
+          set -euo pipefail
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 -j"$(nproc)" drivers/gpu/msm/ 2>&1 | tee kgsl-build.log
       - name: Save diagnostic output
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,7 +53,8 @@ jobs:
           name: experimental-driver-diagnostics
           path: |
             resolved.config
-            driver-build.log
+            ion-build.log
+            kgsl-build.log
           if-no-files-found: warn
 # Diagnostic only. No flashable image is produced.
 # Probe revision: ION 5.15 DMA header and vmap adaptation.
