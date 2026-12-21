@@ -47,11 +47,11 @@ The five Beryllium entries in that reference image are:
 
 | Board | qcom,board-id | qcom,msm-id |
 |---|---:|---:|
-| P0 v2 | <60 0> | <321 0x20000> |
-| P0 v2.1 | <60 0> | <321 0x20001> |
-| P1 v2.1 | <61 0> | <321 0x20001> |
-| P2 v2.1 | <62 0> | <321 0x20001> |
-| MP v2.1 | <69 0> | <321 0x20001> |
+| P0 v2 | `60, 0` | `321, 0x20000` |
+| P0 v2.1 | `60, 0` | `321, 0x20001` |
+| P1 v2.1 | `61, 0` | `321, 0x20001` |
+| P2 v2.1 | `62, 0` | `321, 0x20001` |
+| MP v2.1 | `69, 0` | `321, 0x20001` |
 
 The other 12 FDTs are Qualcomm SDM845 reference boards, not additional
 Beryllium revisions. The current MP v2.1 target DTS uses board ID 69/0 and
