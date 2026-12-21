@@ -1,0 +1,187 @@
+# ArrowOS 13 boot compatibility and Beryllium port record
+
+Date: 2026-12-22
+Repository: `synarwars/SynThink-5.15`
+Working branch: `recovery/hydra-dump-write`
+Device target: Xiaomi POCO F1 (Beryllium), MP v2.1, board ID 69
+ROM target: existing ArrowOS 13 environment (the ROM reports a Linux 4.9 base)
+Kernel target: Linux 5.15
+
+This document is the consolidated record of the supplied boot image analysis,
+DTS/DTB findings, build/packaging changes, diagnostic limitations, and
+remaining work. It deliberately distinguishes static checks from a successful
+physical-device boot.
+
+## 1. User-provided ArrowOS boot image
+
+The supplied `boot.img` was inspected read-only. The measured image size was
+67,092,480 bytes. Its Android boot header is version 1 with 4096-byte pages.
+The kernel component is 22,779,258 bytes and the ramdisk is 1,364,576 bytes.
+The kernel component consists of a 15,670,417-byte GZIP kernel followed by
+17 concatenated flattened device tree (FDT/DTB) blobs totaling 7,108,841 bytes.
+
+This is a critical packaging observation: the reference boot image does not
+contain only a gzip kernel. Its kernel payload has appended DTBs. A package
+that carries a gzip kernel and a single selected DTB is a different payload
+layout from the supplied reference image, even if the bootloader may be able
+to select a single DTB in some configurations. The package must therefore be
+checked against the actual Beryllium bootloader/device-tree selection contract
+before it is treated as boot-compatible.
+
+## 2. DTB inventory from the reference image
+
+The 17 FDT blobs include five Beryllium board variants and 12 Qualcomm SDM845
+reference-board DTBs. The five Beryllium identities are:
+
+| Variant | qcom,board-id | qcom,msm-id |
+|---|---:|---:|
+| P0 v2 | `60, 0` | `321, 0x20000` |
+| P0 v2.1 | `60, 0` | `321, 0x20001` |
+| P1 v2.1 | `61, 0` | `321, 0x20001` |
+| P2 v2.1 | `62, 0` | `321, 0x20001` |
+| MP v2.1 | `69, 0` | `321, 0x20001` |
+
+The current main Beryllium target DTS declares MP v2.1 identity:
+board ID `69, 0`, MSM ID `321, 0x20001`. This matches the MP v2.1
+entry in the supplied ArrowOS image.
+
+The source tree contains wrapper DTS files for all five variants, but those
+wrappers are explicitly marked experimental. They currently inherit the
+main DTS and add identity/experimental pinctrl fragments; they are not a
+complete port of all revision-specific hardware differences. Do not describe
+the five-board port as complete and do not advertise all five wrappers as
+validated boot targets.
+
+## 3. DTS, panel, touch, GPU and vendor compatibility findings
+
+- Base DTS: `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts`.
+- Tianma panel path: compatible `tianma,fhd-video`, associated with the
+  Novatek NT36672A panel driver.
+- EBBG panel path: experimental `ebbg,ft8719` overlay and
+  `panel-ebbg-ft8719.c`; the fitted panel must be identified before selecting
+  this overlay. It is not safely inferred from board ID alone.
+- Touch: the earlier 4.9 diagnostic log showed Novatek NT36672A using GPIO31
+  and a FocalTech FT5x06 probe failing because GPIO31 was already requested.
+  The 5.15 Beryllium configuration disables the unrelated FocalTech driver
+  and keeps the Novatek path enabled. This is a source/config correction,
+  not proof that touch works on the 5.15 build.
+- GPU: the 5.15 tree does not yet contain a complete Qualcomm KGSL driver
+  compatible with the legacy Android vendor userspace. DRM/MSM is not a
+  drop-in replacement for the KGSL userspace ABI. This remains a significant
+  graphics compatibility gap and is not yet proven to be the cause of the
+  early boot loop.
+- Firmware: the A630 zap firmware request path identified in the source is
+  `qcom/sdm845/a630_zap.mbn`; presence of a firmware request path alone does
+  not establish complete GPU/vendor compatibility.
+- ION: legacy ION ABI headers were staged in the existing work, but the ION
+  allocator implementation is not integrated. Do not report ION/KGSL porting
+  as complete.
+- Pstore: kernel pstore/ramoops support is enabled, but a usable ramoops
+  region requires a correctly reserved, non-overlapping memory region and
+  compatible DT/boot configuration. A guessed fixed physical address is
+  unsafe and was intentionally not introduced.
+
+## 4. Boot failure and diagnostic evidence
+
+The observed 5.15 failure on the phone is a repeated POCO logo, brief black
+screen, then return to the POCO logo. Fastboot remains reachable using the
+hardware key combination. This is consistent with a reboot loop and is not
+evidence of a hard brick; by itself it does not distinguish kernel panic,
+watchdog reset, bootloader rejection, or early userspace failure.
+
+The recovery logs most recently supplied identify Linux
+`4.9.337-Limitless+` and machine `Xiaomi Technologies, Inc. Beryllium MP
+v2.1`. Those logs were collected while running a 4.9 recovery kernel, not the
+failed 5.15 kernel. They must not be represented as a 5.15 panic trace.
+
+The user reports that the usual TWRP does not expose `/sys/fs/pstore`.
+Another recovery can read pstore, but it runs Linux 4.9. Absence of pstore in
+TWRP and pstore output from a 4.9 recovery do not establish what happened
+inside the failed 5.15 boot. A 5.15-origin trace (pstore captured after a
+failed 5.15 boot, UART/serial output, or equivalent early-boot evidence) is
+still unavailable.
+
+## 5. Repository changes recorded during this investigation
+
+The following changes were committed to `recovery/hydra-dump-write`:
+
+| Commit (short) | Change |
+|---|---|
+| `d923228` | Removed an unvalidated dynamic ramoops node from Beryllium DTS. |
+| `d66b089` | Removed unsupported dynamic ramoops build assertions. |
+| `2258d87` | Reverted the invalid assumption in the dynamic ramoops audit. |
+| `927ea78` | Corrected legacy Android boot v0 OS-version/header-version detection in the boot image inspector. |
+| `7c8fd8a` | Added an appended-DTB audit invocation to the recovery package workflow. |
+| `5ccf5b5` | Added `scripts/audit_appended_dtb.py` to inspect the gzip kernel and appended FDT payload. |
+| `ff33467` | Recorded the ArrowOS boot image DTB inventory and compatibility findings in the DTB port log. |
+| `4463100` | Formatted the board/MSM cell identifiers in that log. |
+| `e962627` | Fixed NUL-byte parsing in the appended-FDT audit script. |
+
+The working workflow currently builds `Image.gz`, compiles DTBs, runs static
+DTB/config audits, then creates one AnyKernel3 recovery ZIP. The package
+currently concatenates the gzip kernel with the selected MP v2.1 DTB as
+`Image.gz-dtb`, and uses the existing dump/write boot mechanism intended to
+preserve the installed ROM ramdisk. The exact payload is now checked by
+`scripts/audit_appended_dtb.py` before packaging.
+
+Important limitation: the current script checks gzip stream termination,
+parses appended FDT blobs, and requires exactly one matching board/MSM
+identity. It does not prove bootloader selection behavior, full parity with
+the 17-DTB source image, correct panel selection, vendor ABI compatibility,
+or physical boot. It also does not convert the single-DTB package into a
+17-DTB package. That choice must be validated against the actual bootloader
+contract before a release is called boot-compatible.
+
+## 6. Build and release validation status
+
+The GitHub Actions workflow includes:
+- pinned Clang 15.0.7 toolchain and checksum verification;
+- BakaSU Manual Hook integration pinned to
+  `8b98ae9133db451b18069e162fd888742f7d2dd3`;
+- Beryllium board matrix and KGSL/ION staging checks;
+- kernel configuration and LZ4/EROFS safety checks;
+- DTB identity, NVT, UFS, pstore and runtime-DTB audits;
+- AnyKernel3 packaging and ZIP integrity checks;
+- artifact upload for kernel, DTBs, reports, modules/config and recovery ZIP.
+
+Workflow file: `.github/workflows/build-kernel.yml`.
+Appended payload audit: `scripts/audit_appended_dtb.py`.
+Boot header inspector: `scripts/inspect_android_boot_v01.py`.
+
+A workflow being queued or a source commit being accepted is not a successful
+build. A successful build and ZIP integrity check are not a successful
+device boot. The latest run must be checked in GitHub Actions for its actual
+conclusion and uploaded artifacts before a flashable release is announced.
+
+## 7. Required remaining engineering work
+
+1. Confirm the bootloader's expected DTB payload and selection rules against
+   the supplied ArrowOS image and the boot image format used by the known-good
+   kernel. Decide whether the release must preserve the full Beryllium DTB
+   table or use a correctly selected single DTB. Do not guess.
+2. Validate the exact boot-image packaging and ramdisk-preservation path,
+   including header/partition assumptions for this device.
+3. Finish the MP v2.1 hardware DTS port: memory map/reserved-memory, regulators,
+   panel power/reset/TE, touch, storage, camera/audio and board-specific
+   pinctrl must be compared against the known-working vendor DT and drivers.
+4. Complete or deliberately scope the legacy GPU path. The current missing
+   KGSL/vendor ABI is a known compatibility gap; enabling DRM alone does not
+   close it.
+5. Resolve legacy ION allocator/vendor ABI requirements where required by the
+   ROM's userspace.
+6. Obtain 5.15-origin early-boot diagnostics through a correctly configured
+   pstore/ramoops region or serial output; never interpret 4.9 recovery logs
+   as 5.15 logs.
+7. Only after the build, packaging, DTB and hardware checks pass, test the
+   MP v2.1 ZIP on device and record boot-to-home, display, touch, storage,
+   GPU, root and suspend results.
+8. Port P0 v2, P0 v2.1, P1 v2.1 and P2 v2.1 hardware differences individually
+   before claiming five-variant support.
+
+## 8. Release decision
+
+Current status: **engineering/investigation build only — not a confirmed
+bootable release**. The reference boot image analysis and static payload
+audit are recorded; MP v2.1 identity matches the reference DTB. The POCO-logo
+reboot loop remains unresolved until the packaging/DTB contract, early boot,
+display/vendor compatibility and actual device boot are validated.
