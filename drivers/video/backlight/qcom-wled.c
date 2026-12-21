@@ -1528,11 +1528,17 @@ static int wled_configure(struct wled *wled)
 	string_len = of_property_count_elems_of_size(dev->of_node,
 						     "qcom,enabled-strings",
 						     sizeof(u32));
-	if (string_len > 0)
-		of_property_read_u32_array(dev->of_node,
+	if (string_len > 0) {
+		if (string_len > ARRAY_SIZE(cfg->enabled_strings) ||
+		    string_len != cfg->num_strings)
+			return -EINVAL;
+
+		rc = of_property_read_u32_array(dev->of_node,
 						"qcom,enabled-strings",
-						wled->cfg.enabled_strings,
-						sizeof(u32));
+						cfg->enabled_strings, string_len);
+		if (rc)
+			return rc;
+	}
 
 	return 0;
 }
