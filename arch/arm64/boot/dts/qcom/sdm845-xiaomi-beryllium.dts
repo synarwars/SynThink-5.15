@@ -56,6 +56,12 @@
 
 	/* Reserved memory changes from downstream */
 	reserved-memory {
+		/* Bootloader display splash; keep the full mapped region reserved. */
+		cont_splash_mem: framebuffer@9d400000 {
+			reg = <0 0x9d400000 0 0x2400000>;
+			no-map;
+		};
+
 		/* Upstream XBL reservation for Pie and later firmware. */
 		xbl-mem@85d00000 {
 			reg = <0 0x85d00000 0 0x200000>;
