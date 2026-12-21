@@ -171,6 +171,12 @@ jobs:
           grep -q '^CONFIG_PSTORE=y' out/.config
           grep -q '^CONFIG_PSTORE_CONSOLE=y' out/.config
           grep -q '^CONFIG_PSTORE_RAM=y' out/.config
+          # MP v2.1 diagnostics: DT allocates a non-overlapping ramoops region dynamically.
+          grep -Fq 'compatible = "ramoops"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'size = <0x400000>;' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'record-size = <0x200000>;' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'console-size = <0x100000>;' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'pmsg-size = <0x100000>;' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
 
       - name: Verify LZ4 and EROFS in-place safety guards
         run: |
