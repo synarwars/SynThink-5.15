@@ -326,6 +326,8 @@
 		vio-supply = <&vreg_l14a_1p8>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <31 IRQ_TYPE_EDGE_RISING>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&beryllium_ts_irq>;
 		reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
 	};
 };
@@ -517,6 +519,15 @@
 };
 
 &tlmm {
+	/* Novatek interrupt state from the downstream Beryllium pinctrl. */
+	beryllium_ts_irq: beryllium-ts-irq-state {
+		pins = "gpio31";
+		function = "gpio";
+		drive-strength = <16>;
+		bias-pull-down;
+		input-enable;
+	};
+
 	gpio-reserved-ranges = <0 4>, <81 4>;
 
 	sdc2_default_state: sdc2-default {
