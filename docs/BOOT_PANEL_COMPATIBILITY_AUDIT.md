@@ -84,3 +84,8 @@ Before any production flash recommendation:
 ## Release gate
 
 A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation are necessary but insufficient. Do not label this kernel boot-safe until the exact configuration has passed the above checks on the actual Beryllium hardware and target ROM.
+
+## Novatek panel lifecycle follow-up
+
+- Commit fa8e64d: disable before unprepare on driver removal; use sleep-capable reset GPIO access.
+- This does not implement EBBG support or establish boot success. No device test performed.
