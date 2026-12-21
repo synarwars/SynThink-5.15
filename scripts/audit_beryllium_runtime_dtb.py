@@ -59,4 +59,13 @@ for path, props in nodes.items():
             for key in ("reg", "memory-region", "record-size", "console-size", "pmsg-size"):
                 if key in props:
                     print(" ", key, [hex(v) for v in cells(props[key], key)])
+# Firmware names are requests, not proof that vendor contains the files.
+firmware = {}
+for path, props in nodes.items():
+    if "firmware-name" in props:
+        for name in strings(props["firmware-name"]):
+            firmware.setdefault(name, []).append(path)
+for name, paths in sorted(firmware.items()):
+    print("firmware-request", name, "nodes", ",".join(paths))
+print("Check firmware paths against the actual ROM vendor; no blobs are installed by this audit.")
 print("Inventory only: vendor ABI, panel sequencing and RAM persistence require device validation.")
