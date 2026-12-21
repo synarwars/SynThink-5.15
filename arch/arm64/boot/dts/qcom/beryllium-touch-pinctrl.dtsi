@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0
 /*
- * IRQ pin state derived from downstream beryllium pinctrl.
- * Reset remains owned by the touchscreen GPIO consumer.
+ * The common Beryllium DTS already owns the touchscreen IRQ state
+ * (beryllium_ts_irq). Reuse it rather than defining a second state for
+ * the same GPIO. Reset remains owned by the touchscreen consumer.
  */
-&tlmm {
-	beryllium_ts_irq_active: beryllium-ts-irq-active-state {
-		pins = "gpio31";
-		function = "gpio";
-		drive-strength = <16>;
-		bias-pull-down;
-		input-enable;
-	};
-};
 &touchscreen {
 	pinctrl-names = "default";
-	pinctrl-0 = <&beryllium_ts_irq_active>;
+	pinctrl-0 = <&beryllium_ts_irq>;
 	/* NT36xxx driver requests both vdd and vio. */
 	vio-supply = <&vreg_l14a_1p8>;
 };
