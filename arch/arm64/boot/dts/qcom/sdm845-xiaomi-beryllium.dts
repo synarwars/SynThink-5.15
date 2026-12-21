@@ -56,20 +56,6 @@
 
 	/* Reserved memory changes from downstream */
 	reserved-memory {
-		/*
-		 * Dynamically reserve 4 MiB for ramoops instead of guessing a
-		 * fixed physical address from another bootloader/vendor build.
-		 * The reserved-memory allocator chooses free RAM at boot.
-		 */
-		ramoops_mem: ramoops@0 {
-			compatible = "ramoops";
-			size = <0x400000>;
-			no-map;
-			record-size = <0x200000>;
-			console-size = <0x100000>;
-			pmsg-size = <0x100000>;
-		};
-
 		/* Bootloader display splash; keep the full mapped region reserved. */
 		cont_splash_mem: framebuffer@9d400000 {
 			reg = <0 0x9d400000 0 0x2400000>;
