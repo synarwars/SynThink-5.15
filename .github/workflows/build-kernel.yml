@@ -171,6 +171,7 @@ jobs:
           grep -q '^CONFIG_PSTORE=y' out/.config
           grep -q '^CONFIG_PSTORE_CONSOLE=y' out/.config
           grep -q '^CONFIG_PSTORE_RAM=y' out/.config
+          grep -q '^CONFIG_PSTORE_PMSG=y' out/.config
 
       - name: Verify LZ4 and EROFS in-place safety guards
         run: |
