@@ -280,14 +280,11 @@ static int ion_dma_buf_vmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 	void *vaddr;
 
 	if (heap->buf_ops.vmap)
-		vaddr = heap->buf_ops.vmap(dmabuf);
-	else {
+		return heap->buf_ops.vmap(dmabuf, map);
 
 	mutex_lock(&buffer->lock);
 	vaddr = ion_buffer_kmap_get(buffer);
 	mutex_unlock(&buffer->lock);
-
-	}
 	if (IS_ERR_OR_NULL(vaddr))
 		return vaddr ? PTR_ERR(vaddr) : -ENOMEM;
 	dma_buf_map_set_vaddr(map, vaddr);
@@ -300,7 +297,7 @@ static void ion_dma_buf_vunmap(struct dma_buf *dmabuf, struct dma_buf_map *map)
 	struct ion_heap *heap = buffer->heap;
 
 	if (heap->buf_ops.vunmap) {
-		heap->buf_ops.vunmap(dmabuf, map->vaddr);
+		heap->buf_ops.vunmap(dmabuf, map);
 		return;
 	}
 
