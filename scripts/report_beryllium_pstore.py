@@ -17,7 +17,7 @@ for path, props in nodes.items():
     print("ramoops node:", path)
     status = strings(props["status"])[0] if "status" in props else "okay"
     print("  effective node status:", status)
-    for name in ("reg", "record-size", "console-size", "pmsg-size"):
+    for name in ("reg", "size", "record-size", "console-size", "pmsg-size"):
         value = props.get(name)
         if value is None:
             print(" ", name, "absent")
@@ -27,8 +27,12 @@ for path, props in nodes.items():
             print(" ", name, "cells:", " ".join(hex(v) for v in cells(value, name)))
     if status not in ("okay", "ok"):
         print("  WARNING: ramoops node is not enabled.")
-    if "reg" not in props:
-        print("  WARNING: no explicit ramoops reg; check reserved-memory linkage.")
+    if "reg" not in props and "size" in props:
+        print("  dynamic reserved-memory request:", " ".join(hex(v) for v in cells(props["size"], "size")))
+    elif "reg" not in props:
+        print("  WARNING: neither fixed reg nor dynamic size is present.")
+    if "no-map" not in props:
+        print("  WARNING: ramoops reservation does not declare no-map.")
     print("  Parent bus address/size cells and memory reservation must be verified separately.")
 if not found:
     print("WARNING: no ramoops node in compiled DTB; persistent boot logs not established.")
