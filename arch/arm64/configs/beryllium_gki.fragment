@@ -68,6 +68,7 @@ CONFIG_LZ4_DECOMPRESS=y
 # SynThink: persist kernel crash/console logs when a valid ramoops region is supplied by DT.
 CONFIG_PSTORE=y
 CONFIG_PSTORE_CONSOLE=y
+CONFIG_PSTORE_PMSG=y
 CONFIG_PSTORE_RAM=y
 
 
@@ -90,3 +91,7 @@ CONFIG_PRINTK_TIME=y
 
 # EBBG FT8719 panel driver; DT selection remains board-specific.
 CONFIG_DRM_PANEL_EBBG_FT8719=y
+
+# Qualcomm upstream DRM/MSM display and Adreno GPU (A630 on SDM845).
+CONFIG_DRM=y
+CONFIG_DRM_MSM=y
