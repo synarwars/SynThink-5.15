@@ -76,10 +76,13 @@ validated boot targets.
 - ION: legacy ION ABI headers were staged in the existing work, but the ION
   allocator implementation is not integrated. Do not report ION/KGSL porting
   as complete.
-- Pstore: kernel pstore/ramoops support is enabled, but a usable ramoops
-  region requires a correctly reserved, non-overlapping memory region and
-  compatible DT/boot configuration. A guessed fixed physical address is
-  unsafe and was intentionally not introduced.
+- Pstore: the supplied ArrowOS MP v2.1 DTB contains a concrete ramoops
+  reservation at `0xb0000000` with a 4 MiB region, record/console/ftrace
+  sizes of 256 KiB, and a 2 MiB pmsg area. The 5.15 Beryllium DTS now mirrors
+  those exact values rather than guessing a new address. CI checks that the
+  range is reserved and does not overlap any other reserved-memory node.
+  This is a diagnostic-enablement change only; persistence still requires
+  the kernel to reach ramoops initialization and must be confirmed on device.
 
 ## 4. Boot failure and diagnostic evidence
 
@@ -172,7 +175,12 @@ conclusion and uploaded artifacts before a flashable release is announced.
 6. Obtain 5.15-origin early-boot diagnostics through a correctly configured
    pstore/ramoops region or serial output; never interpret 4.9 recovery logs
    as 5.15 logs.
-7. Only after the build, packaging, DTB and hardware checks pass, test the
+7. Rebuild with the ArrowOS-matched ramoops reservation, then attempt one
+   controlled MP v2.1 boot. If it restarts, return to recovery and inspect
+   `/sys/fs/pstore` for `dmesg-ramoops` / `console-ramoops` before another
+   flash. If no record appears, ramoops initialization or RAM persistence is
+   still unverified; do not infer a clean boot.
+8. Only after the build, packaging, DTB and hardware checks pass, test the
    MP v2.1 ZIP on device and record boot-to-home, display, touch, storage,
    GPU, root and suspend results.
 8. Port P0 v2, P0 v2.1, P1 v2.1 and P2 v2.1 hardware differences individually
