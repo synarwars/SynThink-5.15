@@ -56,6 +56,21 @@
 
 	/* Reserved memory changes from downstream */
 	reserved-memory {
+		/*
+		 * Match the known-working ArrowOS 13 MP v2.1 ramoops window.
+		 * This range is immediately after ArrowOS ramdump framebuffer
+		 * memory (0xaf000000..0xb0000000) and does not overlap the
+		 * Beryllium firmware reservations listed below.
+		 */
+		ramoops@b0000000 {
+			compatible = "ramoops";
+			reg = <0 0xb0000000 0 0x400000>;
+			record-size = <0x40000>;
+			console-size = <0x40000>;
+			ftrace-size = <0x40000>;
+			pmsg-size = <0x200000>;
+			ecc-size = <0>;
+		};
 		/* Bootloader display splash; keep the full mapped region reserved. */
 		cont_splash_mem: framebuffer@9d400000 {
 			reg = <0 0x9d400000 0 0x2400000>;
