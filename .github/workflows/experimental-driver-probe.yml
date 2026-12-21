@@ -51,5 +51,6 @@ jobs:
             driver-build.log
           if-no-files-found: warn
 # Diagnostic only. No flashable image is produced.
+# Probe revision: ION 5.15 DMA header and vmap adaptation.
 
 # Re-run after ION DMA API compatibility changes.
