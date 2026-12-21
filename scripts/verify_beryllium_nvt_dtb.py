@@ -201,6 +201,30 @@ def main():
         require("regulator-name" in nodes[provider] or lab_ibb or rpmh, f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
         print(f"{supply}: {provider}")
+    # Check the actual compiled display graph, not only the panel compatible.
+    backlight = cells(panel.get("backlight", b""), f"{panel_path}:backlight")
+    require(len(backlight) == 1 and backlight[0] in providers,
+            f"{panel_path}: unresolved backlight")
+    backlight_path = providers[backlight[0]]
+    require_enabled(nodes, backlight_path)
+    endpoints = [path for path in nodes
+                 if path.startswith(panel_path + "/port/")
+                 and path.rsplit("/", 1)[-1].startswith("endpoint")]
+    require(len(endpoints) == 1, f"{panel_path}: expected one display endpoint")
+    endpoint = endpoints[0]
+    remote = cells(nodes[endpoint].get("remote-endpoint", b""),
+                   f"{endpoint}:remote-endpoint")
+    require(len(remote) == 1 and remote[0] in providers,
+            f"{endpoint}: unresolved remote endpoint")
+    remote_path = providers[remote[0]]
+    require_enabled(nodes, remote_path)
+    local_handle = cells(nodes[endpoint].get("phandle",
+                         nodes[endpoint].get("linux,phandle", b"")), endpoint)
+    require(len(local_handle) == 1 and
+            cells(nodes[remote_path].get("remote-endpoint", b""), remote_path) == local_handle,
+            f"{endpoint}: display graph is not reciprocal")
+    print(f"display graph: {endpoint} <-> {remote_path}")
+    print(f"backlight: {backlight_path}")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
     require(len(panel_reset) == 3 and panel_reset[0] != 0 and panel_reset[1:] == [6, 1],
             f"{panel_path}: expected panel reset GPIO 6 active-low")
