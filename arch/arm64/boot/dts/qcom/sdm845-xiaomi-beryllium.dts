@@ -316,6 +316,7 @@
 		compatible = "novatek,nt36672a";
 		reg = <0x62>;
 		vdd-supply = <&vreg_l14a_1p8>;
+		vio-supply = <&vreg_l14a_1p8>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <31 IRQ_TYPE_EDGE_RISING>;
 		reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>;
