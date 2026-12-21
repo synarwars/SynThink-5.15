@@ -106,7 +106,7 @@ static int nt36672a_panel_power_off(struct drm_panel *panel)
 	struct nt36672a_panel *pinfo = to_nt36672a_panel(panel);
 	int ret = 0;
 
-	gpiod_set_value(pinfo->reset_gpio, 1);
+	gpiod_set_value_cansleep(pinfo->reset_gpio, 1);
 
 	ret = regulator_bulk_disable(ARRAY_SIZE(pinfo->supplies), pinfo->supplies);
 	if (ret)
@@ -167,9 +167,9 @@ static int nt36672a_panel_power_on(struct nt36672a_panel *pinfo)
 	 * AOSP, we needed to bump it upto 200ms otherwise we get white screen sometimes.
 	 * FIXME: Try to reduce this 200ms to a lesser value.
 	 */
-	gpiod_set_value(pinfo->reset_gpio, 1);
+	gpiod_set_value_cansleep(pinfo->reset_gpio, 1);
 	msleep(200);
-	gpiod_set_value(pinfo->reset_gpio, 0);
+	gpiod_set_value_cansleep(pinfo->reset_gpio, 0);
 	msleep(200);
 
 	return 0;
@@ -678,13 +678,13 @@ static int nt36672a_panel_remove(struct mipi_dsi_device *dsi)
 	struct nt36672a_panel *pinfo = mipi_dsi_get_drvdata(dsi);
 	int err;
 
-	err = drm_panel_unprepare(&pinfo->base);
-	if (err < 0)
-		dev_err(&dsi->dev, "failed to unprepare panel: %d\n", err);
-
 	err = drm_panel_disable(&pinfo->base);
 	if (err < 0)
 		dev_err(&dsi->dev, "failed to disable panel: %d\n", err);
+
+	err = drm_panel_unprepare(&pinfo->base);
+	if (err < 0)
+		dev_err(&dsi->dev, "failed to unprepare panel: %d\n", err);
 
 	err = mipi_dsi_detach(dsi);
 	if (err < 0)
