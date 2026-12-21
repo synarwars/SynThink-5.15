@@ -7,6 +7,29 @@ from verify_beryllium_nvt_dtb import parse_dtb, strings, cells
 
 EXPECTED_REG = [0, 0xB0000000, 0, 0x400000]
 EXPECTED_RAMDUMP_REG = [0, 0xAF000000, 0, 0x1000000]
+# Required ArrowOS MP v2.1 reserved ranges. The target DTS may split a
+# contiguous vendor range into smaller nodes, so validation checks coverage.
+ARROWOS_REQUIRED_RANGES = [
+    (0x85700000, 0x600000),   # hyp
+    (0x85D00000, 0x200000),   # xbl
+    (0x85FC0000, 0x4940000),  # removed / secure firmware region
+    (0x8AB00000, 0x1400000),  # qseecom
+    (0x8BF00000, 0x500000),   # camera
+    (0x8C400000, 0x10000),    # IPS firmware
+    (0x8C410000, 0x5000),     # IPA GSI
+    (0x8C415000, 0x2000),     # GPU
+    (0x8C500000, 0x1E00000),  # ADSP
+    (0x8E300000, 0x100000),   # WLAN firmware
+    (0x8E400000, 0x7800000),  # modem
+    (0x95C00000, 0x500000),   # Venus/video
+    (0x96100000, 0x800000),   # CDSP
+    (0x96900000, 0x200000),   # MBA
+    (0x96B00000, 0x1400000),  # SLPI
+    (0x97F00000, 0x100000),   # SPSS
+    (0x9D400000, 0x2400000),  # bootloader splash framebuffer
+    (0xAF000000, 0x1000000),  # ramdump framebuffer
+    (0xB0000000, 0x400000),   # ramoops
+]
 EXPECTED_SIZES = {
     "record-size": 0x40000,
     "console-size": 0x40000,
@@ -82,6 +105,18 @@ for index, (start, end, name) in enumerate(ranges):
     for other_start, other_end, other_name in ranges[index + 1:]:
         if start < other_end and other_start < end:
             fail(f"reserved ranges overlap: {name} and {other_name}")
+
+for required_start, required_size in ARROWOS_REQUIRED_RANGES:
+    required_end = required_start + required_size
+    cursor = required_start
+    for start, end, _name in sorted(ranges):
+        if end <= cursor or start > cursor:
+            continue
+        cursor = max(cursor, end)
+        if cursor >= required_end:
+            break
+    if cursor < required_end:
+        fail(f"ArrowOS reserved range is not fully covered: {required_start:#x}..{required_end:#x}")
 
 if not any(name == path and start == 0xB0000000 and end == 0xB0400000
            for start, end, name in ranges):
