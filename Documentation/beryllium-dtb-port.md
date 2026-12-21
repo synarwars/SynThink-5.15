@@ -34,3 +34,37 @@ No five-variant boot validation has been performed.
   GPIO consumer. The common DTS also defines a separate IRQ state.
 - Unresolved: bootloader DTB selection, board-specific differences,
   panel initialization on hardware, and the blinking POCO logo.
+
+## ArrowOS 13 boot image reference audit (2026-12-22)
+
+The supplied ArrowOS 13 `boot.img` was inspected read-only. Its boot header
+is Android v1 with a 4096-byte page size. The kernel payload is 22,779,258
+bytes and the ramdisk is 1,364,576 bytes. The kernel payload is not a plain
+gzip stream: a 15,670,417-byte gzip kernel is followed immediately by 17
+concatenated FDT blobs totaling 7,108,841 bytes.
+
+The five Beryllium entries in that reference image are:
+
+| Board | qcom,board-id | qcom,msm-id |
+|---|---:|---:|
+| P0 v2 | <60 0> | <321 0x20000> |
+| P0 v2.1 | <60 0> | <321 0x20001> |
+| P1 v2.1 | <61 0> | <321 0x20001> |
+| P2 v2.1 | <62 0> | <321 0x20001> |
+| MP v2.1 | <69 0> | <321 0x20001> |
+
+The other 12 FDTs are Qualcomm SDM845 reference boards, not additional
+Beryllium revisions. The current MP v2.1 target DTS uses board ID 69/0 and
+MSM ID 321/0x20001, matching the MP entry in the supplied boot image.
+
+The current recovery package deliberately appends the single MP v2.1 DTB
+after the gzip kernel. The five wrapper DTS files remain experimental and
+are not represented as fully ported or validated board support. Do not
+package the five wrappers as a supported multi-board set until their
+revision-specific hardware nodes and bindings are ported and checked.
+
+The build now runs `scripts/audit_appended_dtb.py` against the exact
+`Image.gz-dtb` payload before packaging. It checks gzip end-of-stream,
+parses each appended FDT, and requires exactly one matching MP v2.1
+board/MSM identity. This validates payload structure and identity only;
+it does not prove the kernel boots or that display/vendor ABI works.
