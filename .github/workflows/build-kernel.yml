@@ -176,7 +176,7 @@ jobs:
           test -s out/Module.symvers
           test ! -s out/modules.order
           file out/arch/arm64/boot/Image.gz
-          find out/arch/arm64/boot/dts -name '*.dtb' -type f | sort | head -50
+          find out/arch/arm64/boot/dts -name '*.dtb' -type f | sort | sed -n '1,50p'
 
       - name: Download BakaSU Manager debug APK
         run: |
