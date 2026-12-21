@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Experimental MP v2.1 Beryllium EBBG panel variant.
+ * Shares the base board's NVT touchscreen and all other hardware.
+ * Panel selection and bootloader selection require hardware validation.
+ */
+#include "sdm845-xiaomi-beryllium.dts"
+
+&beryllium_panel {
+	compatible = "ebbg,ft8719";
+};
