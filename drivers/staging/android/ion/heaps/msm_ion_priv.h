@@ -27,6 +27,9 @@
 #include <uapi/linux/msm_ion.h>
 #include "../ion_private.h"
 
+/* Shared by the heap callbacks and the userspace prefetch interface. */
+struct ion_prefetch_region;
+
 #define ION_ADSP_HEAP_NAME	"adsp"
 #define ION_SYSTEM_HEAP_NAME	"system"
 #define ION_MM_HEAP_NAME	"mm"
