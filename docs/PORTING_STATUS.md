@@ -1,6 +1,6 @@
 # SynThink 5.15 — Porting status
 
-Last consolidated from existing evidence: 2026-12-19
+Last consolidated from existing evidence: 2026-12-22
 Target: POCO F1 / Beryllium / SDM845, Linux 5.15, existing Android ROM/vendor environment based on Linux 4.9.
 
 This is the single status ledger for the 5.15 port. Update the relevant row when a change is made; do not repeat completed ROM extraction or inventory work unless new source changes invalidate it.
@@ -30,6 +30,7 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 | Vendor 4.9 module ABI | NOT COMPATIBLE BY ASSUMPTION | Build required drivers into 5.15 or port compatible implementations. Do not ship 4.9 .ko modules into 5.15. |
 | BakaSU Manual Hook | BUILD CONFIG VERIFIED | Pinned integration and Kconfig checks pass in CI; runtime root grant still untested. |
 | Recovery ZIP / Image.gz-dtb | BUILD VERIFIED | CI #61 passed including package and payload checks. Physical recovery flash and boot remain untested. |
+| Early-boot pstore / ramoops | DTS REGION ADDED; CI VALIDATION PENDING | The 5.15 MP v2.1 DTS now mirrors the exact 4 MiB `0xb0000000` ramoops window and buffer sizes from the supplied ArrowOS MP v2.1 DTB. CI rejects malformed or overlapping reservations; actual 5.15 pstore persistence remains device-unverified. |
 | Physical boot to Android | NOT TESTED / NOT PASSED | Requires a controlled device boot. A green CI run is not a boot test. |
 
 ## Commit plan
