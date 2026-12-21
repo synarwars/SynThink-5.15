@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [recovery/hydra-dump-write]
-    paths: ['.github/workflows/experimental-driver-probe.yml']
+    paths: ['.github/workflows/experimental-driver-probe.yml', 'drivers/staging/android/ion/**', 'drivers/gpu/msm/**']
 permissions:
   contents: read
 jobs:
@@ -51,3 +51,5 @@ jobs:
             driver-build.log
           if-no-files-found: warn
 # Diagnostic only. No flashable image is produced.
+
+# Re-run after ION DMA API compatibility changes.
