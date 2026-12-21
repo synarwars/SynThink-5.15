@@ -21,3 +21,16 @@ Status: incomplete; do not flash these as a new five-board release.
 
 Current target sdm845-xiaomi-beryllium.dts declares board ID 69 0.
 No five-variant boot validation has been performed.
+
+## Panel binding review (2026-12-21)
+- Tianma: tianma,fhd-video matches the NT36672A driver; the fragment
+  enables CONFIG_DRM_PANEL_NOVATEK_NT36672A=y.
+- EBBG: the experimental overlay uses ebbg,ft8719, matching the EBBG
+  driver and its vddio/vddpos/vddneg supply names. The fragment enables
+  CONFIG_DRM_PANEL_EBBG_FT8719=y. This is a source-level match only.
+- EBBG is not automatically selected by board ID. The fitted panel
+  must be established independently before using the overlay.
+- The touch include selects beryllium_ts_irq_active; reset remains a
+  GPIO consumer. The common DTS also defines a separate IRQ state.
+- Unresolved: bootloader DTB selection, board-specific differences,
+  panel initialization on hardware, and the blinking POCO logo.
