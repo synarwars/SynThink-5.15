@@ -56,6 +56,13 @@
 
 	/* Reserved memory changes from downstream */
 	reserved-memory {
+		/* Preserve the ArrowOS Qualcomm ramdump framebuffer reservation. */
+		ramdump_fb_region@af000000 {
+			compatible = "removed-dma-pool";
+			no-map;
+			reg = <0 0xaf000000 0 0x1000000>;
+		};
+
 		/*
 		 * Match the known-working ArrowOS 13 MP v2.1 ramoops window.
 		 * This range is immediately after ArrowOS ramdump framebuffer
