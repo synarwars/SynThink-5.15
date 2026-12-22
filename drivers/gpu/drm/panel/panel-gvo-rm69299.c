@@ -26,21 +26,14 @@
 struct gvo_rm69299 {
 	struct drm_panel panel;
 	struct mipi_dsi_device *dsi;
-	struct regulator_bulk_data supplies[3];
+	struct regulator_bulk_data supplies[2];
 	struct gpio_desc *reset_gpio;
 	bool prepared;
 };
 
 static const char * const gvo_rm69299_supply_names[] = {
 	"vddio",
-	"vddpos",
-	"vddneg",
-};
-
-static const unsigned int gvo_rm69299_supply_loads[] = {
-	62000,
-	100000,
-	100000,
+	"vci",
 };
 
 static inline struct gvo_rm69299 *to_gvo_rm69299(struct drm_panel *panel)
@@ -212,12 +205,10 @@ static int gvo_rm69299_probe(struct mipi_dsi_device *dsi)
 	if (ret)
 		return dev_err_probe(dev, ret, "failed to get panel supplies\n");
 
-	for (i = 0; i < ARRAY_SIZE(ctx->supplies); i++) {
-		ret = regulator_set_load(ctx->supplies[i].consumer,
-					 gvo_rm69299_supply_loads[i]);
-		if (ret)
-			return dev_err_probe(dev, ret, "failed to set panel load\n");
-	}
+	/* VDDIO is the PM8998 L14 rail; VCI is the GPIO35 fixed regulator. */
+	ret = regulator_set_load(ctx->supplies[0].consumer, 62000);
+	if (ret)
+		return dev_err_probe(dev, ret, "failed to set VDDIO load\n");
 
 	ctx->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
 	if (IS_ERR(ctx->reset_gpio))
