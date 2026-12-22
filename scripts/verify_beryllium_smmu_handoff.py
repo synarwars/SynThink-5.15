@@ -24,8 +24,8 @@ require(re.search(r"framebuffer@9d400000\s*\{[^}]*reg\s*=\s*<0\s+0x9d400000\s+0\
 require(re.search(r"framebuffer@9d400000\s*\{[^}]*no-map;", DTS, re.S),
         "splash framebuffer must remain no-map")
 require(re.search(
-    r"ramdump_fb_region@af000000\s*\{[^}]*reg\s*=\s*<0\s+0xaf000000\s+0\s+0x1000000>;"
-    r"[^}]*no-map;", DTS, re.S),
+    r"ramdump_fb_region@af000000\s*\{(?=[^}]*reg\s*=\s*<0\s+0xaf000000\s+0\s+0x1000000>)"
+    r"(?=[^}]*no-map;)[^}]*\}", DTS, re.S),
     "known-good ramdump framebuffer reservation changed")
 require(re.search(
     r"ramoops@b0000000\s*\{(?=[^}]*reg\s*=\s*<0\s+0xb0000000\s+0\s+0x400000>)"
