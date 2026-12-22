@@ -203,7 +203,15 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC="ccache clang" -j"$(nproc)"
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC="ccache clang" -j"$(nproc)" dtbs modules
           ccache --show-stats
-          python3 scripts/verify_beryllium_board_identity.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
+          for dtb in \
+            sdm845-xiaomi-beryllium-p0-v2.dtb \
+            sdm845-xiaomi-beryllium-p0-v2.1.dtb \
+            sdm845-xiaomi-beryllium-p1-v2.1.dtb \
+            sdm845-xiaomi-beryllium-p2-v2.1.dtb \
+            sdm845-xiaomi-beryllium.dtb; do \
+            test -s "out/arch/arm64/boot/dts/qcom/$dtb" \
+            python3 scripts/verify_beryllium_board_identity.py "out/arch/arm64/boot/dts/qcom/$dtb" \
+          done
           python3 scripts/verify_beryllium_nvt_dtb.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb
           python3 scripts/verify_beryllium_ufs_dtb.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb | tee out/beryllium-ufs-report.txt
           python3 scripts/report_beryllium_pstore.py out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb | tee out/beryllium-pstore-report.txt
@@ -252,16 +260,21 @@ jobs:
           test -f "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
           grep -Fq 'dump_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
           grep -Fq 'write_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
-          # Engineering payload for MP v2.1: gzip kernel + one MP DTB.
-          # This ZIP is intentionally labeled UNVALIDATED: the active 4.9
-          # boot image carries five board-specific FDTs, while the 5.15 tree
-          # only has an integrated MP v2.1 hardware description. Do not call
-          # this a device-bootable release until the 5.15 board matrix is ported.
-          # The active 4.9 boot image contains five DTBs; this one-entry
-          # payload is not yet validated against bootloader selection.
+          # Append all five Beryllium board/MSM identities in known-good 4.9 order.
+          # They share the current 5.15 MP v2.1 hardware baseline; revision-specific
+          # downstream hardware deltas remain explicitly unvalidated.
           rm -f "$RUNNER_TEMP/AnyKernel3/Image.gz"
-          cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
-          python3 scripts/audit_appended_dtb.py "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb" --board-id 69 0 --msm-id 321 0x20001
+          DTB_DIR=out/arch/arm64/boot/dts/qcom
+          DTB_FILES=(
+            "$DTB_DIR/sdm845-xiaomi-beryllium-p0-v2.dtb"
+            "$DTB_DIR/sdm845-xiaomi-beryllium-p0-v2.1.dtb"
+            "$DTB_DIR/sdm845-xiaomi-beryllium-p1-v2.1.dtb"
+            "$DTB_DIR/sdm845-xiaomi-beryllium-p2-v2.1.dtb"
+            "$DTB_DIR/sdm845-xiaomi-beryllium.dtb"
+          )
+          for dtb in "${DTB_FILES[@]}"; do test -s "$dtb"; done
+          cat out/arch/arm64/boot/Image.gz "${DTB_FILES[@]}" > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
+          python3 scripts/audit_appended_dtb.py "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 - <<'PY'
           import os, re
           from pathlib import Path
@@ -340,6 +353,10 @@ jobs:
           python3 "$GITHUB_WORKSPACE/scripts/verify_recovery_package.py" \
             --zip "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" \
             --kernel "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image.gz" \
+            --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p0-v2.dtb" \
+            --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p0-v2.1.dtb" \
+            --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p1-v2.1.dtb" \
+            --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p2-v2.1.dtb" \
             --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb"
 
       - name: Upload complete build and recovery package

@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Check that the packaged board identity matches the reference matrix."""
-import json
-from pathlib import Path
+# SPDX-License-Identifier: GPL-2.0
+"""Validate one compiled Beryllium DTB against the board/MSM selection matrix."""
 import sys
-
-# Reuse the same FDT parser as the NVT validation (no external dtc needed).
+from pathlib import Path
 from verify_beryllium_nvt_dtb import parse_dtb, cells
 
-matrix = json.loads(Path("arch/arm64/boot/dts/qcom/beryllium-board-matrix.json").read_text())
+EXPECTED = {
+    ((60, 0), (321, 0x20000)): "P0 v2",
+    ((60, 0), (321, 0x20001)): "P0 v2.1",
+    ((61, 0), (321, 0x20001)): "P1 v2.1",
+    ((62, 0), (321, 0x20001)): "P2 v2.1",
+    ((69, 0), (321, 0x20001)): "MP v2.1",
+}
+if len(sys.argv) != 2:
+    raise SystemExit("usage: verify_beryllium_board_identity.py DTB")
 root = parse_dtb(Path(sys.argv[1]).read_bytes())["/"]
-board = cells(root.get("qcom,board-id", b""), "qcom,board-id")
-msm = cells(root.get("qcom,msm-id", b""), "qcom,msm-id")
-matches = [v["name"] for v in matrix["variants"] if v["board_id"] == board]
-if board != [69, 0] or msm != [321, 0x20001] or matches != ["MP v2.1"]:
-    raise SystemExit(f"Unexpected packaged board identity: {board}, {msm}, {matches}")
-print("Packaged board identity: MP v2.1; other variants remain unverified.")
+board = tuple(cells(root.get("qcom,board-id", b""), "qcom,board-id"))
+msm = tuple(cells(root.get("qcom,msm-id", b""), "qcom,msm-id"))
+name = EXPECTED.get((board, msm))
+if name is None:
+    raise SystemExit(f"Unexpected Beryllium identity: board={board}, msm={msm}")
+print(f"Compiled board identity: {name} board={board} msm={msm}")
