@@ -22,7 +22,7 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 | Boot-chain integration into 5.15 | IN PROGRESS | Verify boot image header/page size, kernel placement, appended DTB handoff, cmdline, init/fstab expectations and AVB/recovery behavior as one chain. No claim of 4.9 vendor ABI compatibility. |
 | Beryllium board DTBs | SOURCE MATRIX RECORDED; TARGET STILL MP-ONLY | `arch/arm64/boot/dts/qcom/beryllium-board-matrix.json` records all five donor variants and source blob IDs from SynThinkV1-5.4. `scripts/verify_beryllium_board_matrix.py` is wired into CI. P0 v2 and P0 v2.1 both declare board-id 60 but use different SDM845 base DTSI revisions; do not select by board-id alone. Target 5.15 still builds only MP v2.1. Actual DTS port and bootloader selection remain pending. |
 | Tianma + Novatek | PARTIAL | Current 5.15 tree has Tianma NT36672A and NT36xxx driver; static validation exists. Runtime firmware path and panel/touch behavior remain unverified. |
-| EBBG + FocalTech | NOT PORTED AS A COMPLETE PAIR | ROM audit identifies EBBG panel variants and vendor FocalTech binding. Current 5.15 source does not establish complete panel/touch support. Port only as a coherent driver + binding + DTS + power-sequencing set. |
+| EBBG + FocalTech | EXPERIMENTAL PANEL DRIVER + DTS OVERLAY; NOT HARDWARE-VALIDATED | FT8719 panel driver and FocalTech touch driver source are present. The EBBG overlay now overrides the base GVO VCI rail with LAB/IBB bias supplies and removes GVO TE wiring. This is source/DT integration only; actual EBBG panel + FocalTech touch hardware pairing and bootloader selection remain unverified. |
 | Adreno 630 KGSL | KGSL SOURCE STAGED; DRIVER NOT PORTED | `include/uapi/linux/msm_kgsl.h` and `include/linux/msm_kgsl.h` imported from SynThinkV1-5.4 with exact donor blob IDs. The donor KGSL subtree is now staged under `drivers/gpu/msm/` with conditional Kconfig/Makefile wiring, but it is not a completed Linux 5.15 port: `CONFIG_QCOM_KGSL` remains disabled. ION implementation is only staged under `reference/beryllium-5.4/ion-source/`; active ION allocator integration, DMA-BUF API adaptation, memory manager, MMU/SMMU, A6xx/GMU dependency closure, firmware and DT integration remain pending. |
 | Firmware inventory | PARTIAL | ROM audit found Adreno 630 firmware names. Verify exact paths and hashes against the 5.15 driver requests. Novatek firmware references still need a confirmed source/path. |
 | UFS, ICE, encryption and mounts | PARTIAL | ROM contract extracted. Confirm resolved 5.15 config and actual drivers/DT support; 4.9 modules must not be assumed loadable. |
@@ -567,3 +567,27 @@ Re-check the Actions page before treating either result as final.
 - Artifact: `SynThink-5.15-Beryllium-release`, 86,783,242 bytes; includes `SynThink-5.15-Beryllium.zip` (21,201,345 bytes), `Image.gz` and diagnostic reports.
 - This is BUILD/PACKAGE + STATIC-DTB PASS only. The artifact is not a device boot pass. KGSL and ION remain disabled/unported; no graphics or vendor ABI runtime claim is made.
 - Branch head has subsequently advanced through documentation-only commits `e3a8b174` and `f5619ba1`; no later kernel payload rebuild is implied by those documentation commits.
+
+
+## Latest update — 2026-12-22 (GVO build and EBBG overlay correction)
+
+- Action #228 completed **SUCCESS** on commit
+  `16029654ff65e29dfb67716c7b1949a9de5d152f`. The job passed board matrix,
+  KGSL and ION safety gates, kernel configuration, kernel compilation,
+  output checks, appended-DTB audit, recovery ZIP packaging and artifact upload.
+- Artifact: `SynThink-5.15-Beryllium-release`, 86,780,873 bytes,
+  SHA-256 digest recorded by GitHub as
+  `c1ca864bbd39e5d122ff738a5809b8b4992963009f6343d285155bbbc65a4c6c`.
+  Artifact expires 2027-01-21. This artifact predates the EBBG overlay
+  correction below and is not the newest source snapshot.
+- Follow-up source audit found the experimental EBBG overlay inherited the
+  base GVO panel's GPIO35 VCI regulator, while the FT8719 driver requests
+  `vddio`, `vddpos`, and `vddneg`. Corrected the overlay to delete
+  `vci-supply`, bind `vddpos` to LAB and `vddneg` to IBB, and remove
+  GVO-only TE/pinctrl properties.
+- Added CI assertions for those EBBG overlay overrides. The corrected source
+  is committed, but its new CI run must pass before treating that overlay
+  change as build-verified.
+- KGSL/Adreno 630 remains deliberately disabled and unported for 5.15;
+  legacy ION allocator remains unported. Do not enable either from config
+  alone. Physical POCO F1 boot and display/touch/GPU runtime remain untested.
