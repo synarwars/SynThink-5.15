@@ -145,5 +145,18 @@
       "path": "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-ebbg-fhd-ft8719-video.dtsi",
       "sha": "2b39daaac42c31fddb9cd5b5a94a3b25728cd32e"
     }
-  ]
+  ],
+  "porting_audit": {
+    "document": "arch/arm64/boot/dts/qcom/BERYLLIUM-5.15-PORT-AUDIT.md",
+    "status": "source-comparison-complete-driver-port-pending",
+    "verified_findings": {
+      "pdc_ranges": "donor v2 ranges already match the Linux 5.15 pdc_intc node",
+      "spmi_ahb_workaround": "donor v2.1 deletion is a no-op because property is absent in the 5.15 base",
+      "smmu_asid_retention": "donor v2.1 deletion is a no-op because property is absent in the 5.15 base",
+      "sdhc_sdr104_wa": "donor v2 deletion is a no-op because property is absent in the 5.15 base",
+      "tlmm_v2": "downstream qcom,sdm845-pinctrl-v2 is not matched by the 5.15 pinctrl driver",
+      "gcc_v2_v2_1": "downstream GCC v2/v2.1 compatibles are not matched by the 5.15 GCC driver"
+    },
+    "policy": "Do not import downstream v2/v2.1 clock, pinctrl, PCIe or GPU overrides until matching 5.15 driver support is ported and reviewed."
+  }
 }
