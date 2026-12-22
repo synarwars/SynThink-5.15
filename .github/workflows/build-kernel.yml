@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: synthink-515-build
-  queue: max
+  cancel-in-progress: true
 
 jobs:
   build:
