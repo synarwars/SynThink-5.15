@@ -287,7 +287,7 @@
 };
 
 &dsi0_out {
-	remote-endpoint = <&gvo_rm69299_in_0>;
+	remote-endpoint = <&tianma_nt36672a_in_0>;
 	data-lanes = <0 1 2 3>;
 };
 
