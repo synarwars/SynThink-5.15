@@ -5,7 +5,8 @@
     "codename": "beryllium",
     "soc": "Qualcomm SDM845",
     "kernel": "Linux 5.15",
-    "rom_vendor_kernel_abi": "Linux 4.9"
+    "rom_vendor_kernel_abi": "Linux 4.9",
+    "panel_port": "GVO RM69299 command-mode panel integrated for MP v2.1; EBBG and Tianma remain separate variants"
   },
   "selection_policy": {
     "status": "reference-only-not-yet-integrated",
@@ -22,7 +23,10 @@
   "variants": [
     {
       "name": "P0 v2",
-      "board_id": [60, 0],
+      "board_id": [
+        60,
+        0
+      ],
       "soc_base": "sdm845-v2.dtsi",
       "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-v2.dts",
       "dts_sha": "03df2c53616325005b13dfcbb1ce76a0cd0efe19",
@@ -33,7 +37,10 @@
     },
     {
       "name": "P0 v2.1",
-      "board_id": [60, 0],
+      "board_id": [
+        60,
+        0
+      ],
       "soc_base": "sdm845-v2.1.dtsi",
       "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-v2.1.dts",
       "dts_sha": "f75b13593542e4e75a7826c96276107e22970a5e",
@@ -44,7 +51,10 @@
     },
     {
       "name": "P1 v2.1",
-      "board_id": [61, 0],
+      "board_id": [
+        61,
+        0
+      ],
       "soc_base": "sdm845-v2.1.dtsi",
       "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1-v2.1.dts",
       "dts_sha": "c56655cab2d718504623cb27a717af9127188346",
@@ -55,7 +65,10 @@
     },
     {
       "name": "P2 v2.1",
-      "board_id": [62, 0],
+      "board_id": [
+        62,
+        0
+      ],
       "soc_base": "sdm845-v2.1.dtsi",
       "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2-v2.1.dts",
       "dts_sha": "1d6c6ab86876ce97a5e1da17c70e1afdfca78c8e",
@@ -66,7 +79,10 @@
     },
     {
       "name": "MP v2.1",
-      "board_id": [69, 0],
+      "board_id": [
+        69,
+        0
+      ],
       "soc_base": "sdm845-v2.1.dtsi",
       "dts": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp-v2.1.dts",
       "dts_sha": "6503931e70e204adb01757bb03892124079ec8f2",
@@ -77,6 +93,11 @@
     }
   ],
   "panel_references": [
+    {
+      "name": "GVO FHD / RM69299 command mode (MP v2.1)",
+      "path": "arch/arm64/boot/dts/xiaomi/common/display/dsi-panel-gvo-fhd-rm69299-cmd.dtsi",
+      "sha": "26017652999357d22cf7c2232a058300fa7820de"
+    },
     {
       "name": "Tianma FHD / Novatek NT36672A",
       "path": "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-tianma-fhd-nt36672a-video.dtsi",
