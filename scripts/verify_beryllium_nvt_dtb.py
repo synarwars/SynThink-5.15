@@ -243,6 +243,22 @@ def main():
     require(len(command_bytes) == 572 and fingerprint == 0xc8a18dfef943e3c4,
             "Tianma DCS writes differ from known-good 4.9 MP v2.1 sequence")
 
+    off_match = re.search(
+        r"static const struct nt36672a_panel_cmd\s+tianma_fhd_video_off_cmds"
+        r"\[\]\s*=\s*\{(.*?)\n\};", driver, re.S)
+    require(off_match is not None, "Tianma panel off-command array is missing")
+    off_entries = re.findall(
+        r"\.data\s*=\s*\{\s*(0x[0-9a-fA-F]+)\s*,\s*(0x[0-9a-fA-F]+)\s*\}",
+        off_match.group(1))
+    off_bytes = bytearray()
+    for command, parameter in off_entries:
+        off_bytes.extend((int(command, 16), int(parameter, 16)))
+    off_fingerprint = 14695981039346656037
+    for byte in off_bytes:
+        off_fingerprint = ((off_fingerprint ^ byte) * 1099511628211) & 0xffffffffffffffff
+    require(len(off_bytes) == 8 and off_fingerprint == 0xdf5f26f3a41a83fe,
+            "Tianma panel off writes differ from known-good 4.9 MP v2.1 sequence")
+
     prepare_match = re.search(
         r"static int nt36672a_panel_prepare\s*\(.*?\n\}", driver, re.S)
     require(prepare_match is not None, "Tianma panel prepare sequence is missing")
@@ -253,6 +269,15 @@ def main():
             "Tianma DCS control order must match known-good 0x29 then 0x11")
     require("msleep(70)" not in prepare[display_on:sleep_out],
             "unexpected delay inserted between the reference 0x29 and 0x11 commands")
+
+    unprepare_match = re.search(
+        r"static int nt36672a_panel_unprepare\s*\(.*?\n\}", driver, re.S)
+    require(unprepare_match is not None, "Tianma panel unprepare sequence is missing")
+    unprepare = unprepare_match.group(0)
+    display_off = unprepare.find("mipi_dsi_dcs_set_display_off")
+    sleep_in = unprepare.find("mipi_dsi_dcs_enter_sleep_mode")
+    require(0 <= display_off < sleep_in,
+            "Tianma power-off control order must be Display OFF then Sleep IN")
 
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
