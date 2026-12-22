@@ -259,6 +259,17 @@ def main():
     require(len(off_bytes) == 8 and off_fingerprint == 0xdf5f26f3a41a83fe,
             "Tianma panel off writes differ from known-good 4.9 MP v2.1 sequence")
 
+    power_match = re.search(
+        r"static int nt36672a_panel_power_on\s*\(.*?\n\}", driver, re.S)
+    require(power_match is not None, "Tianma panel power-on/reset sequence is missing")
+    power_on = power_match.group(0)
+    require(re.search(
+        r"gpiod_set_value_cansleep\(pinfo->reset_gpio,\s*1\);\s*"
+        r"msleep\(200\);\s*"
+        r"gpiod_set_value_cansleep\(pinfo->reset_gpio,\s*0\);\s*"
+        r"msleep\(200\);", power_on, re.S),
+        "Tianma active-low reset must assert then release with the AOSP settle delays")
+
     prepare_match = re.search(
         r"static int nt36672a_panel_prepare\s*\(.*?\n\}", driver, re.S)
     require(prepare_match is not None, "Tianma panel prepare sequence is missing")
