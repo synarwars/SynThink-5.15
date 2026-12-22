@@ -193,9 +193,36 @@ def main():
     require(driver_path.is_file(), "Tianma NT36672A panel driver source is missing")
     driver = driver_path.read_text()
     for token in ("tianma,fhd-video", "MIPI_DSI_MODE_VIDEO",
-                  "MIPI_DSI_MODE_VIDEO_BURST", "161331",
+                  "MIPI_DSI_MODE_VIDEO_BURST", "MIPI_DSI_MODE_VIDEO_HSE",
+                  "MIPI_DSI_CLOCK_NON_CONTINUOUS", "MIPI_DSI_MODE_LPM",
+                  "MIPI_DSI_FMT_RGB888", "161331",
                   "nt36672a_panel_power_on", "tianma_fhd_video_on_cmds_1"):
         require(token in driver, f"Tianma NT36672A driver is missing required video-mode token: {token}")
+
+    # The known-good 4.9 MP v2.1 DTB carries this exact 1080x2246@60 timing.
+    # The 5.15 DRM panel driver must preserve its porch geometry and pixel clock.
+    mode_match = re.search(
+        r"static const struct drm_display_mode tianma_fhd_video_panel_default_mode\\s*=\\s*\\{(.*?)\\n\\};",
+        driver, re.S)
+    require(mode_match is not None, "Tianma default DRM display mode is missing")
+    mode = mode_match.group(1)
+    expected_mode = {
+        ".clock": r"161331",
+        ".hdisplay": r"1080",
+        ".hsync_start": r"1080\\s*\\+\\s*40",
+        ".hsync_end": r"1080\\s*\\+\\s*40\\s*\\+\\s*20",
+        ".htotal": r"1080\\s*\\+\\s*40\\s*\\+\\s*20\\s*\\+\\s*44",
+        ".vdisplay": r"2246",
+        ".vsync_start": r"2246\\s*\\+\\s*15",
+        ".vsync_end": r"2246\\s*\\+\\s*15\\s*\\+\\s*2",
+        ".vtotal": r"2246\\s*\\+\\s*15\\s*\\+\\s*2\\s*\\+\\s*8",
+    }
+    for field, expression in expected_mode.items():
+        require(re.search(re.escape(field) + r"\\s*=\\s*" + expression + r"\\s*,", mode),
+                f"Tianma DRM mode does not match known-good 4.9 timing: {field}")
+    require(re.search(r"\\.lanes\\s*=\\s*4\\s*,", driver),
+            "Tianma NT36672A must use four DSI lanes")
+
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
@@ -208,6 +235,13 @@ def main():
         require("regulator-name" in nodes[provider] or lab_ibb or rpmh,
                 f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
+        if supply == "vddio-supply":
+            minimum = cells(nodes[provider].get("regulator-min-microvolt", b""),
+                            f"{provider}:regulator-min-microvolt")
+            maximum = cells(nodes[provider].get("regulator-max-microvolt", b""),
+                            f"{provider}:regulator-max-microvolt")
+            require(minimum == [1800000] and maximum == [1800000],
+                    "vddio-supply: Tianma logic rail must be fixed at 1.8 V")
         if supply in ("vddpos-supply", "vddneg-supply"):
             expected = "lab" if supply == "vddpos-supply" else "ibb"
             require(provider.rsplit("/", 1)[-1] == expected,
@@ -246,10 +280,19 @@ def main():
     require(len(dsi_phys) == 1, "expected one SDM845 10nm DSI PHY at 0xae94400")
     require_enabled(nodes, dsi_hosts[0][0])
     require_enabled(nodes, dsi_phys[0][0])
-    for path, node, supply in ((dsi_hosts[0][0], dsi_hosts[0][1], "vdda-supply"), (dsi_phys[0][0], dsi_phys[0][1], "vdds-supply")):
+    for path, node, supply, expected_uv in (
+            (dsi_hosts[0][0], dsi_hosts[0][1], "vdda-supply", 1200000),
+            (dsi_phys[0][0], dsi_phys[0][1], "vdds-supply", 880000)):
         ref = cells(node.get(supply, b""), f"{path}:{supply}")
         require(len(ref) == 1 and ref[0] in providers, f"{path}: unresolved {supply}")
-        require_enabled(nodes, providers[ref[0]])
+        provider = providers[ref[0]]
+        require_enabled(nodes, provider)
+        minimum = cells(nodes[provider].get("regulator-min-microvolt", b""),
+                        f"{provider}:regulator-min-microvolt")
+        maximum = cells(nodes[provider].get("regulator-max-microvolt", b""),
+                        f"{provider}:regulator-max-microvolt")
+        require(minimum == [expected_uv] and maximum == [expected_uv],
+                f"{path}:{supply}: expected fixed {expected_uv} uV PHY/host rail")
     require(remote_path.startswith(dsi_hosts[0][0] + "/"), "panel endpoint is not connected to DSI0 host")
     print(f"display graph: {endpoint} <-> {remote_path}")
     print(f"DSI host: {dsi_hosts[0][0]} ; PHY: {dsi_phys[0][0]}")
