@@ -287,3 +287,50 @@ A controlled pack-preserving build requires the original reference DTB pack
 must replace only the MP v2.1 entry and verify every remaining FDT boundary,
 board/MSM identity and payload hash. Until that input and the bootloader
 selection behavior are verified, the package remains an engineering build.
+
+## 11. Currently installed boot-partition baseline — 2026-12-22
+
+The user supplied a read-only 64 MiB dump of the active boot partition while
+the device was running the known-good `4.9.337-Chimera-V4` kernel. The dump
+was inspected without modifying it.
+
+- Partition dump size: 67,108,864 bytes (64 MiB).
+- SHA-256 of the complete dump:
+  `535ff601dc3c40b613a6d23f66729451e5510ed96fe9c0986c2850bf39def68e`.
+- Android boot header: version 1, page size 4096.
+- Header kernel component size: 16,295,881 bytes.
+- Ramdisk size: 1,362,162 bytes.
+- The kernel component begins with a gzip stream of 13,896,703 bytes,
+  followed by exactly five concatenated FDT blobs totaling 2,399,178 bytes.
+- The five FDT sizes are 479,898 bytes for the first entry and 479,820 bytes
+  for each of the remaining four entries.
+
+The active boot-partition DTB inventory is:
+
+| Order | Variant | qcom,board-id | qcom,msm-id |
+|---:|---|---:|---:|
+| 0 | P0 v2 | `60, 0` | `321, 0x20000` |
+| 1 | P0 v2.1 | `60, 0` | `321, 0x20001` |
+| 2 | P1 v2.1 | `61, 0` | `321, 0x20001` |
+| 3 | P2 v2.1 | `62, 0` | `321, 0x20001` |
+| 4 | MP v2.1 | `69, 0` | `321, 0x20001` |
+
+The four non-MP entries differ from the MP entry in root identity metadata;
+the P0 v2 entry also differs in three hardware properties under the SoC
+tree. This is a real five-entry DTB table, not five byte-identical copies.
+The installed image's five-entry inventory is distinct from the separately
+supplied ArrowOS reference image's 17-entry inventory documented above.
+
+The active partition is a stronger reference for the currently booting
+device than an older ROM download, but it is still a Linux 4.9 image. It
+does not prove that the 5.15 bootloader path accepts a one-entry payload.
+The current workflow still packages one MP v2.1 DTB. The one-entry payload
+must remain classified as an engineering build until bootloader selection
+behavior is established. Do not blindly copy the 4.9 DTBs into the 5.15
+kernel: they describe a different kernel/device-tree source and are not
+validated against the 5.15 drivers or bindings.
+
+The reported runtime value `ro.boot.dtb_idx=-1347440721` remains unresolved;
+it must not be treated as a valid zero-based index. The boot dump and its
+hash are diagnostic evidence only and are not committed to the repository.
+
