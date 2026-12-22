@@ -182,44 +182,35 @@ def main():
 
     panel_matches = [(path, node) for path, node in nodes.items() if path.endswith("/panel@0")]
     panel_matches = [(path, node) for path, node in panel_matches
-                     if "gvo,rm69299-1080p-cmd-display" in strings(node.get("compatible", b""))]
-    require(len(panel_matches) == 1, f"expected exactly one GVO RM69299 panel, found {len(panel_matches)}")
+                     if "tianma,fhd-video" in strings(node.get("compatible", b""))]
+    require(len(panel_matches) == 1, f"expected exactly one Tianma NT36672A panel, found {len(panel_matches)}")
     panel_path, panel = panel_matches[0]
     require_enabled(nodes, touch_path)
     require_enabled(nodes, panel_path)
-    driver_path = Path("drivers/gpu/drm/panel/panel-gvo-rm69299.c")
-    require(driver_path.is_file(), "GVO RM69299 panel driver source is missing")
+    driver_path = Path("drivers/gpu/drm/panel/panel-novatek-nt36672a.c")
+    require(driver_path.is_file(), "Tianma NT36672A panel driver source is missing")
     driver = driver_path.read_text()
-    for token in ("gvo,rm69299-1080p-cmd-display", "0xfe, 0x00", "0x51, 0x00, 0x00",
-                  "0x35, 0x00", "mipi_dsi_dcs_exit_sleep_mode",
-                  "mipi_dsi_dcs_set_display_on", "167598",
-                  "MIPI_DSI_MODE_LPM | MIPI_DSI_CLOCK_NON_CONTINUOUS"):
-        require(token in driver, f"GVO RM69299 driver is missing required vendor sequence token: {token}")
-    require("MIPI_DSI_MODE_VIDEO" not in driver,
-            "GVO RM69299 command-mode panel must not be configured as DSI video mode")
-    for supply in ("vddio-supply", "vci-supply"):
+    for token in ("tianma,fhd-video", "MIPI_DSI_MODE_VIDEO",
+                  "MIPI_DSI_MODE_VIDEO_BURST", "161331",
+                  "nt36672a_panel_power_on", "tianma_fhd_video_on_cmds_1"):
+        require(token in driver, f"Tianma NT36672A driver is missing required video-mode token: {token}")
+    for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
         provider = providers[values[0]]
         parent = provider.rsplit("/", 1)[0] or "/"
         lab_ibb = (provider.rsplit("/", 1)[-1] in ("lab", "ibb") and
                    "qcom,pmi8998-lab-ibb" in strings(nodes[parent].get("compatible", b"")))
-        # RPMh regulator children use hardware names (e.g. ldo14) without
-        # regulator-name; the parent identifies the regulator controller.
         rpmh = ("qcom,pm8998-rpmh-regulators" in strings(nodes[parent].get("compatible", b"")) and
-                re.fullmatch(r"(?:ldo|smps|smp|lvs)\d+", provider.rsplit("/", 1)[-1]) is not None)
-        require("regulator-name" in nodes[provider] or lab_ibb or rpmh, f"{supply}: unrecognized regulator provider")
+                re.fullmatch(r"(?:ldo|smps|smp|lvs)\\d+", provider.rsplit("/", 1)[-1]) is not None)
+        require("regulator-name" in nodes[provider] or lab_ibb or rpmh,
+                f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
-        if supply == "vci-supply":
-            require(strings(nodes[provider].get("compatible", b"")) == ["regulator-fixed"],
-                    "VCI must use the GPIO-controlled fixed regulator")
-            require(strings(nodes[provider].get("regulator-name", b"")) == ["disp_vci_vreg"],
-                    "VCI regulator name mismatch")
-            gpio = cells(nodes[provider].get("gpio", b""), f"{provider}:gpio")
-            require(len(gpio) == 3 and gpio[0] in providers and gpio[1:] == [35, 0],
-                    "VCI must use GPIO35 active-high")
+        if supply in ("vddpos-supply", "vddneg-supply"):
+            expected = "lab" if supply == "vddpos-supply" else "ibb"
+            require(provider.rsplit("/", 1)[-1] == expected,
+                    f"{supply}: expected PM8998 {expected} boost regulator")
         print(f"{supply}: {provider}")
-    # Check the actual compiled display graph, not only the panel compatible.
     backlight = cells(panel.get("backlight", b""), f"{panel_path}:backlight")
     require(len(backlight) == 1 and backlight[0] in providers,
             f"{panel_path}: unresolved backlight")
@@ -243,21 +234,11 @@ def main():
             f"{endpoint}: display graph is not reciprocal")
     print(f"display graph: {endpoint} <-> {remote_path}")
     print(f"backlight: {backlight_path}")
-    te_gpio = cells(panel.get("disp-te-gpios", b""), f"{panel_path}:disp-te-gpios")
-    require(len(te_gpio) == 3 and te_gpio[0] in providers and te_gpio[1:] == [10, 0],
-            f"{panel_path}: expected DSI TE GPIO 10 active-high")
-    te_pinctrl = cells(panel.get("pinctrl-0", b""), f"{panel_path}:pinctrl-0")
-    require(len(te_pinctrl) == 1 and te_pinctrl[0] in providers,
-            f"{panel_path}: missing DSI TE pinctrl state")
-    te_state = nodes[providers[te_pinctrl[0]]]
-    require(strings(te_state.get("pins", b"")) == ["gpio10"] and
-            strings(te_state.get("function", b"")) == ["gpio"] and
-            "input-enable" in te_state,
-            f"{panel_path}: DSI TE pin must be GPIO10 input")
+    require("disp-te-gpios" not in panel,
+            f"{panel_path}: video-mode Tianma panel must not require command-mode TE GPIO")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
     require(len(panel_reset) == 3 and panel_reset[0] != 0 and panel_reset[1:] == [6, 1],
             f"{panel_path}: expected panel reset GPIO 6 active-low")
-
     for label, gpio in (("touch reset", touch_reset), ("panel reset", panel_reset)):
         require(gpio[0] in providers, f"{label}: unresolved GPIO controller")
         provider = providers[gpio[0]]
@@ -267,7 +248,7 @@ def main():
     print("DTB validation: PASS")
     print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
     print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")
-    print(f"Panel: {panel_path} — GVO RM69299 command mode, TE GPIO10, 1080x2248, reset GPIO6 active-low")
+    print(f"Panel: {panel_path} — Tianma NT36672A video mode, 1080x2246, reset GPIO6 active-low")
 
 
 if __name__ == "__main__":
