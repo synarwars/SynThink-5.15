@@ -230,15 +230,28 @@ jobs:
       - name: Package single recovery flashable ZIP
         run: |
           set -euo pipefail
+          # Pin AnyKernel3 so upstream changes cannot silently alter boot
+          # unpack/repack behavior between SynThink builds.
+          ANYKERNEL3_COMMIT=41f04bdb4ee30a44e429c2c1131d5e8bb32b15f1
+          rm -rf "$RUNNER_TEMP/AnyKernel3"
+          mkdir -p "$RUNNER_TEMP/AnyKernel3"
+          git -C "$RUNNER_TEMP/AnyKernel3" init
+          git -C "$RUNNER_TEMP/AnyKernel3" remote add origin https://github.com/osm0sis/AnyKernel3.git
+          fetched=0
           for attempt in 1 2 3 4 5; do
-            rm -rf "$RUNNER_TEMP/AnyKernel3"
-            if git -c http.version=HTTP/1.1 clone --depth=1 https://github.com/osm0sis/AnyKernel3.git "$RUNNER_TEMP/AnyKernel3"; then
+            if git -C "$RUNNER_TEMP/AnyKernel3" -c http.version=HTTP/1.1 fetch --depth=1 origin "$ANYKERNEL3_COMMIT"; then
+              fetched=1
               break
             fi
-            echo "AnyKernel3 clone attempt $attempt failed; retrying..."
+            echo "AnyKernel3 fetch attempt $attempt failed; retrying..."
             sleep $((attempt * 10))
           done
+          test "$fetched" = 1
+          git -C "$RUNNER_TEMP/AnyKernel3" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/AnyKernel3" rev-parse HEAD)" = "$ANYKERNEL3_COMMIT"
           test -f "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
+          grep -Fq 'dump_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
+          grep -Fq 'write_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
           # Engineering payload for MP v2.1: gzip kernel + one MP DTB.
           # The active 4.9 boot image contains five DTBs; this one-entry
           # payload is not yet validated against bootloader selection.
