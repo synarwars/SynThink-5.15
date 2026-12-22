@@ -52,7 +52,7 @@ The fifth DTB selects the Tianma NT36672A video panel and contains the legacy Qu
 - Positive/negative panel rails: LAB and IBB at 5.5 V.
 - Backlight: PMI8998 WLED.
 - DSI host: `0xae94000`; PHY: `0xae94400`.
-- Bootloader splash framebuffer reservation: `0x9d400000..0x9f800000` (36 MiB, no-map).
+- Bootloader splash framebuffer reservation: `0x9d400000..0x9f800000` (36 MiB). The 4.9 reference DTB has the range but does not set `no-map`; 5.15 deliberately marks it `no-map` as in the upstream Beryllium mainline DTS patch, to reserve the bootloader splash framebuffer.
 - Ramdump framebuffer reservation: `0xaf000000..0xb0000000` (16 MiB, no-map).
 - Ramoops reservation: `0xb0000000..0xb0400000` (4 MiB), with 256 KiB console and ftrace buffers and a 2 MiB pmsg buffer.
 - Panel init command payload in the legacy DTB: 2592 bytes (288 packets).
@@ -62,6 +62,8 @@ The fifth DTB selects the Tianma NT36672A video panel and contains the legacy Qu
 - The legacy reset is GPIO 6, physical low then high. The 5.15 driver uses the same active-low polarity and retains 200 ms assert/release settle delays from its AOSP bring-up; CI guards the GPIO polarity and pulse order.
 
 The 5.15 mainline DRM panel driver uses the same active resolution and porch geometry, with a 161331 kHz DRM mode clock (derived from the 1080+40+20+44 by 2246+15+2+8 timing at 60 Hz), RGB888, four lanes, video burst/HSE, low-power command transfer, and non-continuous clock. The legacy DTB does not store an explicit pixel-clock property, so the running 4.9 `panel_info` string's trailing `147160` must not be assumed to be the DRM pixel clock without confirming that driver's field semantics.
+
+The 4.9 reference DTB reserves the splash range but omits `no-map`; the 5.15 tree retains `no-map` deliberately. The upstream Beryllium DTS patch explicitly adds the same `0x9d400000 / 0x02400000` region with `no-map` under `reserved-memory` ([upstream patch](https://lkml.rescloud.iu.edu/2301.3/04291.html)). A separate upstream SDM845 change documents that reserving the bootloader splash framebuffer prevents an SMMU context fault ([upstream fix](https://android.googlesource.com/kernel/common/+/110e70fccce4f22b53986ae797d665ffb1950aa6)). This is therefore an intentional mainline safety difference, not a reason to remove the reservation.
 
 CI now checks the 5.15 panel mode geometry against this known-good baseline and checks the panel/DSI supply voltages: VDDIO 1.8 V, LAB/IBB 5.5 V, DSI host 1.2 V, and DSI PHY 0.88 V. These are static source/DTB checks, not proof of runtime panel bring-up.
 
