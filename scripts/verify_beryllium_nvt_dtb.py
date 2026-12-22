@@ -223,6 +223,37 @@ def main():
     require(re.search(r"\.lanes\s*=\s*4\s*,", driver),
             "Tianma NT36672A must use four DSI lanes")
 
+    # All 286 two-byte panel writes must match the known-good 4.9 MP v2.1
+    # DTB's ordered DCS payload exactly (FNV-1a is a compact regression guard).
+    command_bytes = bytearray()
+    for array_name in ("tianma_fhd_video_on_cmds_1", "tianma_fhd_video_on_cmds_2"):
+        array_match = re.search(
+            r"static const struct nt36672a_panel_cmd\s+" + array_name +
+            r"\[\]\s*=\s*\{(.*?)\n\};", driver, re.S)
+        require(array_match is not None, f"missing Tianma command array: {array_name}")
+        entries = re.findall(
+            r"\.data\s*=\s*\{\s*(0x[0-9a-fA-F]+)\s*,\s*(0x[0-9a-fA-F]+)\s*\}",
+            array_match.group(1))
+        require(bool(entries), f"empty Tianma command array: {array_name}")
+        for command, parameter in entries:
+            command_bytes.extend((int(command, 16), int(parameter, 16)))
+    fingerprint = 14695981039346656037
+    for byte in command_bytes:
+        fingerprint = ((fingerprint ^ byte) * 1099511628211) & 0xffffffffffffffff
+    require(len(command_bytes) == 572 and fingerprint == 0xc8a18dfef943e3c4,
+            "Tianma DCS writes differ from known-good 4.9 MP v2.1 sequence")
+
+    prepare_match = re.search(
+        r"static int nt36672a_panel_prepare\s*\(.*?\n\}", driver, re.S)
+    require(prepare_match is not None, "Tianma panel prepare sequence is missing")
+    prepare = prepare_match.group(0)
+    display_on = prepare.find("mipi_dsi_dcs_set_display_on")
+    sleep_out = prepare.find("mipi_dsi_dcs_exit_sleep_mode")
+    require(0 <= display_on < sleep_out,
+            "Tianma DCS control order must match known-good 0x29 then 0x11")
+    require("msleep(70)" not in prepare[display_on:sleep_out],
+            "unexpected delay inserted between the reference 0x29 and 0x11 commands")
+
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
