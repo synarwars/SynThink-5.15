@@ -286,7 +286,7 @@
 		disp-te-gpios = <&tlmm 10 GPIO_ACTIVE_HIGH>;
 
 		port {
-			tianma_nt36672a_in_0: endpoint {
+			gvo_rm69299_in_0: endpoint {
 				remote-endpoint = <&dsi0_out>;
 			};
 		};
@@ -294,7 +294,7 @@
 };
 
 &dsi0_out {
-	remote-endpoint = <&tianma_nt36672a_in_0>;
+	remote-endpoint = <&gvo_rm69299_in_0>;
 	data-lanes = <0 1 2 3>;
 };
 
