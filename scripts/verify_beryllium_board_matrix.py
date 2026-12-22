@@ -50,8 +50,12 @@ def main():
 
     panels = data.get("panel_references", [])
     expected_panels = {
-        "Tianma FHD / Novatek NT36672A": "dsi-panel-tianma-fhd-nt36672a-video.dtsi",
-        "EBBG FHD / FocalTech FT8719": "dsi-panel-ebbg-fhd-ft8719-video.dtsi",
+        "GVO FHD / RM69299 command mode (MP v2.1)":
+            "arch/arm64/boot/dts/xiaomi/common/display/dsi-panel-gvo-fhd-rm69299-cmd.dtsi",
+        "Tianma FHD / Novatek NT36672A":
+            "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-tianma-fhd-nt36672a-video.dtsi",
+        "EBBG FHD / FocalTech FT8719":
+            "arch/arm64/boot/dts/xiaomi/beryllium/display/dsi-panel-ebbg-fhd-ft8719-video.dtsi",
     }
     if len(panels) != len(expected_panels):
         fail("panel reference count mismatch")
@@ -59,8 +63,7 @@ def main():
         fail("panel reference names mismatch")
     for panel in panels:
         name = panel["name"]
-        expected_path = ("arch/arm64/boot/dts/xiaomi/beryllium/display/"
-                         + expected_panels[name])
+        expected_path = expected_panels[name]
         if panel.get("path") != expected_path:
             fail(f"{name}: unexpected donor panel path")
         if not re.fullmatch(r"[0-9a-f]{40}", panel.get("sha", "")):
@@ -77,8 +80,11 @@ def main():
         fail("target root compatible changed; review target DTB selection")
     if not re.search(r"qcom,board-id\s*=\s*<69\s+0>;", target):
         fail("current target is no longer explicitly MP v2.1 board-id 69")
+    if 'compatible = "gvo,rm69299-1080p-cmd-display";' not in target:
+        fail("current MP v2.1 target must select the GVO RM69299 panel")
 
     print("Beryllium donor board matrix: PASS (5 reference variants)")
+    print("Panel references: GVO RM69299 MP v2.1 target plus Tianma/EBBG donor variants.")
     print("Target integration: MP v2.1 only; P0/P1/P2 variants are NOT ported.")
     print("Guard: P0 v2 and P0 v2.1 both use board-id 60 but different SDM845 base DTSI.")
     print("No multi-board boot support is claimed by this check.")
