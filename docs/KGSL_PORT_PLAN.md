@@ -4,7 +4,7 @@
 
 KGSL donor source is staged under drivers/gpu/msm/ and conditionally wired
 into Kconfig and Makefile. It is not yet a working Linux 5.15 driver.
-ION source is also staged, with initial dma-buf callback adaptations.
+ION donor source is staged only under `reference/beryllium-5.4/ion-source/`; it is not active target code and no dma-buf callback adaptation has been integrated yet.
 Both CONFIG_ION and CONFIG_QCOM_KGSL remain disabled pending compilation,
 dependency closure, device tree, firmware and runtime validation.
 See [PORTING_STATUS.md](PORTING_STATUS.md) for the overall ledger.
