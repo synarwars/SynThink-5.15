@@ -185,6 +185,8 @@ jobs:
           grep -q '^CONFIG_QCOM_COMMAND_DB=y' out/.config
           grep -q '^CONFIG_QCOM_RPMH=y' out/.config
           grep -q '^CONFIG_QCOM_RPMHPD=y' out/.config
+          grep -q '^CONFIG_COMMON_CLK=y' out/.config
+          grep -q '^CONFIG_QCOM_CLK_RPMH=y' out/.config
           grep -q '^CONFIG_REGULATOR_QCOM_RPMH=y' out/.config
           grep -q '^CONFIG_SPMI_MSM_PMIC_ARB=y' out/.config
           grep -q '^CONFIG_PINCTRL_QCOM_SPMI_PMIC=y' out/.config
