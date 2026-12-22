@@ -23,6 +23,25 @@ require(re.search(r"framebuffer@9d400000\s*\{[^}]*reg\s*=\s*<0\s+0x9d400000\s+0\
         "bootloader splash framebuffer range changed")
 require(re.search(r"framebuffer@9d400000\s*\{[^}]*no-map;", DTS, re.S),
         "splash framebuffer must remain no-map")
+require(re.search(
+    r"ramdump_fb_region@af000000\s*\{[^}]*reg\s*=\s*<0\s+0xaf000000\s+0\s+0x1000000>;"
+    r"[^}]*no-map;", DTS, re.S),
+    "known-good ramdump framebuffer reservation changed")
+require(re.search(
+    r"ramoops@b0000000\s*\{(?=[^}]*reg\s*=\s*<0\s+0xb0000000\s+0\s+0x400000>)"
+    r"(?=[^}]*record-size\s*=\s*<0x40000>)"
+    r"(?=[^}]*console-size\s*=\s*<0x40000>)"
+    r"(?=[^}]*ftrace-size\s*=\s*<0x40000>)"
+    r"(?=[^}]*pmsg-size\s*=\s*<0x200000>)[^}]*\}", DTS, re.S),
+    "known-good ramoops reservation or buffer sizes changed")
+# The three reference ranges must remain disjoint and correctly adjacent.
+splash = (0x9d400000, 0x2400000)
+ramdump = (0xaf000000, 0x1000000)
+ramoops = (0xb0000000, 0x400000)
+require(splash[0] + splash[1] <= ramdump[0],
+        "splash and ramdump framebuffer reservations overlap")
+require(ramdump[0] + ramdump[1] == ramoops[0],
+        "ramdump framebuffer and ramoops reservations must remain adjacent")
 
 # Qualcomm cfg_probe must snapshot bootloader-programmed valid stream matches
 # before the core reset, so the driver's software S2CR state can restore the
