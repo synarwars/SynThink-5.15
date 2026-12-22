@@ -200,7 +200,6 @@ static int gvo_rm69299_probe(struct mipi_dsi_device *dsi)
 	ctx->dsi = dsi;
 	for (i = 0; i < ARRAY_SIZE(ctx->supplies); i++) {
 		ctx->supplies[i].supply = gvo_rm69299_supply_names[i];
-		ret = 0;
 	}
 
 	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(ctx->supplies),
@@ -243,12 +242,13 @@ static int gvo_rm69299_probe(struct mipi_dsi_device *dsi)
 	return 0;
 }
 
-static void gvo_rm69299_remove(struct mipi_dsi_device *dsi)
+static int gvo_rm69299_remove(struct mipi_dsi_device *dsi)
 {
 	struct gvo_rm69299 *ctx = mipi_dsi_get_drvdata(dsi);
 
 	mipi_dsi_detach(dsi);
 	drm_panel_remove(&ctx->panel);
+	return 0;
 }
 
 static const struct of_device_id gvo_rm69299_of_match[] = {
