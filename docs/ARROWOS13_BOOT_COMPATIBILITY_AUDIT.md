@@ -59,7 +59,11 @@ validated boot targets.
   `GVO FHD RM69299 CMD`. The 5.15 MP DTS now uses
   `gvo,rm69299-1080p-cmd-display` and a dedicated DRM panel driver ported
   from the owner's SynThinkV1-5.4 GVO command table (brightness/TE, exit
-  sleep, display-on, reset timing and 1080x2248@60 timings). The unrelated
+  sleep, display-on, reset timing and 1080x2248@60 timings). Its power rails
+  now match the supplied MP v2.1 DTB: PM8998 L14 VDDIO plus the GPIO35
+  active-high fixed VCI regulator; it no longer reuses the Tianma LAB/IBB
+  panel rails. The upstream DSI host is configured for command mode and TE
+  GPIO10. The unrelated
   Tianma NT36672A panel driver is not selected for this MP v2.1 build.
   EBBG FT8719 remains a separate experimental panel overlay.
 - EBBG panel path: experimental `ebbg,ft8719` overlay and
