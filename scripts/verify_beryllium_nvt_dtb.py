@@ -192,8 +192,11 @@ def main():
     driver = driver_path.read_text()
     for token in ("gvo,rm69299-1080p-cmd-display", "0x51, 0x00, 0x00",
                   "0x35, 0x00", "mipi_dsi_dcs_exit_sleep_mode",
-                  "mipi_dsi_dcs_set_display_on", "167598"):
+                  "mipi_dsi_dcs_set_display_on", "167598",
+                  "MIPI_DSI_MODE_LPM | MIPI_DSI_CLOCK_NON_CONTINUOUS"):
         require(token in driver, f"GVO RM69299 driver is missing required vendor sequence token: {token}")
+    require("MIPI_DSI_MODE_VIDEO" not in driver,
+            "GVO RM69299 command-mode panel must not be configured as DSI video mode")
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
