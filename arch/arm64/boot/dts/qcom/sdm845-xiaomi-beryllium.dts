@@ -145,6 +145,16 @@
 		};
 	};
 
+	/* GVO RM69299 VCI rail from ArrowOS MP v2.1 (GPIO35). */
+	disp_vci_vreg: disp-vci-vreg {
+		compatible = "regulator-fixed";
+		regulator-name = "disp_vci_vreg";
+		startup-delay-us = <4000>;
+		regulator-boot-on;
+		enable-active-high;
+		gpio = <&tlmm 35 GPIO_ACTIVE_HIGH>;
+	};
+
 	vreg_s4a_1p8: vreg-s4a-1p8 {
 		compatible = "regulator-fixed";
 		regulator-name = "vreg_s4a_1p8";
@@ -265,8 +275,7 @@
 		reg = <0>;
 		backlight = <&pmi8998_wled>;
 		vddio-supply = <&vreg_l14a_1p8>;
-		vddpos-supply = <&lab>;
-		vddneg-supply = <&ibb>;
+		vci-supply = <&disp_vci_vreg>;
 
 		#address-cells = <1>;
 		#size-cells = <0>;
