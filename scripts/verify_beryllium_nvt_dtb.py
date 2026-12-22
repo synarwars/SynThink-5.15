@@ -141,6 +141,7 @@ def require_enabled(nodes, path):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--skip-board-identity", action="store_true", help="validate shared hardware wiring while checking identity separately")
     parser.add_argument("dtb", type=Path)
     args = parser.parse_args()
     nodes = parse_dtb(args.dtb.read_bytes())
@@ -150,10 +151,11 @@ def main():
     require(root is not None, "root node missing")
     require(strings(root.get("compatible", b""))[:2] == ["xiaomi,beryllium", "qcom,sdm845"],
             "root compatible does not identify Xiaomi Beryllium / SDM845")
-    require(cells(root.get("qcom,board-id", b""), "qcom,board-id") == [69, 0],
-            "expected MP v2.1 board-id <69 0>")
-    require(cells(root.get("qcom,msm-id", b""), "qcom,msm-id") == [321, 0x20001],
-            "expected MP v2.1 msm-id <321 0x20001>")
+    board_id = cells(root.get("qcom,board-id", b""), "qcom,board-id")
+    msm_id = cells(root.get("qcom,msm-id", b""), "qcom,msm-id")
+    if not args.skip_board_identity:
+        require(board_id == [69, 0], "expected MP v2.1 board-id <69 0>")
+        require(msm_id == [321, 0x20001], "expected MP v2.1 msm-id <321 0x20001>")
 
     touch_matches = [(path, node) for path, node in nodes.items() if path.endswith("/novatek@62")]
     require(len(touch_matches) == 1, f"expected exactly one Novatek @0x62 node, found {len(touch_matches)}")
@@ -238,7 +240,19 @@ def main():
     require(len(local_handle) == 1 and
             cells(nodes[remote_path].get("remote-endpoint", b""), remote_path) == local_handle,
             f"{endpoint}: display graph is not reciprocal")
+    dsi_hosts = [(path, node) for path, node in nodes.items() if path.endswith("/dsi@ae94000") and "qcom,mdss-dsi-ctrl" in strings(node.get("compatible", b""))]
+    dsi_phys = [(path, node) for path, node in nodes.items() if path.endswith("/dsi-phy@ae94400") and "qcom,dsi-phy-10nm" in strings(node.get("compatible", b""))]
+    require(len(dsi_hosts) == 1, "expected one SDM845 DSI0 host at 0xae94000")
+    require(len(dsi_phys) == 1, "expected one SDM845 10nm DSI PHY at 0xae94400")
+    require_enabled(nodes, dsi_hosts[0][0])
+    require_enabled(nodes, dsi_phys[0][0])
+    for path, node, supply in ((dsi_hosts[0][0], dsi_hosts[0][1], "vdda-supply"), (dsi_phys[0][0], dsi_phys[0][1], "vdds-supply")):
+        ref = cells(node.get(supply, b""), f"{path}:{supply}")
+        require(len(ref) == 1 and ref[0] in providers, f"{path}: unresolved {supply}")
+        require_enabled(nodes, providers[ref[0]])
+    require(remote_path.startswith(dsi_hosts[0][0] + "/"), "panel endpoint is not connected to DSI0 host")
     print(f"display graph: {endpoint} <-> {remote_path}")
+    print(f"DSI host: {dsi_hosts[0][0]} ; PHY: {dsi_phys[0][0]}")
     print(f"backlight: {backlight_path}")
     require("disp-te-gpios" not in panel,
             f"{panel_path}: video-mode Tianma panel must not require command-mode TE GPIO")
@@ -252,7 +266,7 @@ def main():
         require(cells(nodes[provider].get("#gpio-cells", b""), provider) == [2], f"{label}: expected two GPIO argument cells")
         require_enabled(nodes, provider)
     print("DTB validation: PASS")
-    print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
+    print(f"Board identity: board-id {board_id}, msm-id {msm_id}")
     print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")
     print(f"Panel: {panel_path} — Tianma NT36672A video mode, 1080x2246, reset GPIO6 active-low")
 
