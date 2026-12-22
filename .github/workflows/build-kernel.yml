@@ -151,10 +151,13 @@ jobs:
           grep -Fq 'interrupts = <31 IRQ_TYPE_EDGE_RISING>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'reset-gpio =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'compatible = "tianma,fhd-video"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'compatible = "gvo,rm69299-1080p-cmd-display"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddio-supply = <&vreg_l14a_1p8>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'vddpos-supply = <&lab>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'vci-supply = <&disp_vci_vreg>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'disp-te-gpios = <&tlmm 10 GPIO_ACTIVE_HIGH>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'gpio = <&tlmm 35 GPIO_ACTIVE_HIGH>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          ! grep -Fq 'vddpos-supply = <&lab>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          ! grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'vddi0-supply' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq '{ .compatible = "novatek,nt36672a" }' drivers/input/touchscreen/nt36xxx.c
           grep -Fq 'const: tianma,fhd-video' Documentation/devicetree/bindings/display/panel/novatek,nt36672a.yaml
