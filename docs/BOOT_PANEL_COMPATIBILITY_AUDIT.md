@@ -9,7 +9,7 @@ Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack repo
 - Build #43 for commit `178ca3cbfae9620f687ebc88aa7a882f17a75c3f` on `audit/nvt-dt-schema` completed successfully (run `50362280872`). All 13 steps passed, including kernel/DTB/modules compilation, compiled-FDT validation, recovery ZIP creation, archive checks, and artifact upload.
 - Build #43 artifact ID: `17257326536`; size 101,011,920 bytes; SHA-256 `e60c5f986edb759a79aaee8ded3c48fb6aa347bd4a8fc05bd6aa3e950d363cf1`.
 - The downloaded outer artifact and nested recovery ZIP were inspected. The nested ZIP passed integrity testing, contains `Image.gz-dtb`, and its shipped `anykernel.sh` uses Beryllium / A-only `boot`, `split_boot`, and `flash_boot`; unrelated example edits for tuna/init.rc are absent.
-- Build #43's compiled DTB validator printed **DTB validation: PASS** for the configured MP v2.1 identity and NVT/Tianma wiring.
+- Build #43's compiled DTB validator printed **DTB validation: PASS** for the earlier NVT/Tianma configuration. That panel selection has since been superseded by the GVO RM69299 MP v2.1 port described below; Build #43 does not validate the new GVO driver.
 - Build #42 on `main` also succeeded but predates these branch-only changes.
 - This is build/package/static archive evidence only. No physical boot, display, touchscreen, suspend/wake, camera, modem, USB, charging, thermal, or stress-test evidence exists.
 
@@ -42,8 +42,8 @@ Current target DTS:
 - Touch driver: `drivers/input/touchscreen/nt36xxx.c`.
 
 Assessment:
-- Source/config/build integration: PRESENT / CI BUILD PASSED.
-- Compiled MP v2.1 DTB assertions: PASS.
+- Source/config integration: PRESENT; current GVO build validation is PENDING.
+- Compiled MP v2.1 DTB assertions for GVO/VCI/TE: PENDING current workflow result.
 - Correct panel/touch pairing on the actual handset: NOT DEVICE VERIFIED.
 - DT2W/DT2S and wake IRQ behavior: NOT IMPLEMENTED AS AN INDEPENDENT, VERIFIED USER-CONTROLLABLE FEATURE.
 - Suspend/resume and long-duration touch stability: NOT TESTED.
