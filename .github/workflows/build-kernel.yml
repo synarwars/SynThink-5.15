@@ -239,8 +239,9 @@ jobs:
             sleep $((attempt * 10))
           done
           test -f "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
-          # Match the user's proven AnyKernel3 package layout: one Image.gz-dtb
-          # payload containing the gzip kernel followed by the Beryllium DTB.
+          # Engineering payload for MP v2.1: gzip kernel + one MP DTB.
+          # The active 4.9 boot image contains five DTBs; this one-entry
+          # payload is not yet validated against bootloader selection.
           rm -f "$RUNNER_TEMP/AnyKernel3/Image.gz"
           cat out/arch/arm64/boot/Image.gz out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb > "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
           python3 scripts/audit_appended_dtb.py "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb" --board-id 69 0 --msm-id 321 0x20001
