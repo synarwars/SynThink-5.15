@@ -52,6 +52,9 @@ The fifth DTB selects the Tianma NT36672A video panel and contains the legacy Qu
 - Positive/negative panel rails: LAB and IBB at 5.5 V.
 - Backlight: PMI8998 WLED.
 - DSI host: `0xae94000`; PHY: `0xae94400`.
+- Bootloader splash framebuffer reservation: `0x9d400000..0x9f800000` (36 MiB, no-map).
+- Ramdump framebuffer reservation: `0xaf000000..0xb0000000` (16 MiB, no-map).
+- Ramoops reservation: `0xb0000000..0xb0400000` (4 MiB), with 256 KiB console and ftrace buffers and a 2 MiB pmsg buffer.
 - Panel init command payload in the legacy DTB: 2592 bytes (288 packets).
 - The 286 two-byte DCS writes are byte-for-byte and order-for-order identical to the two 5.15 driver command arrays (572 bytes; FNV-1a 64-bit `0xc8a18dfef943e3c4`).
 - The two remaining legacy control commands are Display ON (`0x29`) followed by Sleep OUT (`0x11`). The 5.15 panel driver was corrected to use this same order.
