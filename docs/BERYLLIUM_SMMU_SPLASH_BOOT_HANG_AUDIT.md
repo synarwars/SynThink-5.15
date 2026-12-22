@@ -35,6 +35,32 @@ system that is otherwise continuing to boot.
 Reference: upstream Linux Beryllium support discussion, patch v6:
 https://www.mail-archive.com/linux-kernel%40vger.kernel.org/msg2288276.html
 
+## Linux 5.15 source re-check (2026-12-22)
+
+The target tree already contains the important Qualcomm SMMU stream-mapping
+preservation path; this is not an absent-driver-patch finding:
+
+- `qcom_smmu_cfg_probe()` reads valid bootloader-programmed SMR entries.
+- It copies each valid stream ID and mask into the driver's software state
+  and marks the corresponding S2CR as BYPASS.
+- The core calls `arm_smmu_device_cfg_probe()` before
+  `arm_smmu_device_reset()`, allowing the reset path to restore the
+  captured stream state rather than blindly losing the bootloader mapping.
+- The Beryllium DTS keeps `apps_smmu` enabled and reserves the splash range
+  `0x9d400000..0x9f800000` with `no-map`.
+
+This matches the upstream Qualcomm SMMU mechanism added to preserve
+bootloader-programmed stream mappings. Therefore, do **not** blindly import
+that patch again or disable SMMU. The remaining uncertainty is whether the
+actual bootloader's display stream mapping/range is compatible with the
+runtime DT and whether a separate SMMU/SCM/display failure occurs on this
+device.
+
+A new CI source guard, `scripts/verify_beryllium_smmu_handoff.py`, checks
+these invariants and is wired into `.github/workflows/build-kernel.yml`.
+It is a regression guard, not runtime validation or a fix for the observed
+bootloop.
+
 ## Current tree checks
 
 - Main DTS enables `apps_smmu`.
@@ -61,7 +87,9 @@ https://www.mail-archive.com/linux-kernel%40vger.kernel.org/msg2288276.html
 
 ## Conclusion
 
-SMMU/splash handoff is now a documented high-priority boot investigation
-item. No speculative global SMMU disable or framebuffer-address change is
-made in this commit. Kernel build success must remain separate from hardware
-boot validation.
+SMMU/splash handoff remains a high-priority diagnostic item, but the
+upstream stream-mapping preservation mechanism is already present in the
+5.15 source. A CI guard now protects that implementation and the splash
+reservation from accidental regression. No speculative global SMMU disable
+or framebuffer-address change is made. Runtime boot validation is still
+required.
