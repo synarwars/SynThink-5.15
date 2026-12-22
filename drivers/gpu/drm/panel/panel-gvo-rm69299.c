@@ -135,14 +135,12 @@ static int gvo_rm69299_unprepare(struct drm_panel *panel)
 	if (ret < 0)
 		dev_err(panel->dev, "failed to turn display off: %d\n", ret);
 
-	/* Vendor command table specifies 120 ms before enter-sleep. */
-	msleep(120);
-
 	ret = mipi_dsi_dcs_enter_sleep_mode(dsi);
 	if (ret < 0)
 		dev_err(panel->dev, "failed to enter sleep mode: %d\n", ret);
 
-	msleep(120);
+	/* Vendor off table specifies a 60 ms post-sleep delay. */
+	msleep(60);
 	gvo_rm69299_power_off(ctx);
 	ctx->prepared = false;
 
