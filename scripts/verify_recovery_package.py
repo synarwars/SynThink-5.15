@@ -75,7 +75,7 @@ with zipfile.ZipFile(a.zip) as z:
     for token in ("device.name1=beryllium", "BLOCK=/dev/block/by-name/boot", "do.systemless=1", "NO_MAGISK_CHECK=1;", "dump_boot;", "write_boot;"):
         assert token in sh, f"missing installer setting: {token}"
     active = "\n".join(line for line in sh.splitlines() if not line.lstrip().startswith("#"))
-    assert not re.search(r"(?m)^\\s*BLOCK=boot\\s*;?$", active), "installer uses a bare partition name instead of a device path"
+    assert not re.search(r"(?m)^\s*BLOCK=boot\s*;?$", active), "installer uses a bare partition name instead of a device path"
     assert len(re.findall(r"(?m)^\s*dump_boot\s*;", active)) == 1
     assert len(re.findall(r"(?m)^\s*write_boot\s*;", active)) == 1
 print("Recovery ZIP and exact ordered five-DTB Image.gz-dtb payload: OK")
