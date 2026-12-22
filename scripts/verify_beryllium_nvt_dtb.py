@@ -190,7 +190,7 @@ def main():
     driver_path = Path("drivers/gpu/drm/panel/panel-gvo-rm69299.c")
     require(driver_path.is_file(), "GVO RM69299 panel driver source is missing")
     driver = driver_path.read_text()
-    for token in ("gvo,rm69299-1080p-cmd-display", "0x51, 0x00, 0x00",
+    for token in ("gvo,rm69299-1080p-cmd-display", "0xfe, 0x00", "0x51, 0x00, 0x00",
                   "0x35, 0x00", "mipi_dsi_dcs_exit_sleep_mode",
                   "mipi_dsi_dcs_set_display_on", "167598",
                   "MIPI_DSI_MODE_LPM | MIPI_DSI_CLOCK_NON_CONTINUOUS"):
