@@ -202,25 +202,25 @@ def main():
     # The known-good 4.9 MP v2.1 DTB carries this exact 1080x2246@60 timing.
     # The 5.15 DRM panel driver must preserve its porch geometry and pixel clock.
     mode_match = re.search(
-        r"static const struct drm_display_mode tianma_fhd_video_panel_default_mode\\s*=\\s*\\{(.*?)\\n\\};",
+        r"static const struct drm_display_mode tianma_fhd_video_panel_default_mode\s*=\s*\{(.*?)\n\};",
         driver, re.S)
     require(mode_match is not None, "Tianma default DRM display mode is missing")
     mode = mode_match.group(1)
     expected_mode = {
         ".clock": r"161331",
         ".hdisplay": r"1080",
-        ".hsync_start": r"1080\\s*\\+\\s*40",
-        ".hsync_end": r"1080\\s*\\+\\s*40\\s*\\+\\s*20",
-        ".htotal": r"1080\\s*\\+\\s*40\\s*\\+\\s*20\\s*\\+\\s*44",
+        ".hsync_start": r"1080\s*\+\s*40",
+        ".hsync_end": r"1080\s*\+\s*40\s*\+\s*20",
+        ".htotal": r"1080\s*\+\s*40\s*\+\s*20\s*\+\s*44",
         ".vdisplay": r"2246",
-        ".vsync_start": r"2246\\s*\\+\\s*15",
-        ".vsync_end": r"2246\\s*\\+\\s*15\\s*\\+\\s*2",
-        ".vtotal": r"2246\\s*\\+\\s*15\\s*\\+\\s*2\\s*\\+\\s*8",
+        ".vsync_start": r"2246\s*\+\s*15",
+        ".vsync_end": r"2246\s*\+\s*15\s*\+\s*2",
+        ".vtotal": r"2246\s*\+\s*15\s*\+\s*2\s*\+\s*8",
     }
     for field, expression in expected_mode.items():
-        require(re.search(re.escape(field) + r"\\s*=\\s*" + expression + r"\\s*,", mode),
+        require(re.search(re.escape(field) + r"\s*=\s*" + expression + r"\s*,", mode),
                 f"Tianma DRM mode does not match known-good 4.9 timing: {field}")
-    require(re.search(r"\\.lanes\\s*=\\s*4\\s*,", driver),
+    require(re.search(r"\.lanes\s*=\s*4\s*,", driver),
             "Tianma NT36672A must use four DSI lanes")
 
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
