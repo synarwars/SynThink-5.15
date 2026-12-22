@@ -8,4 +8,17 @@
 
 &beryllium_panel {
 	compatible = "ebbg,ft8719";
+
+	/*
+	 * FT8719 uses the positive/negative bias rails, not the GVO GPIO35 VCI.
+	 * Override the base GVO regulator wiring for this experimental variant.
+	 */
+	/delete-property/ vci-supply;
+	vddpos-supply = <&lab>;
+	vddneg-supply = <&ibb>;
+
+	/* FT8719 is video mode and does not consume the GVO TE GPIO. */
+	/delete-property/ disp-te-gpios;
+	/delete-property/ pinctrl-0;
+	/delete-property/ pinctrl-names;
 };
