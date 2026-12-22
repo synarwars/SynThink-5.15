@@ -227,7 +227,7 @@ jobs:
           unzip -o "$RUNNER_TEMP/Manager-debug.zip" -d dist/bakasu-manager
           find dist/bakasu-manager -type f -name '*.apk' -print -quit | grep -q .
 
-      - name: Package single recovery flashable ZIP
+      - name: Package engineering recovery ZIP (hardware boot not validated)
         run: |
           set -euo pipefail
           # Pin AnyKernel3 so upstream changes cannot silently alter boot
@@ -253,6 +253,10 @@ jobs:
           grep -Fq 'dump_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
           grep -Fq 'write_boot() {' "$RUNNER_TEMP/AnyKernel3/tools/ak3-core.sh"
           # Engineering payload for MP v2.1: gzip kernel + one MP DTB.
+          # This ZIP is intentionally labeled UNVALIDATED: the active 4.9
+          # boot image carries five board-specific FDTs, while the 5.15 tree
+          # only has an integrated MP v2.1 hardware description. Do not call
+          # this a device-bootable release until the 5.15 board matrix is ported.
           # The active 4.9 boot image contains five DTBs; this one-entry
           # payload is not yet validated against bootloader selection.
           rm -f "$RUNNER_TEMP/AnyKernel3/Image.gz"
@@ -321,27 +325,27 @@ jobs:
           # Reject shell quoting/syntax errors before packaging the recovery ZIP.
           sh -n "$RUNNER_TEMP/AnyKernel3/anykernel.sh"
           cd "$RUNNER_TEMP/AnyKernel3"
-          zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" . -x '.git/*' 'README.md' 'LICENSE'
-          unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'dump_boot;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'do.systemless=1'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Fq 'write_boot;'
-          unzip -l "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" | grep -Eq '[[:space:]]Image.gz-dtb$'
-          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file'
-          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" anykernel.sh | grep -Eq '^[[:space:]]*(split_boot|flash_boot)[[:space:]]*;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" Image.gz-dtb | cmp - "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
-          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip"
+          zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" . -x '.git/*' 'README.md' 'LICENSE'
+          unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip"
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'dump_boot;'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'do.systemless=1'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'write_boot;'
+          unzip -l "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" | grep -Eq '[[:space:]]Image.gz-dtb$'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Eq 'init.tuna.rc|fstab.tuna|replace_string init.rc|append_file'
+          ! unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Eq '^[[:space:]]*(split_boot|flash_boot)[[:space:]]*;'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" Image.gz-dtb | cmp - "$RUNNER_TEMP/AnyKernel3/Image.gz-dtb"
+          test -s "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip"
           python3 "$GITHUB_WORKSPACE/scripts/verify_recovery_package.py" \
-            --zip "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium.zip" \
+            --zip "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" \
             --kernel "$GITHUB_WORKSPACE/out/arch/arm64/boot/Image.gz" \
             --dtb "$GITHUB_WORKSPACE/out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dtb"
 
       - name: Upload complete build and recovery package
         uses: actions/upload-artifact@v4
         with:
-          name: SynThink-5.15-Beryllium-release
+          name: SynThink-5.15-Beryllium-engineering-UNVALIDATED
           if-no-files-found: error
           retention-days: 30
           path: |
@@ -353,5 +357,5 @@ jobs:
             out/Module.symvers
             out/modules.order
             out/.config
-            SynThink-5.15-Beryllium.zip
+            SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip
             dist/bakasu-manager/**/*.apk
