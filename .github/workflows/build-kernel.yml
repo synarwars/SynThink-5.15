@@ -146,6 +146,12 @@ jobs:
           grep -q '^CONFIG_BLK_DEV_DM=y' out/.config
           grep -q '^CONFIG_DM_CRYPT=y' out/.config
           grep -q '^CONFIG_DM_DEFAULT_KEY=y' out/.config
+          # The known-good ROM fstab mounts verified system/vendor partitions
+          # in first stage; require the device-mapper verity stack in the kernel.
+          grep -q '^CONFIG_DM_VERITY=y' out/.config
+          grep -q '^CONFIG_DM_VERITY_FEC=y' out/.config
+          grep -q '^CONFIG_DM_BOW=y' out/.config
+          grep -q '^CONFIG_DM_SNAPSHOT=y' out/.config
           grep -q '^CONFIG_EXT4_FS=y' out/.config
           grep -q '^CONFIG_F2FS_FS=y' out/.config
           grep -q '^CONFIG_FS_ENCRYPTION=y' out/.config
