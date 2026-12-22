@@ -591,3 +591,14 @@ Re-check the Actions page before treating either result as final.
 - KGSL/Adreno 630 remains deliberately disabled and unported for 5.15;
   legacy ION allocator remains unported. Do not enable either from config
   alone. Physical POCO F1 boot and display/touch/GPU runtime remain untested.
+
+## Latest checkpoint — 2026-12-22 (Build #267)
+
+- Branch: `recovery/hydra-dump-write`.
+- Build #267 commit: `1fedd0f0c161159918dd4f9d2df2d6e2ed9b91b8`.
+- The resolved configuration stage passed. The PMIC/RPMh dependency chain is now selected, including `CONFIG_COMMON_CLK`, `CONFIG_COMMON_CLK_QCOM`, `CONFIG_QCOM_CLK_RPMH`, RPMh regulator/power-domain support, SPMI PMIC arbiter and PMIC pinctrl. The CI assertions for these symbols all passed.
+- At the time of this update, the kernel compile is still running. No build/package pass or hardware boot pass is claimed yet.
+- The current main Beryllium DTS selects Tianma NT36672A video mode, with VDDIO from PM8998 L14 and panel bias from LAB/IBB. This replaces the stale GVO panel description in the earlier boot-chain note.
+- The recovery package workflow appends five raw FDT blobs after the gzip kernel and runs `scripts/audit_appended_dtb.py` plus `scripts/verify_recovery_package.py`. The five board IDs are included, but all wrappers currently share the same main hardware DTS baseline; do not equate five IDs with five independently ported hardware revisions.
+- ROM-side storage baseline remains first-stage EXT4 mounts for system/system_ext/vendor and EXT4/F2FS userdata alternatives with ICE. No evidence in the extracted ROM contract currently establishes a `super`/logical-partition layout; Device Mapper kernel support alone is not evidence of dynamic partitions.
+- Documentation synchronized in commits `6be1c0f7` (`BOOT_CHAIN_COMPATIBILITY.md`) and `081fd72c` (`recovery/README.md`). These documentation-only commits do not trigger the kernel build workflow.
