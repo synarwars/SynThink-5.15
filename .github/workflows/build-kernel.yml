@@ -369,7 +369,7 @@ jobs:
           zip -r9 "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" . -x '.git/*' 'README.md' 'LICENSE'
           unzip -t "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip"
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'dump_boot;'
-          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'BLOCK=boot'
+          unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'BLOCK=/dev/block/by-name/boot'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'do.systemless=1'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'NO_MAGISK_CHECK=1;'
           unzip -p "$GITHUB_WORKSPACE/SynThink-5.15-Beryllium-ENGINEERING-UNVALIDATED.zip" anykernel.sh | grep -Fq 'write_boot;'
