@@ -202,7 +202,7 @@ def main():
         lab_ibb = (provider.rsplit("/", 1)[-1] in ("lab", "ibb") and
                    "qcom,pmi8998-lab-ibb" in strings(nodes[parent].get("compatible", b"")))
         rpmh = ("qcom,pm8998-rpmh-regulators" in strings(nodes[parent].get("compatible", b"")) and
-                re.fullmatch(r"(?:ldo|smps|smp|lvs)\\d+", provider.rsplit("/", 1)[-1]) is not None)
+                re.fullmatch(r"(?:ldo|smps|smp|lvs)\d+", provider.rsplit("/", 1)[-1]) is not None)
         require("regulator-name" in nodes[provider] or lab_ibb or rpmh,
                 f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
