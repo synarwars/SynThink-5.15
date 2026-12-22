@@ -1,7 +1,7 @@
 # Beryllium boot and touchscreen compatibility audit
 
 Updated: 2026-12-19  
-Priority: boot the NVT/Tianma configuration first; do not include FTS/EBBG in this initial boot target.  
+Priority: boot the supplied ArrowOS MP v2.1 hardware pairing: GVO RM69299 panel plus Novatek NT36672A touchscreen. Keep FTS/EBBG as a separate, unvalidated variant.  
 Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack reporting Linux 4.9.
 
 ## CI evidence
@@ -18,7 +18,7 @@ Target: POCO F1 / Beryllium, Linux 5.15 kernel on existing ROM/vendor stack repo
 The user identifies https://github.com/synarwars/SynThinkV1-5.4 as the physically boot-tested donor. Audited main revision: c4dbc6cb205c12497d8c9810641ff560d6785fe2 (Linux 5.4.302).
 
 - compile.sh defaults to VARIANT=se; patches/fstab/fstab-default.patch defines system, system_ext, and vendor, mapping system_ext to /dev/block/platform/soc/1d84000.ufshc/by-name/cust. Treat this as the user's known-good System-Ext mapping reference, then verify against the target ROM's fstab and partition map.
-- The P0 DTS selects dsi_tianma_fhd_nt36672a_video as qcom,dsi-default-panel and carries a separate EBBG FT8719 panel node.
+- The donor P0 DTS selects dsi_tianma_fhd_nt36672a_video and carries a separate EBBG FT8719 panel node. This is donor P0 behavior, not the actual supplied ArrowOS MP v2.1 panel selection; the user's MP v2.1 boot image selects GVO FHD RM69299 command mode.
 - The same DTS contains Novatek novatek@62 and FocalTech focaltech@38 nodes. It documents NVT-before-FTS probe order because a failed NVT ID probe releases shared GPIOs for FTS. Preserve this arbitration behavior when porting.
 - Board config enables vendor NVT and FTS drivers (CONFIG_TOUCHSCREEN_NT36XXX_MI845=y, CONFIG_TOUCHSCREEN_FTS_MI=y).
 - Build #25 on main succeeded and produced flash ZIP artifact 17255401793; this is CI build/package evidence. The physical boot claim is user-reported, not CI-reported.
@@ -28,18 +28,18 @@ The user identifies https://github.com/synarwars/SynThinkV1-5.4 as the physicall
 
 The user's ROM is confirmed to use System-Ext. The 5.4 donor maps system_ext to the cust partition in its default fstab patch. The target 5.15 build must compare this mapping to the actual ROM fstab/by-name table. The recovery kernel installer targets only the A-only boot partition; it must never flash system_ext or cust.
 
-## NVT / Tianma path
+## MP v2.1 GVO / NVT path
 
-Current DTS:
-- Panel compatible: `tianma,fhd-video`.
+Current target DTS:
+- Panel compatible: `gvo,rm69299-1080p-cmd-display`.
 - Touch compatible: `novatek,nt36672a`.
 - I2C address: `0x62`.
 - Touch IRQ: TLMM GPIO 31, edge-rising.
 - Touch reset: TLMM GPIO 32, active-high; DTS uses `reset-gpios` to match the driver's descriptor lookup.
-- Panel supplies: `vddio`, `vddpos`, `vddneg`.
-- Panel reset: TLMM GPIO 6, active-low.
+- Panel supplies: PM8998 L14 `vddio` plus GPIO35 active-high fixed `vci`.
+- Panel reset: TLMM GPIO 6, active-low; TE: TLMM GPIO 10, active-high.
+- Panel driver: `drivers/gpu/drm/panel/panel-gvo-rm69299.c`, command mode, 1080x2248@60.
 - Touch driver: `drivers/input/touchscreen/nt36xxx.c`.
-- Panel driver: `drivers/gpu/drm/panel/panel-novatek-nt36672a.c`.
 
 Assessment:
 - Source/config/build integration: PRESENT / CI BUILD PASSED.
@@ -48,11 +48,11 @@ Assessment:
 - DT2W/DT2S and wake IRQ behavior: NOT IMPLEMENTED AS AN INDEPENDENT, VERIFIED USER-CONTROLLABLE FEATURE.
 - Suspend/resume and long-duration touch stability: NOT TESTED.
 
-## NVT boot priority and validation
+## MP v2.1 boot priority and validation
 
-- Initial boot target: existing Tianma panel plus Novatek NT36672A touchscreen only.
+- Initial boot target: GVO RM69299 command-mode panel plus Novatek NT36672A touchscreen, matching the supplied ArrowOS MP v2.1 DTB.
 - FTS/EBBG is deliberately out of scope for the first boot image until its own driver, panel DTB, and power sequence are complete.
-- The compiled-FDT script checks the selected MP v2.1 identity and selected wiring. It is not a substitute for comparing the exact phone's ROM DTB and GPIO/pinctrl configuration.
+- The compiled-FDT script checks the selected MP v2.1 identity, GVO panel binding, VDDIO/VCI regulators, reset and TE GPIOs, and NVT touch wiring. It is not a substitute for physical panel/touch validation.
 - Do not call NVT boot-safe until the exact handset boots with display/touch, suspend/resume, storage, radio, USB and charging verified.
 
 ## FTS / EBBG path
@@ -91,6 +91,6 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 - This does not implement EBBG support or establish boot success. No device test performed.
 
 
-### GVO RM69299 command-table correction — 2026-12-22
+### GVO RM69299 command-table port — 2026-12-22
 
-The MP v2.1 GVO panel's donor DTSI begins its on-command table with the DCS page-select write `FE 00`, before brightness `51 00 00`, TE enable `35 00`, sleep-out `11`, and display-on `29`. The first 5.15 panel-driver revision omitted that page-select write. The driver now sends it first, and the DTB/driver CI gate checks for the sequence token so a later edit cannot silently drop it. This is a source-level sequence correction; panel power-on still requires device validation.
+The MP v2.1 GVO panel's donor DTSI begins its on-command table with the DCS page-select write `FE 00`, before brightness `51 00 00`, TE enable `35 00`, sleep-out `11`, and display-on `29`. The 5.15 panel driver now sends this exact order with the 10 ms and 120 ms delays. The off path sends display-off then sleep-in with the 60 ms delay. The DSI host is configured for command mode; VDDIO/VCI and reset/TE GPIOs match the supplied ArrowOS MP v2.1 DTB. CI checks the source/config/DTB wiring. This remains a source-level port until the panel is validated on device.
