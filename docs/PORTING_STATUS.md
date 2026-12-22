@@ -30,7 +30,7 @@ This is the single status ledger for the 5.15 port. Update the relevant row when
 | Vendor 4.9 module ABI | NOT COMPATIBLE BY ASSUMPTION | Build required drivers into 5.15 or port compatible implementations. Do not ship 4.9 .ko modules into 5.15. |
 | BakaSU Manual Hook | BUILD CONFIG VERIFIED | Pinned integration and Kconfig checks pass in CI; runtime root grant still untested. |
 | Recovery ZIP / Image.gz-dtb | BUILD VERIFIED | CI #61 passed including package and payload checks. Physical recovery flash and boot remain untested. |
-| Early-boot pstore / reserved memory | DTS PORT ADDED; CI VALIDATION PENDING | The 5.15 MP v2.1 DTS now mirrors ArrowOS's 16 MiB `0xaf000000` ramdump framebuffer reservation plus the 4 MiB `0xb0000000` ramoops window and buffer sizes. CI verifies coverage of all 19 ArrowOS MP v2.1 reserved intervals and rejects malformed or overlapping reservations; actual 5.15 pstore persistence remains device-unverified. |
+| Early-boot pstore / reserved memory | STATIC DTB + CI PASS; DEVICE UNVERIFIED | Build #203 passed the exact ArrowOS MP v2.1 16 MiB `0xaf000000` ramdump framebuffer reservation, 4 MiB `0xb0000000` ramoops window, buffer-size checks, and coverage of all 19 reserved intervals with no overlap. The generated DTB report confirms the ramoops node is enabled. Actual pstore persistence still requires a failed-boot test on device. |
 | Physical boot to Android | NOT TESTED / NOT PASSED | Requires a controlled device boot. A green CI run is not a boot test. |
 
 ## Commit plan
@@ -557,3 +557,13 @@ Re-check the Actions page before treating either result as final.
 - Owner reports #139 still fails to boot: POCO logo blinks and returns to a stuck logo. Physical boot failure confirmed by owner; exact failure stage and cause unknown.
 - GitHub Actions #139 (07de4f21) completed successfully; this is not a device boot pass. Do not treat #139 as bootable.
 - Priority: recover with known-working boot image if needed; obtain early boot logs (pstore/ramoops or recovery-accessible last_kmsg if available) and compare actual #139 boot image with known-working ROM boot image. No targeted fix or new boot pass claimed. Preserve NVT/Tianma MP v2.1 priority.
+
+
+## Latest build verification — 2026-12-22
+
+- GitHub Actions **#203** completed SUCCESS for source commit `9c2cab9d95f76feff5dca279ce8a09b8f609c9cf`.
+- Verified checks: donor board matrix, KGSL fail-closed gate, staged ION ABI gate, kernel configuration/build, Beryllium board identity, Novatek DT checks, UFS static DT checks, reserved-memory/pstore checks, appended-DTB audit, ZIP integrity and exact payload comparison.
+- Appended-DTB audit reports exactly one FDT in the flashable payload, selected as Xiaomi Pocophone F1 with board `[69, 0]` and MSM `[321, 131073]`.
+- Artifact: `SynThink-5.15-Beryllium-release`, 86,783,242 bytes; includes `SynThink-5.15-Beryllium.zip` (21,201,345 bytes), `Image.gz` and diagnostic reports.
+- This is BUILD/PACKAGE + STATIC-DTB PASS only. The artifact is not a device boot pass. KGSL and ION remain disabled/unported; no graphics or vendor ABI runtime claim is made.
+- Branch head has subsequently advanced through documentation-only commits `e3a8b174` and `f5619ba1`; no later kernel payload rebuild is implied by those documentation commits.
