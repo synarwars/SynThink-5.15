@@ -312,7 +312,7 @@ jobs:
           s = re.sub(r"^device.name2=.*$", "device.name2=Pocophone F1", s, flags=re.M)
           for n in range(3, 6):
               s = re.sub(rf"^device.name{n}=.*$", f"device.name{n}=", s, flags=re.M)
-          s = re.sub(r"^BLOCK=.*$", "BLOCK=boot", s, flags=re.M)
+          s = re.sub(r"^BLOCK=.*$", "BLOCK=/dev/block/by-name/boot", s, flags=re.M)
           s = re.sub(r"^IS_SLOT_DEVICE=.*$", "IS_SLOT_DEVICE=0", s, flags=re.M)
           s = re.sub(r"^do.systemless=.*$", "do.systemless=1", s, flags=re.M)
           s = re.sub(r"^PATCH_VBMETA_FLAG=.*$", "", s, flags=re.M)
