@@ -26,7 +26,7 @@ assert len(dtbs) == 5, f"expected five DTBs, found {len(dtbs)}"
 assert kernel[:2] == bytes([31, 139]), "kernel is not gzip"
 with gzip.open(a.kernel, "rb") as stream:
     header = stream.read(64)
-    assert len(header) == 64 and header[56:60] == b"ARM" + bytes([64]), "not an arm64 Image"
+    assert len(header) == 64 and header[56:60] == b"ARM\\x64", "not an arm64 Image"
     for _ in iter(lambda: stream.read(1024 * 1024), b""):
         pass
 
