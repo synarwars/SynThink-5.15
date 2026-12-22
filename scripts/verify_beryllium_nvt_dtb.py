@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0
-"""Validate the compiled MP v2.1 Beryllium DTB's NVT/Tianma wiring."""
+"""Validate the compiled MP v2.1 Beryllium NVT touch and GVO RM69299 panel wiring."""
 
 import argparse
 import re
@@ -182,11 +182,18 @@ def main():
 
     panel_matches = [(path, node) for path, node in nodes.items() if path.endswith("/panel@0")]
     panel_matches = [(path, node) for path, node in panel_matches
-                     if "tianma,fhd-video" in strings(node.get("compatible", b""))]
-    require(len(panel_matches) == 1, f"expected exactly one Tianma NT36672A panel, found {len(panel_matches)}")
+                     if "gvo,rm69299-1080p-cmd-display" in strings(node.get("compatible", b""))]
+    require(len(panel_matches) == 1, f"expected exactly one GVO RM69299 panel, found {len(panel_matches)}")
     panel_path, panel = panel_matches[0]
     require_enabled(nodes, touch_path)
     require_enabled(nodes, panel_path)
+    driver_path = Path("drivers/gpu/drm/panel/panel-gvo-rm69299.c")
+    require(driver_path.is_file(), "GVO RM69299 panel driver source is missing")
+    driver = driver_path.read_text()
+    for token in ("gvo,rm69299-1080p-cmd-display", "0x51, 0x00, 0x00",
+                  "0x35, 0x00", "mipi_dsi_dcs_exit_sleep_mode",
+                  "mipi_dsi_dcs_set_display_on", "167598"):
+        require(token in driver, f"GVO RM69299 driver is missing required vendor sequence token: {token}")
     for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
@@ -238,7 +245,7 @@ def main():
     print("DTB validation: PASS")
     print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
     print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")
-    print(f"Panel: {panel_path} — Tianma FHD video, vddio/vddpos/vddneg, reset 6 active-low")
+    print(f"Panel: {panel_path} — GVO RM69299 1080x2248, vddio/vddpos/vddneg, reset 6 active-low")
 
 
 if __name__ == "__main__":
