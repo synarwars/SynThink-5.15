@@ -197,7 +197,7 @@ def main():
         require(token in driver, f"GVO RM69299 driver is missing required vendor sequence token: {token}")
     require("MIPI_DSI_MODE_VIDEO" not in driver,
             "GVO RM69299 command-mode panel must not be configured as DSI video mode")
-    for supply in ("vddio-supply", "vddpos-supply", "vddneg-supply"):
+    for supply in ("vddio-supply", "vci-supply"):
         values = cells(panel.get(supply, b""), f"{panel_path}:{supply}")
         require(len(values) == 1 and values[0] in providers, f"{panel_path}: unresolved {supply}")
         provider = providers[values[0]]
@@ -210,6 +210,14 @@ def main():
                 re.fullmatch(r"(?:ldo|smps|smp|lvs)\d+", provider.rsplit("/", 1)[-1]) is not None)
         require("regulator-name" in nodes[provider] or lab_ibb or rpmh, f"{supply}: unrecognized regulator provider")
         require_enabled(nodes, provider)
+        if supply == "vci-supply":
+            require(strings(nodes[provider].get("compatible", b"")) == ["regulator-fixed"],
+                    "VCI must use the GPIO-controlled fixed regulator")
+            require(strings(nodes[provider].get("regulator-name", b"")) == ["disp_vci_vreg"],
+                    "VCI regulator name mismatch")
+            gpio = cells(nodes[provider].get("gpio", b""), f"{provider}:gpio")
+            require(len(gpio) == 3 and gpio[0] in providers and gpio[1:] == [35, 0],
+                    "VCI must use GPIO35 active-high")
         print(f"{supply}: {provider}")
     # Check the actual compiled display graph, not only the panel compatible.
     backlight = cells(panel.get("backlight", b""), f"{panel_path}:backlight")
