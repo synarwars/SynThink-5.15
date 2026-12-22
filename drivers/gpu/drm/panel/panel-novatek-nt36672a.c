@@ -162,10 +162,9 @@ static int nt36672a_panel_power_on(struct nt36672a_panel *pinfo)
 		return ret;
 
 	/*
-	 * As per downstream kernel, Reset sequence of Tianma FHD panel requires the panel to
-	 * be out of reset for 10ms, followed by being held in reset for 10ms. But for Android
-	 * AOSP, we needed to bump it upto 200ms otherwise we get white screen sometimes.
-	 * FIXME: Try to reduce this 200ms to a lesser value.
+	 * reset-gpios is active-low: logical 1 asserts reset (physical low), then
+	 * logical 0 releases it (physical high). Keep the 200ms pulse/settle
+	 * delays used by the AOSP bring-up to avoid intermittent white screens.
 	 */
 	gpiod_set_value_cansleep(pinfo->reset_gpio, 1);
 	msleep(200);
