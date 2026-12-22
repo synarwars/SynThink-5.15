@@ -201,3 +201,8 @@ bootable release**. The reference boot image analysis and static payload
 audit are recorded; MP v2.1 identity matches the reference DTB. The POCO-logo
 reboot loop remains unresolved until the packaging/DTB contract, early boot,
 display/vendor compatibility and actual device boot are validated.
+
+
+## Build #203 result — 2026-12-22
+
+GitHub Actions #203 passed for commit `9c2cab9d95f76feff5dca279ce8a09b8f609c9cf`. The packaged payload contains one appended FDT and the audit selected Xiaomi Pocophone F1 (board ID 69, MSM ID 321 / 0x20001). The exact packaged `Image.gz-dtb` was compared byte-for-byte with the build output and the recovery ZIP passed its integrity test. The pstore report confirms the ArrowOS ramdump and ramoops reservations and no reserved-memory overlap. These checks prove the build/package/static DTB contracts only; they do not establish a successful physical boot.
