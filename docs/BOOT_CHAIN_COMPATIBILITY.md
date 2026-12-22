@@ -38,7 +38,7 @@ Important limitation: the current selected DTS uses board-id 69 / msm-id 321:0x2
 3. **AVB/vbmeta:** the ROM includes AVB0 vbmeta. The current installer has automatic vbmeta handling disabled/neutralized by its chosen script. Do not assume AVB behavior is harmless; verify the target ROM's boot verification state and recovery procedure.
 4. **Vendor ABI:** Linux 4.9 vendor modules cannot be assumed loadable on Linux 5.15. Required functions must be built into 5.15 or ported with compatible interfaces.
 5. **First-stage mounts and encryption:** the 5.15 kernel must retain UFS, filesystem, inline crypto/ICE and Android interfaces expected by the existing ramdisk.
-6. **MP v2.1 panel:** the base DTS now selects the GVO RM69299 command panel, matching the supplied ArrowOS MP v2.1 DTB. Its dedicated driver uses the donor GVO init sequence and panel timing; display, TE, brightness and rail behavior still require device validation.
+6. **MP v2.1 panel:** the base DTS now selects the GVO RM69299 command panel, matching the supplied ArrowOS MP v2.1 DTB. Its dedicated driver uses the donor GVO init sequence and panel timing; VDDIO uses PM8998 L14, VCI uses the GPIO35 fixed regulator, and the DSI host receives TE GPIO10. Display, TE, brightness and rail behavior still require device validation.
 7. **Board-specific reserved memory:** the current MP v2.1 DTS mirrors ArrowOS's `0xaf000000` / 16 MiB ramdump framebuffer reservation and the adjacent `0xb0000000` / 4 MiB ramoops reservation. CI checks both ranges and rejects overlaps. This does not yet prove pstore persistence after a failed 5.15 boot.
 
 ## Validation status
