@@ -602,3 +602,23 @@ Re-check the Actions page before treating either result as final.
 - The recovery package workflow appends five raw FDT blobs after the gzip kernel and runs `scripts/audit_appended_dtb.py` plus `scripts/verify_recovery_package.py`. The five board IDs are included, but all wrappers currently share the same main hardware DTS baseline; do not equate five IDs with five independently ported hardware revisions.
 - ROM-side storage baseline remains first-stage EXT4 mounts for system/system_ext/vendor and EXT4/F2FS userdata alternatives with ICE. No evidence in the extracted ROM contract currently establishes a `super`/logical-partition layout; Device Mapper kernel support alone is not evidence of dynamic partitions.
 - Documentation synchronized in commits `6be1c0f7` (`BOOT_CHAIN_COMPATIBILITY.md`) and `081fd72c` (`recovery/README.md`). These documentation-only commits do not trigger the kernel build workflow.
+
+
+### SMMU / splash handoff source guard — 2026-12-22
+
+- Re-checked the Linux 5.15 Qualcomm SMMU path against the upstream
+  Beryllium splash-framebuffer failure history.
+- The target already has `qcom_smmu_cfg_probe()`: valid bootloader SMR
+  entries are captured into software SMR/S2CR state before the core SMMU
+  reset, preserving BYPASS stream behavior through reset.
+- The Beryllium DTS keeps Apps SMMU enabled and reserves the splash
+  framebuffer at `0x9d400000..0x9f800000` as `no-map`.
+- Added `scripts/verify_beryllium_smmu_handoff.py` and wired it into the
+  build workflow. This is a source-regression guard only; it is not a
+  runtime fix or proof of boot success.
+- Do not disable Apps SMMU globally or change framebuffer addresses without
+  device evidence. SMMU/splash remains a candidate for the black-screen
+  symptom, not a confirmed root cause.
+- Next diagnostic gate remains pstore/ramoops from the failed 5.15 boot or
+  early UART/bootloader trace. Build/package pass and physical boot pass
+  remain separate.
