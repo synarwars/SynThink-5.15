@@ -58,7 +58,8 @@ The fifth DTB selects the Tianma NT36672A video panel and contains the legacy Qu
 - Panel init command payload in the legacy DTB: 2592 bytes (288 packets).
 - The 286 two-byte DCS writes are byte-for-byte and order-for-order identical to the two 5.15 driver command arrays (572 bytes; FNV-1a 64-bit `0xc8a18dfef943e3c4`).
 - The two remaining legacy control commands are Display ON (`0x29`) followed by Sleep OUT (`0x11`). The 5.15 panel driver was corrected to use this same order.
-- The legacy panel-off sequence is `FF24 FB01 C300 FF10 2800 1000`; the 5.15 driver had `C301` in its four-command prefix and was corrected to `C300`. CI guards both the on-command fingerprint/order and the off-command fingerprint/control order.
+- The legacy panel-off sequence is `FF24 FB01 C300 FF10 2800 1000`; the 5.15 driver had `C301` in its four-command prefix and was corrected to `C300`. The four two-byte off writes match the reference fingerprint `0xdf5f26f3a41a83fe`; CI also guards Display OFF before Sleep IN.
+- The legacy reset is GPIO 6, physical low then high. The 5.15 driver uses the same active-low polarity and retains 200 ms assert/release settle delays from its AOSP bring-up; CI guards the GPIO polarity and pulse order.
 
 The 5.15 mainline DRM panel driver uses the same active resolution and porch geometry, with a 161331 kHz DRM mode clock (derived from the 1080+40+20+44 by 2246+15+2+8 timing at 60 Hz), RGB888, four lanes, video burst/HSE, low-power command transfer, and non-continuous clock. The legacy DTB does not store an explicit pixel-clock property, so the running 4.9 `panel_info` string's trailing `147160` must not be assumed to be the DRM pixel clock without confirming that driver's field semantics.
 
