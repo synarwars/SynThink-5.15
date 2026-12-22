@@ -261,7 +261,7 @@
 	#size-cells = <0>;
 
 	beryllium_panel: panel@0 {
-		compatible = "tianma,fhd-video";
+		compatible = "gvo,rm69299-1080p-cmd-display";
 		reg = <0>;
 		backlight = <&pmi8998_wled>;
 		vddio-supply = <&vreg_l14a_1p8>;
