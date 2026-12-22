@@ -9,7 +9,7 @@ The release workflow produces one AnyKernel3 recovery ZIP for POCO F1 (Beryllium
 - Installer flow follows the selected Hydra reference: exactly one active `dump_boot;` followed by one active `write_boot;`.
 - `do.devicecheck=1`, device names `beryllium` and `Pocophone F1`.
 - `do.systemless=1`; `do.modules=0`.
-- Payload name: `Image.gz-dtb`, formed from the built gzip kernel followed by the selected compiled Beryllium DTB.
+- Payload name: `Image.gz-dtb`, formed from the built gzip kernel followed by five raw compiled FDT blobs in the fixed Beryllium board-matrix order (P0 v2, P0 v2.1, P1 v2.1, P2 v2.1, MP v2.1). CI checks each FDT identity and the exact concatenated payload.
 - The current ROM boot ramdisk is dumped and repacked by AnyKernel3. It is not claimed to remain byte-identical.
 
 ## Latest CI status
@@ -25,7 +25,7 @@ CI success means build/package checks passed. It does not prove physical boot, d
 
 The ROM-side boot image facts are already extracted and documented in [BOOT_CHAIN_COMPATIBILITY.md](../docs/BOOT_CHAIN_COMPATIBILITY.md), with the consolidated work ledger in [PORTING_STATUS.md](../docs/PORTING_STATUS.md).
 
-The inspected ROM boot image is Android boot image v1, 4096-byte page size, gzip kernel, approximately 1.36 MB ramdisk and appended Qualcomm DTB tail. The current 5.15 package still carries only the MP v2.1 DTB; it is not yet universal across all five Beryllium board revisions recorded in the ROM audit.
+The inspected ROM boot image is Android boot image v1, 4096-byte page size, gzip kernel, approximately 1.36 MB ramdisk and appended Qualcomm DTB tail. The current package includes all five recorded Beryllium board/MSM identity FDTs. Those entries share the current 5.15 hardware DTS baseline, so this is not proof that all revision-specific hardware differences are implemented or that bootloader DTB selection has been validated.
 
 ## Before flashing
 
