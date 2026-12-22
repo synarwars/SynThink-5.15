@@ -196,18 +196,19 @@ static int nt36672a_panel_prepare(struct drm_panel *panel)
 		goto poweroff;
 	}
 
-	err = mipi_dsi_dcs_exit_sleep_mode(pinfo->link);
-	if (err < 0) {
-		dev_err(panel->dev, "failed to exit sleep mode: %d\n", err);
-		goto poweroff;
-	}
-
-	/* 0x46 = 70 ms delay */
-	msleep(70);
-
+	/*
+	 * Match the known-good Beryllium MP v2.1 4.9 panel command table:
+	 * send Display ON (0x29) before Sleep OUT (0x11).
+	 */
 	err = mipi_dsi_dcs_set_display_on(pinfo->link);
 	if (err < 0) {
 		dev_err(panel->dev, "failed to Set Display ON: %d\n", err);
+		goto poweroff;
+	}
+
+	err = mipi_dsi_dcs_exit_sleep_mode(pinfo->link);
+	if (err < 0) {
+		dev_err(panel->dev, "failed to exit sleep mode: %d\n", err);
 		goto poweroff;
 	}
 
