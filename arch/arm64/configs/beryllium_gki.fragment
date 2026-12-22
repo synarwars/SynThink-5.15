@@ -1,4 +1,5 @@
 # SynThink: SDM845 PMIC/RPMh infrastructure required by Beryllium DT
+CONFIG_COMMON_CLK=y
 # The GKI base disables these Qualcomm providers; Beryllium DT uses RPMh
 # regulators/clocks/power domains plus PM8998/P​​MI8998 SPMI GPIO and LAB/IBB.
 CONFIG_QCOM_COMMAND_DB=y
