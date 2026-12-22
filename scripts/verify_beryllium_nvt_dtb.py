@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0
-"""Validate the compiled MP v2.1 Beryllium NVT touch and GVO RM69299 panel wiring."""
+"""Validate the compiled MP v2.1 Beryllium NVT touch and Tianma NT36672A panel wiring."""
 
 import argparse
 import re
@@ -210,6 +210,12 @@ def main():
             expected = "lab" if supply == "vddpos-supply" else "ibb"
             require(provider.rsplit("/", 1)[-1] == expected,
                     f"{supply}: expected PM8998 {expected} boost regulator")
+            minimum = cells(nodes[provider].get("regulator-min-microvolt", b""),
+                            f"{provider}:regulator-min-microvolt")
+            maximum = cells(nodes[provider].get("regulator-max-microvolt", b""),
+                            f"{provider}:regulator-max-microvolt")
+            require(minimum == [5500000] and maximum == [5500000],
+                    f"{supply}: panel boost rail must be fixed at 5.5 V")
         print(f"{supply}: {provider}")
     backlight = cells(panel.get("backlight", b""), f"{panel_path}:backlight")
     require(len(backlight) == 1 and backlight[0] in providers,
