@@ -268,6 +268,15 @@ config DRM_PANEL_EBBG_FT8719
 	help
 	  Support the EBBG FT8719 video-mode panel found on some Poco F1 phones.
 
+config DRM_PANEL_GVO_RM69299
+	tristate "GVO RM69299 DSI panel"
+	depends on OF
+	depends on DRM_MIPI_DSI
+	depends on BACKLIGHT_CLASS_DEVICE
+	help
+	  Support the GVO RM69299 1080x2248 command-mode panel used by
+	  the Beryllium MP v2.1 display configuration.
+
 config DRM_PANEL_NOVATEK_NT36672A
 	tristate "Novatek NT36672A DSI panel"
 	depends on OF
