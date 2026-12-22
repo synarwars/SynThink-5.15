@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0
-/* Experimental board-ID wrapper only; hardware differences not yet ported.
- * Not a validated board DTB. Do not flash as a supported variant.
+/*
+ * Beryllium P2 v2.1 bootloader-selection DTB.
+ * The 5.15 hardware description is inherited from the MP v2.1 baseline.
+ * This provides the donor board/MSM identity for Qualcomm's five-DTB
+ * selection table; revision-specific downstream hardware deltas remain
+ * subject to separate porting and device validation.
  */
 #include "sdm845-xiaomi-beryllium.dts"
 
 / {
-	model = "Xiaomi Pocophone F1 P2 v2.1 (experimental)";
 	qcom,board-id = <62 0>;
+	qcom,msm-id = <321 0x20001>;
 };
 
 #include "beryllium-display-pinctrl-experimental.dtsi"
-
 #include "beryllium-touch-pinctrl.dtsi"

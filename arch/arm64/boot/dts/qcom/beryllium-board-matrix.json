@@ -9,10 +9,17 @@
     "panel_port": "GVO RM69299 command-mode panel integrated for MP v2.1; EBBG and Tianma remain separate variants"
   },
   "selection_policy": {
-    "status": "reference-only-not-yet-integrated",
-    "warning": "Do not publish these as supported 5.15 DTBs until SoC revision, board selection, panel, touchscreen, pinctrl, regulator and bootloader DTB selection are ported and validated.",
+    "status": "five-dtb-build-and-payload-integrated-hardware-variant-deltas-pending",
+    "warning": "All five board/MSM identities are compiled and appended in the declared order. The 5.15 DTS hardware description currently shares the MP v2.1 baseline; this does not claim all downstream SDM845 v2/v2.1 hardware deltas are ported or device boot validated.",
     "p0_v2_and_p0_v2_1_share_board_id": true,
-    "reason": "The donor sources use different SDM845 base DTSI revisions (v2 versus v2.1) despite both declaring board-id 60; board-id alone is not a safe unique selector."
+    "reason": "The donor sources use different SDM845 base DTSI revisions (v2 versus v2.1) despite both declaring board-id 60; board-id alone is not a safe unique selector.",
+    "payload_order": [
+      "P0 v2",
+      "P0 v2.1",
+      "P1 v2.1",
+      "P2 v2.1",
+      "MP v2.1"
+    ]
   },
   "donor": {
     "repository": "https://github.com/synarwars/SynThinkV1-5.4",
@@ -33,7 +40,13 @@
       "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0.dtsi",
       "board_fragment_sha": "afe1bda844ff5ef07375b19edbe4d3344a3bd6cc",
       "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-pinctrl.dtsi",
-      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4"
+      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4",
+      "msm_id": [
+        321,
+        131072
+      ],
+      "target_dts": "arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p0-v2.dts",
+      "integration_status": "registered-and-included-in-five-dtb-payload; common-hardware-baseline"
     },
     {
       "name": "P0 v2.1",
@@ -47,7 +60,13 @@
       "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0.dtsi",
       "board_fragment_sha": "afe1bda844ff5ef07375b19edbe4d3344a3bd6cc",
       "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p0-pinctrl.dtsi",
-      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4"
+      "pinctrl_fragment_sha": "b256df2e94c902847b791f00fd495a0d03de2dc4",
+      "msm_id": [
+        321,
+        131073
+      ],
+      "target_dts": "arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p0-v2.1.dts",
+      "integration_status": "registered-and-included-in-five-dtb-payload; common-hardware-baseline"
     },
     {
       "name": "P1 v2.1",
@@ -61,7 +80,13 @@
       "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1.dtsi",
       "board_fragment_sha": "ca1c82e4f468a126ada5b5621f027f2561aec183",
       "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p1-pinctrl.dtsi",
-      "pinctrl_fragment_sha": "9d0685993f110df5540d3960e3299461f1268a3e"
+      "pinctrl_fragment_sha": "9d0685993f110df5540d3960e3299461f1268a3e",
+      "msm_id": [
+        321,
+        131073
+      ],
+      "target_dts": "arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p1-v2.1.dts",
+      "integration_status": "registered-and-included-in-five-dtb-payload; common-hardware-baseline"
     },
     {
       "name": "P2 v2.1",
@@ -75,7 +100,13 @@
       "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2.dtsi",
       "board_fragment_sha": "b2d9d7fc9b8a01b9ae745cabe520ba44f4868259",
       "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-p2-pinctrl.dtsi",
-      "pinctrl_fragment_sha": "17f26df96b1d760fe9db11061e5d6283f9d9357b"
+      "pinctrl_fragment_sha": "17f26df96b1d760fe9db11061e5d6283f9d9357b",
+      "msm_id": [
+        321,
+        131073
+      ],
+      "target_dts": "arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p2-v2.1.dts",
+      "integration_status": "registered-and-included-in-five-dtb-payload; common-hardware-baseline"
     },
     {
       "name": "MP v2.1",
@@ -89,7 +120,13 @@
       "board_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp.dtsi",
       "board_fragment_sha": "39519f4630436ed7b86d99659790e8d8e7acd410",
       "pinctrl_fragment": "arch/arm64/boot/dts/xiaomi/beryllium/beryllium-mp-pinctrl.dtsi",
-      "pinctrl_fragment_sha": "8637d4b0e4ca4ba9cf147f252ac214a3e3994ac7"
+      "pinctrl_fragment_sha": "8637d4b0e4ca4ba9cf147f252ac214a3e3994ac7",
+      "msm_id": [
+        321,
+        131073
+      ],
+      "target_dts": "arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts",
+      "integration_status": "registered-and-included-in-five-dtb-payload; common-hardware-baseline"
     }
   ],
   "panel_references": [
