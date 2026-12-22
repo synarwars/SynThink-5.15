@@ -89,6 +89,11 @@ jobs:
           set -euo pipefail
           python3 scripts/verify_beryllium_board_matrix.py
 
+      - name: Verify Beryllium SMMU splash handoff
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_beryllium_smmu_handoff.py
+
       - name: Verify KGSL port gate
         run: |
           set -euo pipefail
