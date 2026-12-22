@@ -55,8 +55,13 @@ validated boot targets.
 ## 3. DTS, panel, touch, GPU and vendor compatibility findings
 
 - Base DTS: `arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts`.
-- Tianma panel path: compatible `tianma,fhd-video`, associated with the
-  Novatek NT36672A panel driver.
+- GVO MP v2.1 panel path: the supplied ArrowOS MP v2.1 DTB selects
+  `GVO FHD RM69299 CMD`. The 5.15 MP DTS now uses
+  `gvo,rm69299-1080p-cmd-display` and a dedicated DRM panel driver ported
+  from the owner's SynThinkV1-5.4 GVO command table (brightness/TE, exit
+  sleep, display-on, reset timing and 1080x2248@60 timings). The unrelated
+  Tianma NT36672A panel driver is not selected for this MP v2.1 build.
+  EBBG FT8719 remains a separate experimental panel overlay.
 - EBBG panel path: experimental `ebbg,ft8719` overlay and
   `panel-ebbg-ft8719.c`; the fitted panel must be identified before selecting
   this overlay. It is not safely inferred from board ID alone.
@@ -172,9 +177,10 @@ conclusion and uploaded artifacts before a flashable release is announced.
    table or use a correctly selected single DTB. Do not guess.
 2. Validate the exact boot-image packaging and ramdisk-preservation path,
    including header/partition assumptions for this device.
-3. Finish the MP v2.1 hardware DTS port: memory map/reserved-memory, regulators,
-   panel power/reset/TE, touch, storage, camera/audio and board-specific
-   pinctrl must be compared against the known-working vendor DT and drivers.
+3. Validate the GVO RM69299 DRM panel port against real MP v2.1 hardware,
+   including DSI host mode, reset polarity, rail sequencing, TE behavior and
+   brightness. Continue the remaining DTS comparison for regulators, touch,
+   storage, camera/audio and board-specific pinctrl.
 4. Complete or deliberately scope the legacy GPU path. The current missing
    KGSL/vendor ABI is a known compatibility gap; enabling DRM alone does not
    close it.
