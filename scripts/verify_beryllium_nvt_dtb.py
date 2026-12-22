@@ -235,6 +235,17 @@ def main():
             f"{endpoint}: display graph is not reciprocal")
     print(f"display graph: {endpoint} <-> {remote_path}")
     print(f"backlight: {backlight_path}")
+    te_gpio = cells(panel.get("disp-te-gpios", b""), f"{panel_path}:disp-te-gpios")
+    require(len(te_gpio) == 3 and te_gpio[0] in providers and te_gpio[1:] == [10, 0],
+            f"{panel_path}: expected DSI TE GPIO 10 active-high")
+    te_pinctrl = cells(panel.get("pinctrl-0", b""), f"{panel_path}:pinctrl-0")
+    require(len(te_pinctrl) == 1 and te_pinctrl[0] in providers,
+            f"{panel_path}: missing DSI TE pinctrl state")
+    te_state = nodes[providers[te_pinctrl[0]]]
+    require(strings(te_state.get("pins", b"")) == ["gpio10"] and
+            strings(te_state.get("function", b"")) == ["gpio"] and
+            "input-enable" in te_state,
+            f"{panel_path}: DSI TE pin must be GPIO10 input")
     panel_reset = cells(panel.get("reset-gpios", b""), f"{panel_path}:reset-gpios")
     require(len(panel_reset) == 3 and panel_reset[0] != 0 and panel_reset[1:] == [6, 1],
             f"{panel_path}: expected panel reset GPIO 6 active-low")
@@ -248,7 +259,7 @@ def main():
     print("DTB validation: PASS")
     print("Board: Beryllium MP v2.1 (board-id 69, msm-id 321/0x20001)")
     print(f"Touch: {touch_path} — Novatek NT36672A, I2C 0x62, IRQ 31, reset 32")
-    print(f"Panel: {panel_path} — GVO RM69299 1080x2248, vddio/vddpos/vddneg, reset 6 active-low")
+    print(f"Panel: {panel_path} — GVO RM69299 command mode, TE GPIO10, 1080x2248, reset GPIO6 active-low")
 
 
 if __name__ == "__main__":
