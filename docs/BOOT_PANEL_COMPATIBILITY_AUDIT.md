@@ -89,3 +89,8 @@ A green GitHub Actions run, a valid ZIP archive, and successful DTB compilation 
 
 - Commit fa8e64d: disable before unprepare on driver removal; use sleep-capable reset GPIO access.
 - This does not implement EBBG support or establish boot success. No device test performed.
+
+
+### GVO RM69299 command-table correction — 2026-12-22
+
+The MP v2.1 GVO panel's donor DTSI begins its on-command table with the DCS page-select write `FE 00`, before brightness `51 00 00`, TE enable `35 00`, sleep-out `11`, and display-on `29`. The first 5.15 panel-driver revision omitted that page-select write. The driver now sends it first, and the DTB/driver CI gate checks for the sequence token so a later edit cannot silently drop it. This is a source-level sequence correction; panel power-on still requires device validation.
