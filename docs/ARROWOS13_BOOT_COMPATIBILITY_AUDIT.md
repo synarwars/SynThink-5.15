@@ -216,3 +216,74 @@ display/vendor compatibility and actual device boot are validated.
 ## Build #203 result — 2026-12-22
 
 GitHub Actions #203 passed for commit `9c2cab9d95f76feff5dca279ce8a09b8f609c9cf`. The packaged payload contains one appended FDT and the audit selected Xiaomi Pocophone F1 (board ID 69, MSM ID 321 / 0x20001). The exact packaged `Image.gz-dtb` was compared byte-for-byte with the build output and the recovery ZIP passed its integrity test. The pstore report confirms the ArrowOS ramdump and ramoops reservations and no reserved-memory overlap. These checks prove the build/package/static DTB contracts only; they do not establish a successful physical boot.
+
+## 9. Additional runtime baseline inspection — 2026-12-22
+
+The user inspected the currently running **Linux 4.9.337-Chimera-V4** system
+from a root Termux shell. This is baseline evidence only; it is not output
+from the failed 5.15 image.
+
+Observed runtime state:
+
+- `/sys/bus/platform/devices/b0000000.ramoops` resolves to
+  `/sys/devices/platform/b0000000.ramoops`.
+- The device's `driver` symlink resolves to
+  `/sys/bus/platform/drivers/ramoops`; the platform device is bound to
+  the ramoops driver.
+- `/sys/fs/pstore` is mounted as pstore, but contains no records.
+- Ramoops module parameters report `mem_address=2952790016`
+  (`0xB0000000`), `mem_size=4194304` (4 MiB),
+  `record_size=262144` (256 KiB), `console_size=262144`
+  (256 KiB), `ftrace_size=262144` (256 KiB), and
+  `pmsg_size=2097152` (2 MiB). `dump_oops=1`, `ecc=0`,
+  and `mem_type=0`.
+- The live device tree exposes
+  `/proc/device-tree/reserved-memory/ramoops@b0000000`, with
+  `compatible = "ramoops"` and `reg = <0 0xb0000000 0 0x00400000>`.
+  Its record, console, ftrace, pmsg and ECC size properties are present.
+- No `no-map` or `reusable` property is present on this ramoops node.
+  The standard ramoops binding/example does not make `no-map` a universal
+  requirement, so this observation alone is not grounds to change the node.
+- The platform device's sysfs `resource` file was absent/empty, while the
+  DT node and module parameters independently report the same memory window.
+
+Interpretation:
+
+The running 4.9 baseline has a registered ramoops device, a bound driver,
+and a DT reservation whose address and size agree with the active module
+parameters. The empty pstore directory means no readable record was present
+at inspection time; it does not prove that persistence across a reset has
+been tested. These results support keeping the existing 5.15 DT reservation
+at `0xb0000000 + 4 MiB`; they do not identify the cause of the 5.15 boot loop.
+
+The 5.15 fragment already enables `CONFIG_PSTORE`,
+`CONFIG_PSTORE_CONSOLE`, `CONFIG_PSTORE_PMSG`, and
+`CONFIG_PSTORE_RAM`, and the build workflow asserts those resolved
+configuration values. The next useful comparison is a 5.15-origin runtime
+trace after the image reaches ramoops initialization, not another change to
+the known-matching memory address.
+
+## 10. DTB payload selection remains a release blocker
+
+Android's documented concatenated-DTB format uses the FDT `totalsize`
+field to walk each blob, and the bootloader is expected to select the
+appropriate DTB. The Android documentation also describes
+`androidboot.dtb_idx` as the zero-based index selected from the DTB set.
+The supplied ArrowOS image contains 17 concatenated FDT blobs, while the
+current SynThink package contains one MP v2.1 FDT. A single-DTB payload may
+be valid only if the actual Beryllium bootloader accepts and selects that
+payload as expected; the CI parser proving one valid MP v2.1 FDT is not
+proof of that bootloader behavior.
+
+The currently running 4.9 system reports
+`ro.boot.dtb_idx=-1347440721`. This value is not a valid non-negative
+zero-based index, so it must not be interpreted as confirmation that the
+bootloader selected index 0 or any particular entry. Its origin and meaning
+remain unresolved.
+
+Do not silently replace the one-DTB package with an invented 17-DTB pack.
+A controlled pack-preserving build requires the original reference DTB pack
+(or the original ArrowOS boot image bytes) to be available as an input, then
+must replace only the MP v2.1 entry and verify every remaining FDT boundary,
+board/MSM identity and payload hash. Until that input and the bootloader
+selection behavior are verified, the package remains an engineering build.
