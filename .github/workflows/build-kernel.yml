@@ -151,20 +151,16 @@ jobs:
           grep -Fq 'interrupts = <31 IRQ_TYPE_EDGE_RISING>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'reset-gpios = <&tlmm 32 GPIO_ACTIVE_HIGH>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'reset-gpio =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          # MP v2.1 donor default: Tianma NT36672A video-mode LCD.
           grep -Fq 'compatible = "tianma,fhd-video"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddio-supply = <&vreg_l14a_1p8>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddpos-supply = <&lab>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'disp-te-gpios =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'disp_vci_vreg' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          # EBBG is an alternate video-mode panel using the same LAB/IBB rails.
+          # EBBG FT8719 is an alternate panel with the same boost rails.
           grep -Fq 'compatible = "ebbg,ft8719"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dts
-          grep -Fq 'compatible = "ebbg,ft8719"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dts
-          grep -Fq 'compatible = "tianma,fhd-video"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'vddpos-supply = <&lab>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          ! grep -Fq 'disp-te-gpios =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
-          grep -Fq 'compatible = "ebbg,ft8719"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dts
+          grep -Fq '#include "sdm845-xiaomi-beryllium.dts"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dts
           ! grep -Fq 'vddi0-supply' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq '{ .compatible = "novatek,nt36672a" }' drivers/input/touchscreen/nt36xxx.c
           grep -Fq 'const: tianma,fhd-video' Documentation/devicetree/bindings/display/panel/novatek,nt36672a.yaml
@@ -178,6 +174,7 @@ jobs:
           grep -q '^CONFIG_DRM_MSM_DSI_10NM_PHY=y' out/.config
           grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
           grep -q '^CONFIG_DRM_PANEL_GVO_RM69299=y' out/.config
+          grep -q '^CONFIG_DRM_PANEL_EBBG_FT8719=y' out/.config
           grep -q '^CONFIG_INPUT_QCOM_SPMI_HAPTICS=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
