@@ -180,6 +180,8 @@ jobs:
           grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
           # Beryllium DTS depends on Qualcomm RPMh and PM8998/PMI8998 SPMI.
+          echo 'Resolved Beryllium PMIC/RPMh symbols:'
+          grep -E '^(CONFIG_(OF_RESERVED_MEM|SPMI|QCOM_COMMAND_DB|QCOM_RPMH|QCOM_RPMHPD|QCOM_CLK_RPMH|REGULATOR_QCOM_RPMH|SPMI_MSM_PMIC_ARB|PINCTRL_QCOM_SPMI_PMIC)=|# CONFIG_(OF_RESERVED_MEM|SPMI|QCOM_COMMAND_DB|QCOM_RPMH|QCOM_RPMHPD|QCOM_CLK_RPMH|REGULATOR_QCOM_RPMH|SPMI_MSM_PMIC_ARB|PINCTRL_QCOM_SPMI_PMIC) is not set)' out/.config || true
           grep -q '^CONFIG_QCOM_COMMAND_DB=y' out/.config
           grep -q '^CONFIG_QCOM_RPMH=y' out/.config
           grep -q '^CONFIG_QCOM_RPMHPD=y' out/.config
