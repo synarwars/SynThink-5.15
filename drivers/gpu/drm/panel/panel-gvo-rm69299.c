@@ -93,11 +93,6 @@ static int gvo_rm69299_prepare(struct drm_panel *panel)
 	/* The first vendor command has a 10 ms post-write delay. */
 	msleep(10);
 
-	/* Select vendor command page 0 before brightness and TE setup. */
-	ret = mipi_dsi_dcs_write_buffer(dsi, (u8[]) { 0xfe, 0x00 }, 2);
-	if (ret < 0)
-		goto power_off;
-
 	ret = mipi_dsi_dcs_write_buffer(dsi, (u8[]) { 0x51, 0x00, 0x00 }, 3);
 	if (ret < 0)
 		goto power_off;
