@@ -156,6 +156,8 @@ jobs:
           grep -Fq 'vddio-supply = <&vreg_l14a_1p8>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddpos-supply = <&lab>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           grep -Fq 'vddneg-supply = <&ibb>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          grep -Fq 'remote-endpoint = <&tianma_nt36672a_in_0>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
+          ! grep -Fq 'remote-endpoint = <&gvo_rm69299_in_0>' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'disp-te-gpios =' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           ! grep -Fq 'disp_vci_vreg' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium.dts
           # EBBG FT8719 is an alternate panel with the same boost rails.
