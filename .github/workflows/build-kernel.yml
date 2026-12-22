@@ -163,7 +163,8 @@ jobs:
           grep -Fq '      - novatek,nt36672a' Documentation/devicetree/bindings/input/touchscreen/nt36xxx.yaml
           grep -Fq '{ .compatible = "focaltech,ft5452"' drivers/input/touchscreen/edt-ft5x06.c
           grep -Fq '{ .compatible = "focaltech,ft8719"' drivers/input/touchscreen/edt-ft5x06.c
-          grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
+          grep -q '^CONFIG_DRM_PANEL_GVO_RM69299=y' out/.config
+          ! grep -q '^CONFIG_DRM_PANEL_NOVATEK_NT36672A=y' out/.config
           grep -q '^CONFIG_INPUT_QCOM_SPMI_HAPTICS=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_CLASS_DEVICE=y' out/.config
           grep -q '^CONFIG_BACKLIGHT_QCOM_WLED=y' out/.config
